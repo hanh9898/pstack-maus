@@ -80,6 +80,11 @@
     }
   ],
   "playbookSource": "skills/poteto-mode/playbooks",
+  "scriptPlaybooks": {
+    "reader": "scripts/poteto-mode/check-playbooks.mjs",
+    "dest": "scripts/playbooks",
+    "why": "check-playbooks.mjs resolves its bundled playbooks as ../playbooks from its own folder; the packaged playbooks are copied there so a project playbook's extends and anchors check against the text the bot reads."
+  },
   "playbookIndex": {
     "file": "skills/poteto-mode/SKILL.md",
     "line": "Investigation, Bug fix, Perf issue, Hillclimb, Runtime forensics, Trace forensics, Feature, Refactoring, Prototype, Visual parity, Authoring a skill, Eval, Babysit, Shipping, Autonomous run, Autopilot-full, Autopilot-stack, Session pickup, Pause safely, Multi-phase plan, Worktree cleanup, Opening a PR."
