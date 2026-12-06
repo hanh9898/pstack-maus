@@ -1,0 +1,52 @@
+# setup-pstack on OpenMausBot
+
+OpenMausBot imports pstack as skills only. It installs no plugin hook and no sheet reader, and the bot profile (`SOUL.md`) reads no `@` include. This note covers the three things that replace them: where the model sheet lives, the profile line that routes tasks, and which skills to turn off.
+
+## The model sheet
+
+- Each bot has one sheet: `pstack-models.md` in the bot's own folder, `workspaces/<bot>/` inside the OpenMausBot data folder. That folder also holds the bot's `MEMORY.md`, `memory/`, and `skills/`. This skill is at `workspaces/<bot>/skills/setup-pstack/`, so the sheet is two folders above this skill's folder.
+- There is no project sheet and no user sheet to choose between. A sheet committed in a repository is not read.
+- Nothing loads the sheet into a session. A skill that needs a role's model reads the sheet itself, as the platform mapping's Model names section says. With no sheet, or no line for a role, the skill uses the default in its own Models section.
+
+## The profile line
+
+A bot's standing instructions are its profile. Suggest that the person adds this line to the bot's profile:
+
+```text
+For any task that is not small, use poteto-mode.
+```
+
+The person changes the profile in the bot's settings. Do not edit the profile yourself.
+
+## Skills to turn off
+
+Each enabled skill's description is in the bot's prompt on every turn. The principle skills are references that poteto-mode and other skills open by path. A skill that is turned off stays on disk and can still be read by path, so turning one off removes only its description from the prompt.
+
+Suggest that the person turns off these 20 skills in the bot's skill settings:
+
+- `principle-boundary-discipline`
+- `principle-build-the-lever`
+- `principle-encode-lessons-in-structure`
+- `principle-exhaust-the-design-space`
+- `principle-experience-first`
+- `principle-foundational-thinking`
+- `principle-guard-the-context-window`
+- `principle-laziness-protocol`
+- `principle-make-operations-idempotent`
+- `principle-migrate-callers-then-delete-legacy-apis`
+- `principle-minimize-reader-load`
+- `principle-model-the-domain`
+- `principle-never-block-on-the-human`
+- `principle-outcome-oriented-execution`
+- `principle-redesign-from-first-principles`
+- `principle-separate-before-serializing-shared-state`
+- `principle-sequence-verifiable-units`
+- `principle-subtract-before-you-add`
+- `principle-test-behavior-not-implementation`
+- `principle-type-system-discipline`
+
+Keep these four principle skills on, so their descriptions can still trigger them: `principle-prove-it-works`, `principle-fix-root-causes`, `principle-explain-the-number`, and `principle-attack-the-premise`.
+
+## Scripts
+
+Skill import keeps no `scripts/` folder. How pstack's scripts reach the bot, in `workspaces/<bot>/pstack-scripts/`, is covered by `maus-scripts.md` in this skill's references when that file is present.
