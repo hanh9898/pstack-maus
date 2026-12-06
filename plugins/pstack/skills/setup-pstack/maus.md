@@ -10,13 +10,13 @@ This runtime imports pstack as skills only. It installs no plugin hook and no sh
 
 ## The profile line
 
-A bot's standing instructions are its profile. Suggest that the person adds this line to the bot's profile:
+A bot's standing instructions are its profile. Add this line to the bot's profile:
 
 ```text
 For any task that is not small, use poteto-mode.
 ```
 
-The person changes the profile in the bot's settings. Do not edit the profile yourself.
+Add it yourself with the profile tool (`propose_profile`): the change applies at once and the person sees it with an Undo. Skip it when the profile already has the line. The person can also add it in the bot's settings.
 
 ## Skills to turn off
 

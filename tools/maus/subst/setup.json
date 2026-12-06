@@ -22,8 +22,8 @@
     {
       "regex": "### 7\\. Wire it in\\n\\nOn Claude Code, if `<config>/CLAUDE\\.md`[^\\n]*? tell the user to commit both files\\.",
       "files": "^skills/setup-pstack/SKILL\\.md$",
-      "replacement": "### 7. Suggest the profile line and the skills to turn off\n\nNo file includes the sheet, so there is nothing to wire. Instead, offer the profile line and the list of skills to turn off from [bot setup notes](references/maus.md). The person makes both changes in the bot's settings. Do not edit the profile or turn skills off yourself.",
-      "rationale": "claude-config, claude-md, models-sheet: there is no CLAUDE.md @-include for the profile on OpenMausBot. Routing is one profile line (maus-tools setup-pstack note), and PLAN PR7 adds the profile line and the disable list here; the profile is changed by the person in the bot's settings."
+      "replacement": "### 7. Add the profile line and suggest the skills to turn off\n\nNo file includes the sheet, so there is nothing to wire. Instead, add the profile line from [bot setup notes](references/maus.md) to the bot's profile with `propose_profile`, unless the profile already has it, and suggest the list of skills to turn off from the same note. The person turns those skills off in the bot's settings.",
+      "rationale": "claude-config, claude-md, models-sheet: there is no CLAUDE.md @-include for the profile on OpenMausBot. Routing is one profile line (maus-tools setup-pstack note), and PLAN PR7 adds the profile line and the disable list here; the bot adds the profile line itself with propose_profile (applies at once, the person can undo); turning skills off stays with the person."
     }
   ]
 }

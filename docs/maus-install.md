@@ -27,7 +27,7 @@ Skill import does not copy scripts. How pstack's scripts reach the bot, in `work
 
 ## 3. Add the routing line to the bot profile
 
-The profile holds the bot's standing instructions. Open the bot's settings and add this line to its profile:
+The profile holds the bot's standing instructions. `/setup-pstack` adds this line to the bot's profile itself, and you see the change with an Undo. You can also add it by hand in the bot's settings:
 
 ```text
 For any task that is not small, use poteto-mode.
