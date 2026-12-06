@@ -103,6 +103,6 @@ test("the real overrides keep maus-tools.md and scripts, and leave skills text t
   expect(actionFor(["cc:claude-config", "skills/reflect/SKILL.md"], rules)).toBe("map");
   expect(actionFor(["cc:java-tla", "skills/statechart/SKILL.md"], rules)).toBe("giữ");
   expect(actionFor(["cc:java-tla", "skills/other/SKILL.md"], rules)).toBe(rules.kinds["cc:java-tla"].action);
-  expect(actionFor(["cc:models-sheet", "skills/setup-pstack/SKILL.md"], rules)).toBe("map");
+  expect(actionFor(["cc:models-sheet", "skills/setup-pstack/SKILL.md"], rules)).toBe("giữ");
   expect(actionFor(["cc:models-sheet", "skills/poteto-mode/SKILL.md"], rules)).toBe("giữ");
 });

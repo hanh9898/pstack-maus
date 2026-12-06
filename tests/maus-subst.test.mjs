@@ -112,13 +112,12 @@ describe("tools.json on the real plugin", () => {
     for (const r of doc.substitutions) expect(r.rationale?.length, JSON.stringify(r)).toBeGreaterThan(20);
   });
 
-  test("the PLAN --kinds scan has no row left to map or rewrite, except setup-pstack's PR5c/PR7 lines", () => {
+  test("the PLAN --kinds scan has no row left to map or rewrite", () => {
     const kinds = "run-in-background,plugin-agent,todo-tools,schedule,hooks,plugin-root,claude-md,models-sheet,other-runtime";
     const r = spawnSync("bun", [scanTool, "--dist", out, "--kinds", kinds], { encoding: "utf8" });
     const rows = r.stdout.split("\n").filter(Boolean).slice(1).map((l) => l.split("\t"));
     const open = rows.filter((row) => row.at(-1) === "map" || row.at(-1) === "viết lại");
-    expect(open.filter((row) => row[1] !== "skills/setup-pstack/SKILL.md")).toEqual([]);
-    expect(new Set(open.map((row) => row[0]))).toEqual(new Set(["cc:claude-md", "cc:models-sheet"]));
+    expect(open).toEqual([]);
     expect(rows.filter((row) => row[0] === "cc:other-runtime")).toEqual([]);
   }, 120_000);
 
