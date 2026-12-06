@@ -142,6 +142,12 @@ describe("failures", () => {
     expect(r.message).toMatch(/skill a: skills\/a\/references\/sub\/x\.md is in a subfolder of references/);
   });
 
+  test("a reference named README (PR8: the importer drops it without a word)", () => {
+    const r = attempt({ "skills/a/SKILL.md": skill, "skills/a/references/x-README.md": "x\n" });
+    expect(r.message).toMatch(/skill a: skills\/a\/references\/x-README\.md has README in its name/);
+    expect(r.wrote).toBe(false);
+  });
+
   test("an unmapped file", () => {
     const r = attempt({ "skills/a/SKILL.md": skill, "skills/a/notes.txt": "x\n", "models.json": "{}" });
     expect(r.message).toMatch(/skill a: skills\/a\/notes\.txt .*unmapped/);

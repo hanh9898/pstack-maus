@@ -4,7 +4,7 @@
 //   maus-package.mjs [--out dist/maus]
 //
 // The importer keeps only SKILL.md and at most 8 flat references/*.md of at most
-// 32 KB per skill, and drops everything else without a word. This tool fails
+// 32 KB per skill, none named README, and drops everything else without a word. This tool fails
 // loudly instead. tools/maus/layout.json maps every source file under
 // plugins/pstack/ to its place (or a reason it is dropped); a file with no
 // place is an error. Then every tools/maus/subst/*.json rewrites the packaged
@@ -329,6 +329,7 @@ function validateShape(files, problems) {
       continue;
     }
     if (isRef) refs.set(skill, (refs.get(skill) ?? 0) + 1);
+    if (isRef && /readme/i.test(rest)) problems.push(`skill ${skill}: ${d} has README in its name; the importer drops it. Rename it in layout.json`);
     const bytes = Buffer.byteLength(content);
     if (bytes > MAX_BYTES) problems.push(`skill ${skill}: ${d} is ${bytes} bytes, over the ${MAX_BYTES} byte importer limit`);
   }

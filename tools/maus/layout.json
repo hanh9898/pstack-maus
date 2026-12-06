@@ -9,7 +9,7 @@
     "agents/thermo-nuclear-review-subagent.md": "skills/thermo-nuclear-review/references/thermo-nuclear-review-subagent.md",
     "agents/thermo-nuclear-code-quality-review-subagent.md": "skills/thermo-nuclear-code-quality-review/references/thermo-nuclear-code-quality-review-subagent.md",
     "skills/create-verification-skill/references/feature-map-example/create-note.md": "skills/create-verification-skill/references/feature-map-example-create-note.md",
-    "skills/create-verification-skill/references/feature-map-example/README.md": "skills/create-verification-skill/references/feature-map-example-README.md",
+    "skills/create-verification-skill/references/feature-map-example/README.md": "skills/create-verification-skill/references/feature-map-example-index.md",
     "skills/create-verification-skill/references/feature-map-example/search.md": "skills/create-verification-skill/references/feature-map-example-search.md",
     "skills/setup-pstack/maus-scripts.md": "skills/setup-pstack/references/maus-scripts.md"
   },
