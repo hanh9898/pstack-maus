@@ -7,11 +7,15 @@
 // 32 KB per skill, and drops everything else without a word. This tool fails
 // loudly instead. tools/maus/layout.json maps every source file under
 // plugins/pstack/ to its place (or a reason it is dropped); a file with no
-// place is an error. Nothing is written unless every check passes.
+// place is an error. Then every tools/maus/subst/*.json rewrites the packaged
+// skill text for OpenMausBot; a rule that matches nothing is an error, so
+// upstream wording drift cannot pass silently. Nothing is written unless every
+// check passes.
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, normalize, posix, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDropped, loadRules } from "./maus-scan.mjs";
+import { parseSubstitutions } from "./sync.mjs";
 
 export const MAX_REFERENCES = 8;
 export const MAX_BYTES = 32768;
@@ -25,6 +29,44 @@ export class PackageError extends Error {
 
 export function loadLayout() {
   return JSON.parse(readFileSync(new URL("./maus/layout.json", import.meta.url), "utf8"));
+}
+
+// One substitution file, in tools/substitutions.json's shape, parsed with its name.
+export function parseSubstFile(name, doc) {
+  try {
+    return { name, rules: parseSubstitutions(doc).substitutions };
+  } catch (e) {
+    throw new PackageError([`${name}: ${e.message}`]);
+  }
+}
+
+export function loadSubst(dir = fileURLToPath(new URL("./maus/subst/", import.meta.url))) {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((f) => f.endsWith(".json"))
+    .sort()
+    .map((f) => parseSubstFile(`subst/${f}`, JSON.parse(readFileSync(join(dir, f), "utf8"))));
+}
+
+const SUBST_TARGET = /^skills\/.+\.md$/;
+
+// Rules run in order, each over every packaged skill .md (scripts are left to PR6).
+function applySubst(files, subst, problems) {
+  for (const { name, rules } of subst) {
+    rules.forEach((rule, i) => {
+      let n = 0;
+      for (const [d, content] of files) {
+        if (!SUBST_TARGET.test(d) || (rule.files && !rule.files.test(d))) continue;
+        const text = content.toString();
+        const out = text.replaceAll(rule.match, () => {
+          n++;
+          return rule.replacement;
+        });
+        if (out !== text) files.set(d, out);
+      }
+      if (!n) problems.push(`${name} rule ${i} ${JSON.stringify(rule.key)} matched nothing (the source drifted, or the rule is stale)`);
+    });
+  }
 }
 
 const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
@@ -73,7 +115,7 @@ function fenced(text) {
  * Pure planning plus transforming: returns {files: Map<dest, string|Buffer>, ...}
  * or throws PackageError. Writes nothing.
  */
-export function plan({ srcRoot, layout = loadLayout(), rules = loadRules() }) {
+export function plan({ srcRoot, layout = loadLayout(), rules = loadRules(), subst = loadSubst() }) {
   srcRoot = resolve(srcRoot);
   const problems = [];
   const sources = walk(srcRoot);
@@ -206,7 +248,9 @@ export function plan({ srcRoot, layout = loadLayout(), rules = loadRules() }) {
     );
   }
 
+  applySubst(files, subst, problems);
   validateShape(files, problems);
+  validateLinks(files, problems);
   if (problems.length) throw new PackageError(problems);
   return { files, sources };
 }
@@ -253,13 +297,25 @@ function validateShape(files, problems) {
   for (const skill of skillsSeen) if (!files.has(`skills/${skill}/SKILL.md`)) problems.push(`skill ${skill}: no SKILL.md`);
 }
 
-export function build({ srcRoot, outDir, layout = loadLayout(), rules = loadRules() }) {
+// A relative link in packaged skill text must name a packaged file; substitutions add links.
+function validateLinks(files, problems) {
+  for (const [d, content] of files) {
+    if (!SUBST_TARGET.test(d)) continue;
+    for (const [, target] of content.toString().matchAll(LINK)) {
+      if (/^[a-z][a-z0-9+.-]*:/i.test(target) || target.startsWith("/")) continue;
+      const t = posix.normalize(posix.join(posix.dirname(d), target));
+      if (!files.has(t)) problems.push(`${d}: link ](${target}) points at ${t}, which is not in the package`);
+    }
+  }
+}
+
+export function build({ srcRoot, outDir, layout = loadLayout(), rules = loadRules(), subst = loadSubst() }) {
   srcRoot = resolve(srcRoot);
   outDir = resolve(outDir);
   if (srcRoot === outDir || srcRoot.startsWith(outDir + "/") || srcRoot.startsWith(outDir + "\\")) {
     throw new PackageError([`output ${outDir} would erase the source ${srcRoot}`]);
   }
-  const { files, sources } = plan({ srcRoot, layout, rules });
+  const { files, sources } = plan({ srcRoot, layout, rules, subst });
   rmSync(outDir, { recursive: true, force: true });
   for (const [d, content] of [...files].sort((a, b) => cmp(a[0], b[0]))) {
     const p = join(outDir, d);

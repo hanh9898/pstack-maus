@@ -112,7 +112,7 @@ describe("failures", () => {
     }
     const out = join(tmp, `out${n}`);
     try {
-      build({ srcRoot: src, outDir: out, layout: { ...layout(), ...over }, rules });
+      build({ srcRoot: src, outDir: out, layout: { ...layout(), ...over }, rules, subst: [] });
     } catch (e) {
       return { message: e.message, wrote: existsSync(out) };
     }
@@ -171,6 +171,7 @@ describe("failures", () => {
       srcRoot: src,
       outDir: out,
       rules: { dropped: [] },
+      subst: [],
       layout: { ...layout(), moves: { "agents/m.md": "skills/a/references/m.md" }, drop: { "README.md": "not a skill", "skills/a/references/d.md": "dropped here" } },
     });
     const text = readFileSync(join(out, "skills/a/SKILL.md"), "utf8");

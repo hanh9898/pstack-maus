@@ -33,6 +33,7 @@
   ],
   "drop": {
     "skills/poteto-mode/references/dsh-tools.md": "Tool mapping for another runtime (DSH); OpenMausBot reads maus-tools.md.",
+    "skills/setup-pstack/references/runtimes.md": "Sheet paths, loading, and setup-step changes for runtimes other than Claude Code; OpenMausBot has no row there and its setup-pstack note is in maus-tools.md. Its three links (setup-pstack, poteto-help) are rewritten by tools/maus/subst/tools.json.",
     "hooks/session-start-context.md": "Session-start hook text. Only readers: hooks/session-start.sh, hooks/session-start.ps1, hooks/copilot-context.awk, omp/index.mjs, pi/prompt.ts, all dropped. OpenMausBot runs no plugin hooks and its importer keeps only SKILL.md plus references/*.md (PR0), so nothing can read it; PR7 routes through one SOUL.md line instead.",
     "models.json": "Per-runtime model table. Only readers: tools/generate.mjs and tools/runtimes.mjs at build time, and pi/config.ts, pi/agent-tools.ts (Pi, dropped). Its values are already stamped into each skill's Models section; the dist mentions are 'stamped from' maintainer notes, not reads. OpenMausBot imports only SKILL.md plus references/*.md (PR0), so a root file cannot be read."
   },
