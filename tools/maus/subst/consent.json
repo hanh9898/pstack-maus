@@ -1,0 +1,107 @@
+{
+  "_doc": "PR5b: git and PR writes wait for the user. Every push, new PR, PR comment or reply, merge, and force-push in the packaged skills says it happens only when the user asks. poteto-mode's Autonomy defines asking: the user's own request names the action or the job it belongs to. Reading a PR needs no go-ahead. tests/maus-consent.test.mjs checks every write command in dist/maus for the condition within 3 lines.",
+  "substitutions": [
+    {
+      "pattern": "**Just do it.** Use any MCP tool. Reversible work and external actions (team chat, ticket updates, kicking off evals) proceed without asking.",
+      "files": "^skills/poteto-mode/SKILL\\.md$",
+      "replacement": "**Just do it.** Use any MCP tool. Reversible work and other external actions (team chat, ticket updates, kicking off evals) proceed without asking.\n\n**Push, open a PR, post on a PR, merge, or force-push only when the user asks.** The user's own request in this chat names the action or the job it belongs to. Asking to babysit a PR or fix its CI covers pushing fixes to that PR's branch and replying on its review threads, never a force-push, a new PR, or a merge. Without such a request, commit locally, stop, and say in one line what is ready to push.",
+      "rationale": "PLAN PR5b: Autonomy. A push, a PR, a PR comment, a merge, and a force-push publish under the user's name; the bot's own rules say to commit or push only when the user asks. This paragraph defines what counts as asking; the playbooks below say it at each write."
+    },
+    {
+      "pattern": "No PR and no push unless you already had one out.",
+      "files": "^skills/poteto-playbooks-pr/references/pause-safely\\.md$",
+      "replacement": "No PR and no push, even with a PR already out: push only when the user asks.",
+      "rationale": "PLAN PR5b: pause-safely. A pause is not a request to publish."
+    },
+    {
+      "pattern": "Commit uncommitted edits as one clear `wip:` commit on the current branch so nothing is lost. If the tree is broken, say so in the commit body in one line.",
+      "files": "^skills/poteto-playbooks-pr/references/pause-safely\\.md$",
+      "replacement": "Leave uncommitted edits in the working tree, and list each changed path from `git status` in the resume note so nothing is lost. If the tree is broken, say so there in one line. Make a `wip:` commit only when the user asks.",
+      "rationale": "PLAN PR5b: drop the automatic wip commit. The edits stay on disk in the worktree and the resume note names them."
+    },
+    {
+      "pattern": "the commits you made and whether the tree is clean",
+      "files": "^skills/poteto-playbooks-pr/references/pause-safely\\.md$",
+      "replacement": "the commits you made, the uncommitted paths you left, and whether the tree is clean",
+      "rationale": "PLAN PR5b: the reply follows step 3, which now leaves edits uncommitted."
+    },
+    {
+      "pattern": "Invoked at the end of every other playbook.",
+      "files": "^skills/poteto-playbooks-pr/references/opening-a-pr\\.md$",
+      "replacement": "Invoked at the end of every other playbook. Push and open the PR only when the user asks. Without that, stop at the committed branch and report it ready to push.",
+      "rationale": "PLAN PR5b: opening-a-pr ends every playbook, so without this every task would end in a push and a PR."
+    },
+    {
+      "pattern": "Open PRs ready, through",
+      "files": "^skills/poteto-playbooks-pr/references/opening-a-pr\\.md$",
+      "replacement": "When the user asks for the PR, open it ready, through",
+      "rationale": "PLAN PR5b: the consent condition sits on the line with `gh pr create`."
+    },
+    {
+      "pattern": "4. **Land bottom-up, one PR at a time.**",
+      "files": "^skills/poteto-playbooks-pr/references/shipping\\.md$",
+      "replacement": "4. **Land bottom-up, one PR at a time, and only when the user asks you to land.**",
+      "rationale": "PLAN PR5b: shipping. The playbook already needs the user's landing authority; the condition now sits on the step with `gh pr merge`."
+    },
+    {
+      "pattern": "git rebase --onto \"$trunk_tip\" \"$old_parent_tip\" \"$child\"\ngit push --force-with-lease=",
+      "files": "^skills/poteto-mode/references/merge-safety\\.md$",
+      "replacement": "git rebase --onto \"$trunk_tip\" \"$old_parent_tip\" \"$child\"\n# Push only when the user asks, directly or by asking you to land this stack.\ngit push --force-with-lease=",
+      "rationale": "PLAN PR5b: merge-safety. The restack ends in `git push --force-with-lease`; the condition sits on the line above it. Asking to land the stack is the request that covers it."
+    },
+    {
+      "pattern": "Modes: `drive` loops to merge-ready,",
+      "files": "^skills/poteto-playbooks-pr/references/babysit\\.md$",
+      "replacement": "Modes: `drive` loops to merge-ready and pushes fixes to the PR's branch, so use it only when the user asks for the PR to be driven or its CI fixed,",
+      "rationale": "PLAN PR5b: babysit playbook. `drive` is the mode that pushes."
+    },
+    {
+      "pattern": "Push that wave before replying so the reply cites the commit.",
+      "files": "^skills/poteto-playbooks-pr/references/babysit\\.md$",
+      "replacement": "Push that wave before replying so the reply cites the commit. Push and reply only when the user asks; asking you to babysit the PR or handle its threads counts.",
+      "rationale": "PLAN PR5b: a reply posts on the PR under the user's name."
+    },
+    {
+      "pattern": "## Steps\n\n1. **Fetch PR state.**",
+      "files": "^skills/babysit/SKILL\\.md$",
+      "replacement": "## Steps\n\nReading the PR needs no go-ahead. Push, reply on a thread, or mark the PR ready only when the user asks. Invoking `/babysit` on this PR counts for pushes and replies, never for a force-push or a merge.\n\n1. **Fetch PR state.**",
+      "rationale": "PLAN PR5b: babysit skill. One rule before the steps; reads stay free."
+    },
+    {
+      "pattern": "Force-push only if the branch is yours and not shared.",
+      "files": "^skills/babysit/SKILL\\.md$",
+      "replacement": "Force-push only when the user asks, and only if the branch is yours and not shared.",
+      "rationale": "PLAN PR5b: force-push needs the user's request."
+    },
+    {
+      "pattern": "`gh pr ready` only when all checks are green and no unresolved review comments remain.",
+      "files": "^skills/babysit/SKILL\\.md$",
+      "replacement": "`gh pr ready` only when the user asked for it, all checks are green, and no unresolved review comments remain.",
+      "rationale": "PLAN PR5b: marking ready notifies reviewers."
+    },
+    {
+      "pattern": "4. Push, re-check the PR check set, and repeat until green.",
+      "files": "^skills/fix-ci/SKILL\\.md$",
+      "replacement": "4. Push only when the user asks; asking you to fix this PR's CI counts. Re-check the PR check set, and repeat until green.",
+      "rationale": "PLAN PR5b: fix-ci."
+    },
+    {
+      "pattern": "publishes it with `git push --force-with-lease`.",
+      "files": "^skills/poteto-playbooks-pr/references/autopilot-full\\.md$",
+      "replacement": "publishes it with `git push --force-with-lease`. The user asked for these pushes and PRs on the run's own branches by asking for the autopilot run, never for trunk or a branch the run did not create.",
+      "rationale": "PLAN PR5b check: every `git push` line in dist/maus carries the consent condition. Asking for autopilot is the request; its reach stops at the run's branches."
+    },
+    {
+      "pattern": "Commit and open a PR.",
+      "files": "^skills/automate-me/SKILL\\.md$",
+      "replacement": "Commit, and open a PR only when the user asks.",
+      "rationale": "PLAN PR5b: every step that opens a PR waits for the user."
+    },
+    {
+      "pattern": "Do not push if the tree changed unintentionally.",
+      "files": "^skills/make-pr-easy-to-review/SKILL\\.md$",
+      "replacement": "Do not push if the tree changed unintentionally. Force-push the rewritten history only when the user asks.",
+      "rationale": "PLAN PR5b: the skill already rewrites history only on request; the force-push that follows needs the same."
+    }
+  ]
+}
