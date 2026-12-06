@@ -320,6 +320,14 @@
     },
     {
       "kinds": [
+        "cc:java-tla"
+      ],
+      "files": "^skills/setup-pstack/references/maus-scripts\\.md$",
+      "action": "giữ",
+      "reason": "This is the PR6 install note for the scripts: it names java, TLC, and tla2tools to say how to install them, marked optional, and how to point statechart at them (TLA2TOOLS, JAVA)."
+    },
+    {
+      "kinds": [
         "cc:models-sheet"
       ],
       "files": "^skills/(?!setup-pstack/)",
