@@ -115,8 +115,34 @@ export function scan(srcRoot, inst) {
 
 export const needsWork = (action) => action === "map" || action === "viết lại";
 
+export const ACTIONS = new Set(["giữ", "bỏ", "map", "viết lại"]);
+
+// rules.overrides narrows a kind's action for some files: each entry names its
+// kinds, a `files` regex over the scanned path, the action, and the reason. The
+// first entry that matches a row wins. A malformed entry throws, naming it.
+export function parseRules(doc) {
+  const overrides = (doc.overrides ?? []).map((o, i) => {
+    const fail = (m) => {
+      throw new Error(`rules.json overrides[${i}]: ${m}`);
+    };
+    if (!Array.isArray(o.kinds) || !o.kinds.length) fail("needs a non-empty kinds list");
+    for (const k of o.kinds) if (!(k in doc.kinds)) fail(`unknown kind ${k}`);
+    if (typeof o.files !== "string" || !o.files) fail("needs a files regex");
+    if (!ACTIONS.has(o.action)) fail(`action must be one of ${[...ACTIONS].join(", ")}`);
+    if (typeof o.reason !== "string" || !o.reason) fail("needs a reason");
+    let files;
+    try {
+      files = new RegExp(o.files);
+    } catch (e) {
+      fail(`files ${JSON.stringify(o.files)} is not a valid regex: ${e.message}`);
+    }
+    return { ...o, kinds: new Set(o.kinds), files };
+  });
+  return { ...doc, overrides };
+}
+
 export function loadRules() {
-  return JSON.parse(readFileSync(new URL("./maus/rules.json", import.meta.url), "utf8"));
+  return parseRules(JSON.parse(readFileSync(new URL("./maus/rules.json", import.meta.url), "utf8")));
 }
 
 // A file the audit dropped as a whole carries "bỏ" for every row. Packaged paths
@@ -127,6 +153,8 @@ export function isDropped(file, dropped) {
 
 export function actionFor(row, rules) {
   if (isDropped(row[1], rules.dropped)) return "bỏ";
+  const o = (rules.overrides ?? []).find((o) => o.kinds.has(row[0]) && o.files.test(row[1]));
+  if (o) return o.action;
   const rule = rules.kinds[row[0]];
   if (!rule) throw new Error(`no rule for kind ${row[0]}`);
   return rule.action;

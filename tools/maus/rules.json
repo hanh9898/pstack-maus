@@ -3,12 +3,14 @@
     "cc:agent-tool": {
       "assumption": "Gọi Agent tool của Claude Code",
       "equivalent": "Agent tool có sẵn (§2)",
-      "action": "map"
+      "action": "giữ",
+      "reason": "maus-tools.md Tool actions 'Dispatch a subagent': `Agent` exists on OpenMausBot under that name."
     },
     "cc:subagent-type": {
       "assumption": "Chọn subagent_type riêng",
       "equivalent": "general-purpose + đọc file hướng dẫn agent (§2)",
-      "action": "map"
+      "action": "giữ",
+      "reason": "maus-tools.md Subagent policy lists `general-purpose`, `Explore`, and `Plan` as built-in values. tools/maus/subst/tools.json rewrites every `pstack:*` value to `general-purpose`; a value outside the built-in list must be rewritten there, not kept."
     },
     "cc:run-in-background": {
       "assumption": "Agent chạy nền rồi được hỏi lại",
@@ -23,7 +25,8 @@
     "cc:ask-user-question": {
       "assumption": "Dừng lại hỏi người dùng",
       "equivalent": "Full access: tự chọn rồi nói lý do; chỉ hỏi đăng nhập/thanh toán/secret (§6)",
-      "action": "viết lại"
+      "action": "giữ",
+      "reason": "maus-tools.md Tool actions 'Ask the human': `AskUserQuestion` exists. When to ask is PR5b/PR5d's concern, not the tool name."
     },
     "cc:todo-tools": {
       "assumption": "Có công cụ todolist",
@@ -273,5 +276,71 @@
     "skills/principle-subtract-before-you-add/agents/openai.yaml",
     "skills/principle-test-behavior-not-implementation/agents/openai.yaml",
     "skills/principle-type-system-discipline/agents/openai.yaml"
+  ],
+  "overrides": [
+    {
+      "kinds": [
+        "cc:agent-tool",
+        "cc:subagent-type",
+        "cc:run-in-background",
+        "cc:plugin-agent",
+        "cc:ask-user-question",
+        "cc:todo-tools",
+        "cc:schedule",
+        "cc:hooks",
+        "cc:plugin-root",
+        "cc:claude-config",
+        "cc:claude-md",
+        "cc:models-sheet",
+        "cc:unix-only"
+      ],
+      "files": "^skills/poteto-mode/references/maus-tools\\.md$",
+      "action": "giữ",
+      "reason": "maus-tools.md is the OpenMausBot mapping itself; it names each Claude Code term in order to say what replaces it."
+    },
+    {
+      "kinds": [
+        "cc:claude-config",
+        "cc:hooks",
+        "cc:models-sheet",
+        "cc:unix-only",
+        "cc:java-tla"
+      ],
+      "files": "^scripts/",
+      "action": "giữ",
+      "reason": "script code; PR6 runs and tests scripts on Windows"
+    },
+    {
+      "kinds": [
+        "cc:java-tla"
+      ],
+      "files": "^skills/statechart/SKILL\\.md$",
+      "action": "giữ",
+      "reason": "statechart needs a JDK and tla2tools; PR6 documents installing them as optional. The text says the first run installs TLC and Java with mise; it does not claim java is present."
+    },
+    {
+      "kinds": [
+        "cc:models-sheet"
+      ],
+      "files": "^skills/(?!setup-pstack/)",
+      "action": "giữ",
+      "reason": "These lines name the sheet only by `pstack-models.md`, the name maus-tools.md Model names keeps ('Read pstack-models.md yourself'). The one location claim ('lists its path per runtime') is rewritten to the bot's folder by subst/tools.json. setup-pstack's own lines describe the Claude Code config dir and CLAUDE.md loading (PR5c, PR7) and stay map."
+    },
+    {
+      "kinds": [
+        "cc:claude-md"
+      ],
+      "files": "^skills/recall/SKILL\\.md$",
+      "action": "giữ",
+      "reason": "recall sweeps 'a project CLAUDE.md pointer'; maus-tools.md Claude Code terms: the engine reads CLAUDE.md when the working folder is a repo that has one."
+    },
+    {
+      "kinds": [
+        "cc:unix-only"
+      ],
+      "files": "^skills/show-me-your-work/SKILL\\.md$",
+      "action": "giữ",
+      "reason": "Only explains why a command held in a variable fails in zsh; the instruction (call the helper directly or through a shell function) works in Git Bash on Windows (maus-tools.md Run a shell command)."
+    }
   ]
 }
