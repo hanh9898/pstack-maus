@@ -1,1 +1,1 @@
-Installation, support, and plugin metadata now point to pstack-maus. The installer runs from a checkout and stages files in its own data directory rather than using the inherited npm or Homebrew distributions. The bundled skills keep their existing names and upstream license notices.
+Installation, support, and plugin metadata now point to pstack-maus. Run the installer from a checkout instead of using the inherited npm or Homebrew distributions. Existing shared skill links, skill names, and upstream license notices are preserved.

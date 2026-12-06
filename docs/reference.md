@@ -110,11 +110,11 @@ To update links made by the installer, pull changes in the checkout and rerun `n
 
 Run `node installer/bin/open-pstack.mjs` from this repository. It has no dependencies beyond Node.js 20 or later. See [Install](../README.md#install) for its options.
 
-Harnesses that install from a local path get a copy staged at `~/.local/share/pstack-maus/pstack`, or at `pstack-maus/pstack` under `XDG_DATA_HOME`. Antigravity stages a copy without `agents/` at `pstack-agy` beside `pstack`. The stable location keeps the shared skills links and harness registrations valid. Each run stages a new copy before replacing the previous one. It skips skills that already have a link and a MiniMax Code plugin directory that already exists.
+Harnesses that install from a local path get a copy staged at `~/.local/share/open-pstack/pstack`, or at `open-pstack/pstack` under `XDG_DATA_HOME`. Antigravity stages a copy without `agents/` at `pstack-agy` beside `pstack`. Keeping the same location preserves existing shared skill links and harness registrations. Each run stages a new copy before replacing the previous one. It skips skills that already have a link and a MiniMax Code plugin directory that already exists.
 
 Pull changes in the checkout before rerunning the installer. Rerunning `claude plugin install` reports pstack as already installed and leaves its version unchanged. Update plugins that a harness installed through that harness's own update command.
 
-To uninstall, remove pstack from each harness with its own command. Remove the links in `~/.agents/skills` that point into the staged copy, then remove the staged `pstack-maus` directory from your data directory.
+To uninstall, remove pstack from each harness with its own command. Remove the links in `~/.agents/skills` that point into the staged copy, then remove the staged `open-pstack` directory from your data directory.
 
 ### Install with the skills CLI
 

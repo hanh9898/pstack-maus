@@ -242,7 +242,7 @@ function sandbox(exitCodes = {}, extraEnv = {}) {
   };
   const argvs = () => readFileSync(log, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line));
   const calls = () => argvs().map((argv) => argv.join(" "));
-  return { root, home, xdg, minimax, open, argvs, calls, staged: join(xdg, "pstack-maus", "pstack") };
+  return { root, home, xdg, minimax, open, argvs, calls, staged: join(xdg, "open-pstack", "pstack") };
 }
 
 describe("open-pstack CLI", () => {
@@ -317,7 +317,7 @@ describe("open-pstack CLI", () => {
     expect(r.code).toBe(0);
     expect(r.err).toBe("");
     expect(readdirSync(join(s.home, ".agents", "skills")).sort()).toEqual(before);
-    expect(readdirSync(join(s.xdg, "pstack-maus")).sort()).toEqual(["pstack", "pstack-agy"]);
+    expect(readdirSync(join(s.xdg, "open-pstack")).sort()).toEqual(["pstack", "pstack-agy"]);
     expect(existsSync(join(`${s.staged}-agy`, "agents"))).toBe(false);
     expect(existsSync(join(s.staged, "skills", "poteto-mode", "SKILL.md"))).toBe(true);
     expect(r.out).toMatch(/minimax\s+skipped/);
@@ -473,7 +473,7 @@ describe("open-pstack CLI", () => {
   test.skipIf(onWindows || process.getuid?.() === 0)("a staging folder it cannot remove is reported and the install goes on", () => {
     const vibeHome = join(tmpdir(), `open-pstack-locked-vibe-${process.pid}`);
     const s = sandbox({}, { VIBE_HOME: vibeHome });
-    const locked = [join(s.xdg, "pstack-maus"), join(vibeHome, "plugins")].map((parent) => join(parent, ".pstack-stage-locked", "new"));
+    const locked = [join(s.xdg, "open-pstack"), join(vibeHome, "plugins")].map((parent) => join(parent, ".pstack-stage-locked", "new"));
     for (const dir of locked) {
       mkdirSync(dir, { recursive: true });
       writeFileSync(join(dir, "plugin.json"), "{}");
@@ -520,11 +520,26 @@ describe("open-pstack CLI", () => {
 
   run("a staging failure exits 1 and leaves no partial copy", () => {
     const s = sandbox();
-    writeFileSync(join(s.xdg, "pstack-maus"), "a file where the data dir should be");
+    writeFileSync(join(s.xdg, "open-pstack"), "a file where the data dir should be");
     const r = s.open("--only", "skills");
     expect(r.code).toBe(1);
     expect(r.err).toContain("Could not stage the plugin");
     expect(existsSync(join(s.home, ".agents"))).toBe(false);
+  });
+
+  run("refreshes an existing shared skill linked into the installer data directory", () => {
+    const s = sandbox();
+    const oldSkill = join(s.xdg, "open-pstack", "pstack", "skills", "poteto-mode");
+    const shared = join(s.home, ".agents", "skills");
+    mkdirSync(oldSkill, { recursive: true });
+    mkdirSync(shared, { recursive: true });
+    writeFileSync(join(oldSkill, "SKILL.md"), "old content");
+    symlinkSync(oldSkill, join(shared, "poteto-mode"), onWindows ? "junction" : "dir");
+
+    expect(s.open("--only", "skills").code).toBe(0);
+    expect(readFileSync(join(shared, "poteto-mode", "SKILL.md"), "utf8")).toBe(
+      readFileSync(join(repoRoot, "plugins", "pstack", "skills", "poteto-mode", "SKILL.md"), "utf8"),
+    );
   });
 
   run("an unknown harness id exits 2", () => {

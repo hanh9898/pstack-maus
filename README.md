@@ -38,7 +38,7 @@ The installer needs Node 20 or later. It finds harnesses on your `PATH` and show
 
 The shared `~/.agents/skills` directory (id `skills`) is never chosen by default, because Codex and OpenCode read it as well as their own plugin and would load each skill twice. Choose it for Gemini CLI, Prime Agent, or DeepSeek Harness.
 
-For installs that need a local plugin copy, the installer stages it at `~/.local/share/pstack-maus/pstack` (under `XDG_DATA_HOME` if set). For Antigravity it stages a copy without `agents/` at `pstack-agy` beside `pstack`. To refresh staged copies and link new shared skills, pull changes in the checkout and rerun the installer. Update native plugins through their harness. See [Install with open-pstack](docs/reference.md#install-with-open-pstack) for uninstalling.
+For installs that need a local plugin copy, the installer keeps using `~/.local/share/open-pstack/pstack` (under `XDG_DATA_HOME` if set) so existing shared skill links still work. For Antigravity it stages a copy without `agents/` at `pstack-agy` beside `pstack`. To refresh staged copies and link new shared skills, pull changes in the checkout and rerun the installer. Update native plugins through their harness. See [Install with open-pstack](docs/reference.md#install-with-open-pstack) for uninstalling.
 
 ### One harness at a time
 
