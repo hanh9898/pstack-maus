@@ -1,10 +1,12 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, normalize, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { build } from "../tools/maus-package.mjs";
+import { build, verifyBundle } from "../tools/maus-package.mjs";
+import { readChosenSkillFolder } from "./fixtures/openmausbot-v0.1.198/skill-folder-import.mjs";
 
 const repoRoot = fileURLToPath(new URL("..", import.meta.url));
 const pluginRoot = join(repoRoot, "plugins", "pstack");
@@ -25,6 +27,8 @@ function tree(root) {
 }
 
 const files = (root) => Object.keys(tree(root));
+const tool = join(repoRoot, "tools/maus-package.mjs");
+const command = (...args) => spawnSync(process.execPath, [tool, ...args], { encoding: "utf8" });
 
 describe("the real plugin", () => {
   const a = join(tmp, "a");
@@ -90,12 +94,77 @@ describe("the real plugin", () => {
     expect(tree(a)).toEqual(tree(b));
   }, 120_000);
 
+  test("the pinned desktop reader admits exactly the manifest's skill files and bytes", async () => {
+    const manifest = verifyBundle(a);
+    expect(manifest.verifiedMausVersion).toBe("0.1.198");
+    expect(Object.keys(manifest.skills).sort()).toEqual(readdirSync(join(a, "skills")).sort());
+    expect(manifest.skills["principle-foundational-thinking"].enabled).toBe(false);
+    expect(manifest.skills["principle-prove-it-works"].enabled).toBe(true);
+    expect(manifest.skills["poteto-mode"].requires.filter((name) => name.startsWith("principle-"))).toEqual(
+      Object.keys(manifest.skills).filter((name) => name.startsWith("principle-")).sort(),
+    );
+    expect(manifest.skills["principle-sequence-verifiable-units"].enabled).toBe(false);
+    expect(manifest.skills["poteto-mode"].requires).toContain("poteto-playbooks-code");
+    for (const [skill, { files }] of Object.entries(manifest.skills)) {
+      const result = await readChosenSkillFolder(join(a, "skills", skill));
+      expect(result.error, skill).toBeUndefined();
+      expect(result.skippedCount, skill).toBe(0);
+      const imported = new Map(result.files.map(({ path, base64 }) =>
+        [path, createHash("sha256").update(Buffer.from(base64, "base64")).digest("hex")]));
+      expect(imported, skill).toEqual(new Map(files.map(({ path, sha256 }) => [path, sha256])));
+    }
+  });
+
+  test("the pinned reader accepts nested files and reports an oversized file skipped", async () => {
+    const folder = join(tmp, "folder-reader");
+    mkdirSync(join(folder, "references", "nested"), { recursive: true });
+    mkdirSync(join(folder, "scripts"));
+    writeFileSync(join(folder, "SKILL.md"), "---\nname: example\ndescription: A fixture.\n---\n");
+    writeFileSync(join(folder, "references", "nested", "notes.md"), "notes\n");
+    writeFileSync(join(folder, "scripts", "example.mjs"), "export default 1;\n");
+    writeFileSync(join(folder, "oversized.dat"), Buffer.alloc(2 * 1024 * 1024 + 1));
+    const result = await readChosenSkillFolder(folder);
+    expect(result.files.map(({ path }) => path)).toEqual(["SKILL.md", "scripts/example.mjs", "references/nested/notes.md"]);
+    expect(result.skipped).toEqual([{ path: "oversized.dat", reason: "large" }]);
+  });
+
   test("the CLI builds and prints a summary", () => {
     const out = join(tmp, "cli");
-    const r = spawnSync(process.execPath, [join(repoRoot, "tools/maus-package.mjs"), "--out", out], { encoding: "utf8" });
+    const r = command("--out", out);
     expect(r.status, r.stderr).toBe(0);
     expect(r.stdout).toMatch(/71 skills .*references.*scripts.*description chars/);
-    expect(tree(out)).toEqual(tree(a));
+    const { pstackCommit, ...metadata } = verifyBundle(out);
+    const revision = existsSync(join(repoRoot, ".git"))
+      ? spawnSync("git", ["rev-parse", "HEAD"], { cwd: repoRoot, encoding: "utf8" }).stdout?.trim()
+      : null;
+    expect(pstackCommit).toBe(revision || null);
+    expect({ pstackCommit: null, ...metadata }).toEqual(verifyBundle(a));
+    const verified = command("--check", "--out", out);
+    expect(verified.status, verified.stderr).toBe(0);
+    expect(verified.stdout).toContain("verified 71 skills");
+    const scan = spawnSync(process.execPath, [join(repoRoot, "tools/maus-scan.mjs"), "--dist", out], { encoding: "utf8" });
+    expect(scan.status, scan.stderr || scan.stdout).toBe(0);
+  });
+
+  test.each([
+    ["skill checksum", (out) => writeFileSync(join(out, "skills/poteto-mode/SKILL.md"), readFileSync(join(a, "skills/poteto-mode/SKILL.md"), "utf8") + "\nchanged\n"),
+      /skill poteto-mode: manifest .*checksum/],
+    ["script checksum", (out) => writeFileSync(join(out, "scripts/poteto-mode/check-playbooks.mjs"), "// changed\n"),
+      /scripts: manifest .*checksum/],
+    ["missing payload", (out) => rmSync(join(out, "LICENSE")), /assets: manifest inventory/],
+    ["missing dependency", (out) => rmSync(join(out, "skills/principle-sequence-verifiable-units"), { recursive: true }),
+      /required skill principle-sequence-verifiable-units is not in the package/],
+    ["file over the pstack budget", (out) => writeFileSync(join(out, "skills/poteto-mode/SKILL.md"), "x".repeat(32769)),
+      /32769 bytes, over the 32768-byte package limit/],
+  ])("--check rejects %s without rebuilding", (name, change, message) => {
+    const out = join(tmp, name);
+    cpSync(a, out, { recursive: true });
+    change(out);
+    const before = tree(out);
+    const r = command("--check", "--out", out);
+    expect(r.status, r.stderr).toBe(1);
+    expect(r.stderr).toMatch(message);
+    expect(tree(out)).toEqual(before);
   });
 });
 
@@ -142,7 +211,7 @@ describe("failures", () => {
     expect(r.message).toMatch(/skill a: skills\/a\/references\/sub\/x\.md is in a subfolder of references/);
   });
 
-  test("a reference named README (PR8: the importer drops it without a word)", () => {
+  test("a reference named README is outside pstack's compatibility layout", () => {
     const r = attempt({ "skills/a/SKILL.md": skill, "skills/a/references/x-README.md": "x\n" });
     expect(r.message).toMatch(/skill a: skills\/a\/references\/x-README\.md has README in its name/);
     expect(r.wrote).toBe(false);

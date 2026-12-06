@@ -1,6 +1,6 @@
 # pstack scripts on a bot
 
-On OpenMausBot (see the [platform mapping](../poteto-mode/references/maus-tools.md)), the skill importer keeps only each skill's `SKILL.md` and `references/*.md`, so no script arrives with a skill. The package keeps the scripts in a separate folder, `dist/maus/scripts/`, with one subfolder per skill. Copy that folder into the bot's own folder once, and again after each pstack update.
+On OpenMausBot (see the [platform mapping](../poteto-mode/references/maus-tools.md)), the local folder importer can read scripts inside a skill folder. pstack still ships scripts outside those folders in `dist/maus/scripts/`, with one subfolder per skill. Copy that folder into the bot's own folder once, and again after each pstack update.
 
 ## Where `<pstack-scripts>` is
 

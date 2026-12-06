@@ -1,24 +1,23 @@
 #!/usr/bin/env node
-// Build dist/maus/: pstack's skills shaped for the OpenMausBot skill importer.
+// Build or verify dist/maus/: the pstack OpenMausBot bundle.
 //
-//   maus-package.mjs [--out dist/maus]
-//
-// The importer keeps only SKILL.md and at most 8 flat references/*.md of at most
-// 32 KB per skill, none named README, and drops everything else without a word. This tool fails
-// loudly instead. tools/maus/layout.json maps every source file under
-// plugins/pstack/ to its place (or a reason it is dropped); a file with no
-// place is an error. Then every tools/maus/subst/*.json rewrites the packaged
-// skill text for OpenMausBot; a rule that matches nothing is an error, so
-// upstream wording drift cannot pass silently. Nothing is written unless every
-// check passes.
+//   maus-package.mjs [--out dist/maus] [--check]
+import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, normalize, posix, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isDeepStrictEqual } from "node:util";
 import { isDropped, loadRules } from "./maus-scan.mjs";
 import { parseSubstitutions } from "./sync.mjs";
 
 export const MAX_REFERENCES = 8;
 export const MAX_BYTES = 32768;
+const VERIFIED_MAUS_VERSION = "0.1.198";
+const MANIFEST_NAME = "manifest.json";
+const SKILL_FILE = /^skills\/([a-z0-9]+(?:-[a-z0-9]+)*)\/(.+)$/;
+const SETUP_NOTE = "skills/setup-pstack/references/maus.md";
+const COMMIT = /^[a-f0-9]{40}$/;
 
 export class PackageError extends Error {
   constructor(problems) {
@@ -75,6 +74,7 @@ const IMPORT = /(\bfrom\s*|\bimport\s*\(\s*)(["'])(\.\.?\/[^"']+)\2/g;
 
 const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const LINK = /\]\(([^)\s#]+)(#[^)]*)?\)/g;
+const PRINCIPLE = /\*\*(principle-[a-z0-9-]+)\*\*/g;
 
 function walk(root, dir = root, out = []) {
   for (const e of readdirSync(dir, { withFileTypes: true }).sort((a, b) => cmp(a.name, b.name))) {
@@ -102,11 +102,11 @@ function defaultDest(rel) {
   if (rest === "SKILL.md") return { dest: rel };
   if (rest.startsWith("references/")) {
     const inner = rest.slice("references/".length);
-    if (inner.includes("/")) return { error: `skill ${skill}: ${rel} is in a subfolder of references/; the importer drops it. Move or drop it in layout.json` };
+    if (inner.includes("/")) return { error: `skill ${skill}: ${rel} is in a subfolder of references/. Move or drop it in layout.json` };
     if (inner.endsWith(".md")) return { dest: rel };
   }
   if (rest.startsWith("scripts/")) return { dest: `scripts/${skill}/${rest.slice("scripts/".length)}` };
-  return { error: `skill ${skill}: ${rel} is not SKILL.md or references/*.md (unmapped file; the importer drops it)` };
+  return { error: `skill ${skill}: ${rel} is not SKILL.md or references/*.md (unmapped file)` };
 }
 
 function fenced(text) {
@@ -272,9 +272,9 @@ export function plan({ srcRoot, layout = loadLayout(), rules = loadRules(), subs
   applySubst(files, subst, problems);
   copyScriptPlaybooks(files, layout, playbookByName, problems);
   validateShape(files, problems);
-  validateLinks(files, problems);
+  const dependencies = validateLinks(files, problems);
   if (problems.length) throw new PackageError(problems);
-  return { files, sources };
+  return { files, sources, dependencies };
 }
 
 // check-playbooks.mjs reads the bundled playbooks from ../playbooks beside its
@@ -314,54 +314,160 @@ function indexPlaybooks(text, line, fileDest, byName, problems, src) {
   return text.replace(line, () => links.join(", ") + ".");
 }
 
-// What the importer would drop silently, as errors.
+// Preserve pstack's compatibility layout, even when the app accepts more.
 function validateShape(files, problems) {
   const refs = new Map();
   const skillsSeen = new Set();
   for (const [d, content] of files) {
-    const m = /^skills\/([^/]+)\/(.+)$/.exec(d);
-    if (!m) continue;
+    if (d === "LICENSE" || (d.startsWith("scripts/") && posix.normalize(d) === d)) continue;
+    const m = SKILL_FILE.exec(d);
+    if (!m) {
+      problems.push(`${d}: not a supported bundle path`);
+      continue;
+    }
     const [, skill, rest] = m;
     skillsSeen.add(skill);
     const isRef = /^references\/[^/]+\.md$/.test(rest);
     if (rest !== "SKILL.md" && !isRef) {
-      problems.push(`skill ${skill}: ${d} is not SKILL.md or a flat references/*.md; the importer drops it`);
+      problems.push(`skill ${skill}: ${d} is not SKILL.md or a flat references/*.md`);
       continue;
     }
     if (isRef) refs.set(skill, (refs.get(skill) ?? 0) + 1);
-    if (isRef && /readme/i.test(rest)) problems.push(`skill ${skill}: ${d} has README in its name; the importer drops it. Rename it in layout.json`);
+    if (isRef && /readme/i.test(rest)) problems.push(`skill ${skill}: ${d} has README in its name. Rename it in layout.json`);
     const bytes = Buffer.byteLength(content);
-    if (bytes > MAX_BYTES) problems.push(`skill ${skill}: ${d} is ${bytes} bytes, over the ${MAX_BYTES} byte importer limit`);
+    if (bytes > MAX_BYTES) problems.push(`skill ${skill}: ${d} is ${bytes} bytes, over the ${MAX_BYTES}-byte package limit`);
   }
-  for (const [skill, n] of refs) if (n > MAX_REFERENCES) problems.push(`skill ${skill}: ${n} references, the importer keeps ${MAX_REFERENCES}`);
+  for (const [skill, n] of refs) if (n > MAX_REFERENCES) problems.push(`skill ${skill}: ${n} references, the package allows ${MAX_REFERENCES}`);
   for (const skill of skillsSeen) if (!files.has(`skills/${skill}/SKILL.md`)) problems.push(`skill ${skill}: no SKILL.md`);
 }
 
-// A relative link in packaged skill text must name a packaged file; substitutions add links.
+// Collect direct cross-skill references after substitutions have run.
 function validateLinks(files, problems) {
+  const dependencies = new Map();
   for (const [d, content] of files) {
-    if (!SUBST_TARGET.test(d)) continue;
-    for (const [, target] of content.toString().matchAll(LINK)) {
+    const from = SKILL_FILE.exec(d)?.[1];
+    if (!from || !SUBST_TARGET.test(d)) continue;
+    const text = content.toString();
+    const requireSkill = (to) => {
+      if (!to || to === from) return;
+      if (!dependencies.has(from)) dependencies.set(from, new Set());
+      dependencies.get(from).add(to);
+    };
+    for (const [, target] of text.matchAll(LINK)) {
       if (/^[a-z][a-z0-9+.-]*:/i.test(target) || target.startsWith("/")) continue;
       const t = posix.normalize(posix.join(posix.dirname(d), target));
       if (!files.has(t)) problems.push(`${d}: link ](${target}) points at ${t}, which is not in the package`);
+      requireSkill(SKILL_FILE.exec(t)?.[1]);
+    }
+    const principles = new Set([...text.matchAll(PRINCIPLE)].map(([, name]) => name));
+    if (d === "skills/poteto-mode/SKILL.md") {
+      const index = markdownSection(text, "Principles") ?? "";
+      for (const [, title, slug] of index.matchAll(/^- \*\*([^\n*]+)\*\*(?: \(\*\*(principle-[a-z0-9-]+)\*\*\))?[. ]/gm)) {
+        principles.add(slug ?? `principle-${kebab(title.replace(/[^a-z0-9 -]/gi, ""))}`);
+      }
+    }
+    for (const to of principles) {
+      if (!files.has(`skills/${to}/SKILL.md`)) problems.push(`${d}: required skill ${to} is not in the package`);
+      requireSkill(to);
     }
   }
+  return dependencies;
 }
 
-export function build({ srcRoot, outDir, layout = loadLayout(), rules = loadRules(), subst = loadSubst() }) {
+function markdownSection(text, heading) {
+  const body = text.replaceAll("\r\n", "\n").split(`\n## ${heading}\n`)[1];
+  return body?.split(/^## /m, 1)[0];
+}
+
+export function skillsToTurnOff(note) {
+  const section = markdownSection(note, "Skills to turn off");
+  if (!section) throw new PackageError([`${SETUP_NOTE} has no '## Skills to turn off' section`]);
+  return new Set([...section.matchAll(/^- `([a-z0-9-]+)`$/gm)].map((m) => m[1]));
+}
+
+function releaseManifest(files, dependencies, pstackCommit) {
+  if (pstackCommit !== null && (typeof pstackCommit !== "string" || !COMMIT.test(pstackCommit))) {
+    throw new PackageError(["expected pstackCommit to be a full Git commit or null"]);
+  }
+  const off = files.has(SETUP_NOTE) ? skillsToTurnOff(files.get(SETUP_NOTE).toString()) : new Set();
+  const skills = new Map();
+  const scripts = [];
+  const assets = [];
+  for (const [path, content] of [...files].sort(([a], [b]) => cmp(a, b))) {
+    const sha256 = createHash("sha256").update(content).digest("hex");
+    const match = SKILL_FILE.exec(path);
+    if (!match) {
+      (path.startsWith("scripts/") ? scripts : assets).push({ path, sha256 });
+      continue;
+    }
+    const [, skill, localPath] = match;
+    if (!skills.has(skill)) skills.set(skill, { enabled: !off.has(skill), files: [], requires: [...(dependencies.get(skill) ?? [])].sort(cmp) });
+    skills.get(skill).files.push({ path: localPath, sha256 });
+  }
+  for (const name of off) {
+    if (!skills.has(name)) throw new PackageError([`turn-off list names ${name}, which is not packaged`]);
+  }
+  return { format: 1, pstackCommit, verifiedMausVersion: VERIFIED_MAUS_VERSION, skills: Object.fromEntries(skills), scripts, assets };
+}
+
+export function verifyBundle(outDir) {
+  const files = new Map();
+  const problems = [];
+  function collect(dir, prefix = "") {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const path = prefix + entry.name;
+      const abs = join(dir, entry.name);
+      if (entry.isDirectory()) collect(abs, path + "/");
+      else if (entry.isFile()) files.set(path, readFileSync(abs));
+      else problems.push(`${path}: not a regular bundle file`);
+    }
+  }
+  collect(outDir);
+  const payload = files.get(MANIFEST_NAME);
+  if (!payload) throw new PackageError([`${MANIFEST_NAME}: missing from the bundle`]);
+  let actual;
+  try {
+    actual = JSON.parse(payload.toString());
+  } catch {
+    throw new PackageError([`${MANIFEST_NAME}: invalid JSON`]);
+  }
+  if (actual?.format !== 1 || actual.verifiedMausVersion !== VERIFIED_MAUS_VERSION ||
+      !actual.skills || typeof actual.skills !== "object" || Array.isArray(actual.skills)) {
+    throw new PackageError([`${MANIFEST_NAME}: unsupported release contract`]);
+  }
+  files.delete(MANIFEST_NAME);
+  validateShape(files, problems);
+  const dependencies = validateLinks(files, problems);
+  if (problems.length) throw new PackageError(problems);
+  const expected = releaseManifest(files, dependencies, actual.pstackCommit);
+  for (const name of new Set([...Object.keys(expected.skills), ...Object.keys(actual.skills)])) {
+    if (!isDeepStrictEqual(actual.skills[name], expected.skills[name])) {
+      problems.push(`skill ${name}: manifest inventory, checksum, enabled state or dependencies do not match`);
+    }
+  }
+  if (!isDeepStrictEqual(actual.scripts, expected.scripts)) problems.push("scripts: manifest inventory or checksum does not match");
+  if (!isDeepStrictEqual(actual.assets, expected.assets)) problems.push("assets: manifest inventory or checksum does not match");
+  if (!problems.length && !isDeepStrictEqual(actual, expected)) problems.push(`${MANIFEST_NAME}: unexpected release metadata`);
+  if (problems.length) throw new PackageError(problems);
+  return expected;
+}
+
+export function build({ srcRoot, outDir, layout = loadLayout(), rules = loadRules(), subst = loadSubst(), pstackCommit = null }) {
   srcRoot = resolve(srcRoot);
   outDir = resolve(outDir);
   if (srcRoot === outDir || srcRoot.startsWith(outDir + "/") || srcRoot.startsWith(outDir + "\\")) {
     throw new PackageError([`output ${outDir} would erase the source ${srcRoot}`]);
   }
-  const { files, sources } = plan({ srcRoot, layout, rules, subst });
+  const { files, sources, dependencies } = plan({ srcRoot, layout, rules, subst });
+  const manifest = releaseManifest(files, dependencies, pstackCommit);
   rmSync(outDir, { recursive: true, force: true });
+  mkdirSync(outDir, { recursive: true });
   for (const [d, content] of [...files].sort((a, b) => cmp(a[0], b[0]))) {
     const p = join(outDir, d);
     mkdirSync(dirname(p), { recursive: true });
     writeFileSync(p, content);
   }
+  writeFileSync(join(outDir, MANIFEST_NAME), JSON.stringify(manifest, null, 2) + "\n");
   const names = [...files.keys()];
   const skillDirs = new Set(names.filter((n) => n.startsWith("skills/")).map((n) => n.split("/")[1]));
   const sumDesc = (texts) => texts.reduce((n, t) => n + [...descriptionOf(t)].length, 0);
@@ -380,22 +486,33 @@ export function build({ srcRoot, outDir, layout = loadLayout(), rules = loadRule
 
 function main(argv) {
   let out = "dist/maus";
+  let check = false;
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === "--out" && argv[i + 1]) out = argv[++i];
+    else if (argv[i] === "--check") check = true;
     else {
-      process.stderr.write("usage: tools/maus-package.mjs [--out dist/maus]\n");
+      process.stderr.write("usage: tools/maus-package.mjs [--out dist/maus] [--check]\n");
       return 2;
     }
   }
   const srcRoot = fileURLToPath(new URL("../plugins/pstack", import.meta.url));
   try {
-    const s = build({ srcRoot, outDir: resolve(out) });
+    if (check) {
+      const manifest = verifyBundle(resolve(out));
+      process.stdout.write(`maus-package: verified ${Object.keys(manifest.skills).length} skills and ${manifest.scripts.length} script payload files in ${out}\n`);
+      return 0;
+    }
+    const repoRoot = resolve(srcRoot, "../..");
+    const revision = existsSync(join(repoRoot, ".git"))
+      ? spawnSync("git", ["rev-parse", "HEAD"], { cwd: repoRoot, encoding: "utf8" }).stdout?.trim()
+      : null;
+    const s = build({ srcRoot, outDir: resolve(out), pstackCommit: revision || null });
     process.stdout.write(
       `maus-package: ${s.skills} skills (source ${s.sourceSkills}), ${s.references} references, ${s.scripts} scripts, description chars source ${s.descriptionChars.source} -> dist ${s.descriptionChars.dist}, wrote ${out}\n`,
     );
     return 0;
   } catch (e) {
-    if (!(e instanceof PackageError)) throw e;
+    if (!(e instanceof PackageError) && e.code !== "ENOENT") throw e;
     process.stderr.write(`maus-package: ${e.message}\n`);
     return 1;
   }
