@@ -1,5 +1,7 @@
 # CHANGES
 
+Entries inherited from upstream retain their original issue links and contributor credits. Use this repository's issue tracker for current support.
+
 This file is the release changelog, with one `## <version> - <title>` entry per release, newest first. A pull request adds a `changes/<slug>.md` fragment instead of editing it, and `bun tools/release.mjs fold` writes the fragments into the next entry. The Cursor-to-Claude rewrite rules live in [`tools/substitutions.json`](tools/substitutions.json), and the [sync boundary](CONTRIBUTING.md#the-sync-boundary) in `CONTRIBUTING.md` defines how a change to upstream's skill content is declared.
 
 ## 0.9.177 - Wake-up checks before unattended work, Pi agents in Rex tabs, and watch-pr and hook fixes

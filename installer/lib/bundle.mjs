@@ -23,7 +23,7 @@ export function bundledPluginSource() {
 }
 
 export const stableDir = ({ home, env }) =>
-  join(env.XDG_DATA_HOME || join(home, ".local", "share"), "open-pstack", "pstack");
+  join(env.XDG_DATA_HOME || join(home, ".local", "share"), "pstack-maus", "pstack");
 
 // Filter for cpSync from `root`: judge the path below root, because root itself
 // sits under node_modules when the installer runs from an npm install.
