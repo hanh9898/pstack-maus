@@ -75,7 +75,6 @@ const IMPORT = /(\bfrom\s*|\bimport\s*\(\s*)(["'])(\.\.?\/[^"']+)\2/g;
 const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const LINK = /\]\(([^)\s#]+)(#[^)]*)?\)/g;
 const PRINCIPLE = /\*\*(principle-[a-z0-9-]+)\*\*/g;
-const NAMED_SKILL = /\*\*([a-z0-9]+(?:-[a-z0-9]+)*)\*\* (principle )?skills?\b/g;
 
 function walk(root, dir = root, out = []) {
   for (const e of readdirSync(dir, { withFileTypes: true }).sort((a, b) => cmp(a.name, b.name))) {
@@ -273,7 +272,7 @@ export function plan({ srcRoot, layout = loadLayout(), rules = loadRules(), subs
   applySubst(files, subst, problems);
   copyScriptPlaybooks(files, layout, playbookByName, problems);
   validateShape(files, problems);
-  const dependencies = validateLinks(files, problems);
+  const dependencies = validateLinks(files, problems, layout.requires);
   if (problems.length) throw new PackageError(problems);
   return { files, sources, dependencies };
 }
@@ -343,8 +342,12 @@ function validateShape(files, problems) {
 }
 
 // Collect direct cross-skill references after substitutions have run.
-function validateLinks(files, problems) {
+function validateLinks(files, problems, declaredRequirements = {}) {
   const dependencies = new Map();
+  const declarations = new Map(Object.entries(declaredRequirements));
+  for (const name of declarations.keys()) {
+    if (!files.has(`skills/${name}/SKILL.md`)) problems.push(`declared dependencies for unpackaged skill ${name}`);
+  }
   for (const [d, content] of files) {
     const from = SKILL_FILE.exec(d)?.[1];
     if (!from || !SUBST_TARGET.test(d)) continue;
@@ -361,8 +364,8 @@ function validateLinks(files, problems) {
       requireSkill(SKILL_FILE.exec(t)?.[1]);
     }
     const namedSkills = new Set([...text.matchAll(PRINCIPLE)].map(([, name]) => name));
-    for (const [, name, principle] of text.matchAll(NAMED_SKILL)) {
-      namedSkills.add(principle && !name.startsWith("principle-") ? `principle-${name}` : name);
+    if (d === `skills/${from}/SKILL.md`) {
+      for (const name of declarations.get(from) ?? []) namedSkills.add(name);
     }
     if (d === "skills/poteto-mode/SKILL.md") {
       const index = markdownSection(text, "Principles") ?? "";
@@ -414,7 +417,7 @@ function releaseManifest(files, dependencies, pstackCommit) {
   return { format: 1, pstackCommit, verifiedMausVersion: VERIFIED_MAUS_VERSION, skills: Object.fromEntries(skills), scripts, assets };
 }
 
-export function verifyBundle(outDir) {
+export function verifyBundle(outDir, { layout = loadLayout() } = {}) {
   const files = new Map();
   const problems = [];
   function collect(dir, prefix = "") {
@@ -441,7 +444,7 @@ export function verifyBundle(outDir) {
   }
   files.delete(MANIFEST_NAME);
   validateShape(files, problems);
-  const dependencies = validateLinks(files, problems);
+  const dependencies = validateLinks(files, problems, layout.requires);
   if (problems.length) throw new PackageError(problems);
   const expected = releaseManifest(files, dependencies, actual.pstackCommit);
   for (const name of new Set([...Object.keys(expected.skills), ...Object.keys(actual.skills)])) {

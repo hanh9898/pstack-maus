@@ -100,6 +100,13 @@ describe("the real plugin", () => {
     expect(skills["figure-it-out"].requires).toContain("principle-sequence-verifiable-units");
   });
 
+  test("does not require standalone babysit when the workflow calls its playbook instead", () => {
+    const { skills } = verifyBundle(a);
+    expect(skills["poteto-mode"].requires).toContain("poteto-playbooks-pr");
+    expect(skills["poteto-mode"].requires).not.toContain("babysit");
+    expect(skills["poteto-playbooks-pr"].requires).not.toContain("babysit");
+  });
+
   test("the pinned desktop reader admits exactly the manifest's skill files and bytes", async () => {
     const manifest = verifyBundle(a);
     expect(manifest.verifiedMausVersion).toBe("0.1.198");
@@ -162,6 +169,12 @@ describe("the real plugin", () => {
       /required skill principle-sequence-verifiable-units is not in the package/],
     ["missing named skill", (out) => rmSync(join(out, "skills/arena"), { recursive: true }),
       /skills\/architect\/SKILL.md: required skill arena is not in the package/],
+    ["omitted declared dependency", (out) => {
+      const file = join(out, "manifest.json");
+      const manifest = JSON.parse(readFileSync(file, "utf8"));
+      manifest.skills.architect.requires = manifest.skills.architect.requires.filter((name) => name !== "arena");
+      writeFileSync(file, JSON.stringify(manifest));
+    }, /skill architect: manifest .*dependencies do not match/],
     ["file over the pstack budget", (out) => writeFileSync(join(out, "skills/poteto-mode/SKILL.md"), "x".repeat(32769)),
       /32769 bytes, over the 32768-byte package limit/],
   ])("--check rejects %s without rebuilding", (name, change, message) => {
