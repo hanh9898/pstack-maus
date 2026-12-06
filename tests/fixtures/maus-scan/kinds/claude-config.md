@@ -1,0 +1,1 @@
+Look in ~/.claude/projects.

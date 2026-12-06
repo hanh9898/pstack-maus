@@ -1,0 +1,1 @@
+Copy it with pbcopy.
