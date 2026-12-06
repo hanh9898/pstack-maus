@@ -1,0 +1,1 @@
+Read $CLAUDE_PLUGIN_ROOT/x.

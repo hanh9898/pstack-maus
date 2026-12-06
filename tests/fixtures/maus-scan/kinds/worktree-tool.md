@@ -1,0 +1,1 @@
+Call EnterWorktree to isolate.
