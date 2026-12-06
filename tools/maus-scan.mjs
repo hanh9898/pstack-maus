@@ -121,7 +121,7 @@ export function loadRules() {
 
 // A file the audit dropped as a whole carries "bỏ" for every row. Packaged paths
 // have no skills/ prefix, so a rule also matches with it removed.
-function isDropped(file, dropped) {
+export function isDropped(file, dropped) {
   return dropped.some((d) => [d, d.replace(/^skills\//, "")].some((p) => file === p || (p.endsWith("/**") && file.startsWith(p.slice(0, -2)))));
 }
 

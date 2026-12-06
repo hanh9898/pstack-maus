@@ -1,0 +1,118 @@
+{
+  "_doc": "Total map from plugins/pstack/ source paths to dist/maus/ paths; see tools/maus-package.mjs. A file must be dropped (rules.json dropped or drop here), moved, bundled, or fit the default rule.",
+  "moves": {
+    "LICENSE": "LICENSE",
+    "skills/poteto-mode/worker.md": "skills/poteto-mode/references/worker.md",
+    "skills/poteto-mode/references/agents/comment-sicko.md": "skills/poteto-mode/references/comment-sicko.md",
+    "agents/poteto-agent.md": "skills/poteto-mode/references/poteto-agent.md",
+    "agents/thermo-nuclear-review-subagent.md": "skills/thermo-nuclear-review/references/thermo-nuclear-review-subagent.md",
+    "agents/thermo-nuclear-code-quality-review-subagent.md": "skills/thermo-nuclear-code-quality-review/references/thermo-nuclear-code-quality-review-subagent.md",
+    "skills/create-verification-skill/references/feature-map-example/create-note.md": "skills/create-verification-skill/references/feature-map-example-create-note.md",
+    "skills/create-verification-skill/references/feature-map-example/README.md": "skills/create-verification-skill/references/feature-map-example-README.md",
+    "skills/create-verification-skill/references/feature-map-example/search.md": "skills/create-verification-skill/references/feature-map-example-search.md"
+  },
+  "wraps": {
+    "skills/show-me-your-work/references/decision-log-template.tsv": {
+      "dest": "skills/show-me-your-work/references/decision-log-template.md",
+      "note": "Header row of the decision log. Copy the block below into decisions.tsv, separating columns with tabs.",
+      "fence": "tsv"
+    }
+  },
+  "bundles": [
+    {
+      "dest": "skills/poteto-mode/references/licenses.md",
+      "title": "Licenses and notices",
+      "sources": [
+        "LICENSE",
+        "skills/poteto-mode/references/licenses/LICENSE",
+        "skills/poteto-mode/references/licenses/LICENSE-cursor-team-kit",
+        "skills/poteto-mode/references/licenses/LICENSE-thermos",
+        "skills/poteto-mode/references/licenses/NOTICE.md"
+      ]
+    }
+  ],
+  "drop": {
+    "skills/poteto-mode/references/dsh-tools.md": "Tool mapping for another runtime (DSH); OpenMausBot reads maus-tools.md.",
+    "hooks/session-start-context.md": "Session-start hook text; OpenMausBot has no plugin hooks.",
+    "models.json": "Per-runtime model table read by pstack's generator, not by skills."
+  },
+  "playbookSkills": [
+    {
+      "name": "poteto-playbooks-code",
+      "description": "Playbook steps for poteto-mode: code changes. Read only when poteto-mode routes here.",
+      "playbooks": [
+        "bug-fix",
+        "feature",
+        "refactoring",
+        "prototype",
+        "perf-issue",
+        "hillclimb",
+        "visual-parity",
+        "authoring-a-skill"
+      ]
+    },
+    {
+      "name": "poteto-playbooks-pr",
+      "description": "Playbook steps for poteto-mode: PRs and shipping. Read only when poteto-mode routes here.",
+      "playbooks": [
+        "opening-a-pr",
+        "babysit",
+        "shipping",
+        "autopilot-full",
+        "autopilot-stack",
+        "session-pickup",
+        "pause-safely",
+        "worktree-cleanup"
+      ]
+    },
+    {
+      "name": "poteto-playbooks-ops",
+      "description": "Playbook steps for poteto-mode: investigation and long runs. Read only when poteto-mode routes here.",
+      "playbooks": [
+        "investigation",
+        "runtime-forensics",
+        "trace-forensics",
+        "eval",
+        "autonomous-run",
+        "multi-phase-plan"
+      ]
+    }
+  ],
+  "playbookSource": "skills/poteto-mode/playbooks",
+  "playbookIndex": {
+    "file": "skills/poteto-mode/SKILL.md",
+    "line": "Investigation, Bug fix, Perf issue, Hillclimb, Runtime forensics, Trace forensics, Feature, Refactoring, Prototype, Visual parity, Authoring a skill, Eval, Babysit, Shipping, Autonomous run, Autopilot-full, Autopilot-stack, Session pickup, Pause safely, Multi-phase plan, Worktree cleanup, Opening a PR."
+  },
+  "rewrites": [
+    {
+      "file": "skills/poteto-mode/SKILL.md",
+      "from": "Read <path>/worker.md before",
+      "to": "Read <path>/references/worker.md before"
+    },
+    {
+      "file": "skills/poteto-mode/SKILL.md",
+      "from": "prototype it per `playbooks/prototype.md` instead",
+      "to": "prototype it per [the Prototype playbook](../poteto-playbooks-code/references/prototype.md) instead"
+    },
+    {
+      "file": "skills/poteto-mode/SKILL.md",
+      "from": "open its steps at `playbooks/<title>.md`, with the title in kebab case.",
+      "to": "open its steps from the list below; each is a file in a poteto-playbooks-* skill, named by the title in kebab case."
+    },
+    {
+      "file": "skills/show-me-your-work/SKILL.md",
+      "from": "Copy `references/decision-log-template.tsv` (the header row)",
+      "to": "Copy the `tsv` block in `references/decision-log-template.md` (the header row)"
+    },
+    {
+      "file": "skills/poteto-mode/references/bugbot-triage.md",
+      "from": "(`../playbooks/babysit.md`)",
+      "to": "([babysit](../../poteto-playbooks-pr/references/babysit.md))"
+    }
+  ],
+  "github": {
+    "repo": "https://github.com/michael-denyer/pstack-claude",
+    "branch": "main",
+    "repoPath": "plugins/pstack"
+  }
+}
