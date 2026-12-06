@@ -1,10 +1,10 @@
-# setup-pstack on OpenMausBot
+# setup-pstack: bot setup
 
-OpenMausBot imports pstack as skills only. It installs no plugin hook and no sheet reader, and the bot profile (`SOUL.md`) reads no `@` include. This note covers the three things that replace them: where the model sheet lives, the profile line that routes tasks, and which skills to turn off.
+This runtime imports pstack as skills only. It installs no plugin hook and no sheet reader, and the bot profile (`SOUL.md`) reads no `@` include. This note covers the three things that replace them: where the model sheet lives, the profile line that routes tasks, and which skills to turn off.
 
 ## The model sheet
 
-- Each bot has one sheet: `pstack-models.md` in the bot's own folder, `workspaces/<bot>/` inside the OpenMausBot data folder. That folder also holds the bot's `MEMORY.md`, `memory/`, and `skills/`. This skill is at `workspaces/<bot>/skills/setup-pstack/`, so the sheet is two folders above this skill's folder.
+- Each bot has one sheet: `pstack-models.md` in the bot's own folder, `workspaces/<bot>/` inside the app's data folder. That folder also holds the bot's `MEMORY.md`, `memory/`, and `skills/`. This skill is at `workspaces/<bot>/skills/setup-pstack/`, so the sheet is two folders above this skill's folder.
 - There is no project sheet and no user sheet to choose between. A sheet committed in a repository is not read.
 - Nothing loads the sheet into a session. A skill that needs a role's model reads the sheet itself, as the platform mapping's Model names section says. With no sheet, or no line for a role, the skill uses the default in its own Models section.
 
