@@ -182,4 +182,23 @@ describe("tools.json on the real plugin", () => {
     expect(text).toContain("`/setup-pstack` writes it in the bot's folder.");
     expect(text).not.toContain("lists its path per runtime");
   });
+
+  test("memory.json: every rule has a rationale, and only setup-pstack keeps an open claude-config row", () => {
+    const doc = JSON.parse(readFileSync(join(repoRoot, "tools/maus/subst/memory.json"), "utf8"));
+    for (const r of doc.substitutions) expect(r.rationale?.length, JSON.stringify(r)).toBeGreaterThan(20);
+    const r = spawnSync("bun", [scanTool, "--dist", out, "--kinds", "claude-config"], { encoding: "utf8" });
+    const open = r.stdout.split("\n").filter(Boolean).slice(1).map((l) => l.split("\t")).filter((row) => row.at(-1) === "map" || row.at(-1) === "viết lại");
+    expect(open.filter((row) => !row[1].startsWith("skills/setup-pstack/"))).toEqual([]);
+  }, 120_000);
+
+  test("memory.json: history comes from session_search and skills change through skill_manage", () => {
+    for (const f of ["skills/recall/SKILL.md", "skills/automate-me/SKILL.md", "skills/poteto-playbooks-pr/references/session-pickup.md"]) {
+      expect(md[f], f).toContain("`session_search`");
+      expect(md[f], f).not.toMatch(/\.claude\/projects|claude-project-dir/);
+    }
+    for (const f of ["skills/reflect/SKILL.md", "skills/automate-me/SKILL.md", "skills/correct/SKILL.md"]) expect(md[f], f).toContain("`skill_manage`");
+    expect(md["skills/reflect/SKILL.md"]).not.toMatch(/plugins\/cache|copy the skill folder/);
+    const all = Object.values(md).join("\n");
+    expect(all).not.toMatch(/\.claude\/projects\/` transcripts|rm [^\n]*\.claude\/projects/);
+  });
 });
