@@ -1,0 +1,181 @@
+import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, normalize, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+import { build } from "../tools/maus-package.mjs";
+
+const repoRoot = fileURLToPath(new URL("..", import.meta.url));
+const pluginRoot = join(repoRoot, "plugins", "pstack");
+const tmp = mkdtempSync(join(tmpdir(), "maus-package-"));
+afterAll(() => rmSync(tmp, { recursive: true, force: true }));
+
+function tree(root) {
+  const out = {};
+  const walk = (dir) => {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      const p = join(dir, e.name);
+      if (e.isDirectory()) walk(p);
+      else out[relative(root, p).replaceAll("\\", "/")] = readFileSync(p).toString("base64");
+    }
+  };
+  walk(root);
+  return out;
+}
+
+const files = (root) => Object.keys(tree(root));
+
+describe("the real plugin", () => {
+  const a = join(tmp, "a");
+  const b = join(tmp, "b");
+  let summary;
+  beforeAll(() => {
+    summary = build({ srcRoot: pluginRoot, outDir: a });
+    build({ srcRoot: pluginRoot, outDir: b });
+  }, 120_000);
+
+  test("keeps every skill and adds the three playbook skills", () => {
+    const sourceSkills = readdirSync(join(pluginRoot, "skills")).length;
+    expect(sourceSkills).toBe(68);
+    expect(readdirSync(join(a, "skills")).length).toBe(sourceSkills + 3);
+    expect(summary.skills).toBe(sourceSkills + 3);
+  });
+
+  test("every skill holds only SKILL.md and at most 8 flat references of at most 32 KB", () => {
+    for (const skill of readdirSync(join(a, "skills"))) {
+      const dir = join(a, "skills", skill);
+      const entries = readdirSync(dir).sort();
+      expect(entries.every((e) => e === "SKILL.md" || e === "references"), skill).toBe(true);
+      expect(entries).toContain("SKILL.md");
+      expect(statSync(join(dir, "SKILL.md")).size, skill).toBeLessThanOrEqual(32768);
+      if (!entries.includes("references")) continue;
+      const refs = readdirSync(join(dir, "references"), { withFileTypes: true });
+      expect(refs.length, skill).toBeLessThanOrEqual(8);
+      for (const r of refs) {
+        expect(r.isFile() && r.name.endsWith(".md"), `${skill}/${r.name}`).toBe(true);
+        expect(statSync(join(dir, "references", r.name)).size, `${skill}/${r.name}`).toBeLessThanOrEqual(32768);
+      }
+    }
+  });
+
+  test("every relative markdown link resolves to a file inside dist", () => {
+    const broken = [];
+    for (const f of files(a).filter((f) => f.endsWith(".md") && f.startsWith("skills/"))) {
+      const text = readFileSync(join(a, f), "utf8");
+      for (const m of text.matchAll(/\]\(([^)\s#]+)(?:#[^)]*)?\)/g)) {
+        if (/^[a-z][a-z0-9+.-]*:/i.test(m[1]) || m[1].startsWith("/")) continue;
+        const target = normalize(join(dirname(join(a, f)), m[1]));
+        if (relative(a, target).startsWith("..") || !existsSync(target) || !statSync(target).isFile()) broken.push(`${f} -> ${m[1]}`);
+      }
+    }
+    expect(broken).toEqual([]);
+  });
+
+  test("poteto-mode links all 22 playbooks", () => {
+    const text = readFileSync(join(a, "skills/poteto-mode/SKILL.md"), "utf8");
+    const linked = new Set();
+    for (const m of text.matchAll(/\]\((\.\.\/poteto-playbooks-[a-z]+\/references\/([a-z-]+\.md))(?:#[^)]*)?\)/g)) {
+      expect(existsSync(join(a, "skills/poteto-mode", m[1]))).toBe(true);
+      linked.add(m[2]);
+    }
+    const source = readdirSync(join(pluginRoot, "skills/poteto-mode/playbooks")).sort();
+    expect(source.length).toBe(22);
+    expect([...linked].sort()).toEqual(source);
+  });
+
+  test("building twice gives identical trees", () => {
+    expect(tree(b)).toEqual(tree(a));
+    build({ srcRoot: pluginRoot, outDir: a });
+    expect(tree(a)).toEqual(tree(b));
+  }, 120_000);
+
+  test("the CLI builds and prints a summary", () => {
+    const out = join(tmp, "cli");
+    const r = spawnSync(process.execPath, [join(repoRoot, "tools/maus-package.mjs"), "--out", out], { encoding: "utf8" });
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stdout).toMatch(/71 skills .*references.*scripts.*description chars/);
+    expect(tree(out)).toEqual(tree(a));
+  });
+});
+
+describe("failures", () => {
+  const layout = () => ({ moves: {}, drop: {}, rewrites: [], github: { repo: "https://example.test/r", branch: "main", repoPath: "plugins/pstack" } });
+  const rules = { dropped: [] };
+  let n = 0;
+
+  function attempt(sourceFiles, over = {}) {
+    const src = join(tmp, `src${n++}`);
+    for (const [p, content] of Object.entries(sourceFiles)) {
+      mkdirSync(dirname(join(src, p)), { recursive: true });
+      writeFileSync(join(src, p), content);
+    }
+    const out = join(tmp, `out${n}`);
+    try {
+      build({ srcRoot: src, outDir: out, layout: { ...layout(), ...over }, rules });
+    } catch (e) {
+      return { message: e.message, wrote: existsSync(out) };
+    }
+    return { message: null, wrote: existsSync(out) };
+  }
+  const skill = "---\nname: a\ndescription: d\n---\nbody\n";
+
+  test("a small valid tree builds", () => {
+    expect(attempt({ "skills/a/SKILL.md": skill, "skills/a/references/x.md": "x\n" }).message).toBeNull();
+  });
+
+  test("nine references", () => {
+    const f = { "skills/a/SKILL.md": skill };
+    for (let i = 0; i < 9; i++) f[`skills/a/references/r${i}.md`] = "x\n";
+    const r = attempt(f);
+    expect(r.message).toMatch(/skill a: 9 references/);
+    expect(r.wrote).toBe(false);
+  });
+
+  test("a 40 KB reference", () => {
+    const r = attempt({ "skills/a/SKILL.md": skill, "skills/a/references/big.md": "x".repeat(40_000) });
+    expect(r.message).toMatch(/skill a: skills\/a\/references\/big\.md is 40000 bytes/);
+  });
+
+  test("a subfolder under references", () => {
+    const r = attempt({ "skills/a/SKILL.md": skill, "skills/a/references/sub/x.md": "x\n" });
+    expect(r.message).toMatch(/skill a: skills\/a\/references\/sub\/x\.md is in a subfolder of references/);
+  });
+
+  test("an unmapped file", () => {
+    const r = attempt({ "skills/a/SKILL.md": skill, "skills/a/notes.txt": "x\n", "models.json": "{}" });
+    expect(r.message).toMatch(/skill a: skills\/a\/notes\.txt .*unmapped/);
+    expect(r.message).toMatch(/models\.json: .*unmapped/);
+  });
+
+  test("a stale rewrite", () => {
+    const r = attempt({ "skills/a/SKILL.md": skill }, { rewrites: [{ file: "skills/a/SKILL.md", from: "text that is gone", to: "y" }] });
+    expect(r.message).toMatch(/skills\/a\/SKILL\.md: rewrite text not found/);
+  });
+
+  test("a link to a file that does not exist", () => {
+    const r = attempt({ "skills/a/SKILL.md": skill + "[x](references/missing.md)\n" });
+    expect(r.message).toMatch(/skills\/a\/SKILL\.md: link \]\(references\/missing\.md\).*does not exist/);
+  });
+
+  test("links follow moves, and dropped or outside targets become GitHub links", () => {
+    const src = join(tmp, "links-src");
+    mkdirSync(join(src, "skills/a/references"), { recursive: true });
+    writeFileSync(join(src, "skills/a/SKILL.md"), skill + "[m](../../agents/m.md#top) [d](references/d.md) [o](../../README.md)\n");
+    writeFileSync(join(src, "skills/a/references/d.md"), "d\n");
+    mkdirSync(join(src, "agents"), { recursive: true });
+    writeFileSync(join(src, "agents/m.md"), "m\n");
+    writeFileSync(join(src, "README.md"), "r\n");
+    const out = join(tmp, "links-out");
+    build({
+      srcRoot: src,
+      outDir: out,
+      rules: { dropped: [] },
+      layout: { ...layout(), moves: { "agents/m.md": "skills/a/references/m.md" }, drop: { "README.md": "not a skill", "skills/a/references/d.md": "dropped here" } },
+    });
+    const text = readFileSync(join(out, "skills/a/SKILL.md"), "utf8");
+    expect(text).toContain("[m](references/m.md#top)");
+    expect(text).toContain("[d](https://example.test/r/blob/main/plugins/pstack/skills/a/references/d.md)");
+    expect(text).toContain("[o](https://example.test/r/blob/main/plugins/pstack/README.md)");
+  });
+});
