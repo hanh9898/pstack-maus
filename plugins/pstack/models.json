@@ -56,5 +56,11 @@
     "strongest": "muse-wonder-full-1.0",
     "worker": "muse-spark-1.3",
     "panel": ["muse-wonder-full-1.0", "muse-wonder-1.0", "muse-spark-1.3"]
+  },
+  "maus": {
+    "default": "opus",
+    "strongest": "fable",
+    "worker": "sonnet",
+    "panel": ["opus", "fable", "sonnet", "haiku"]
   }
 }

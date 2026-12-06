@@ -336,6 +336,35 @@ export const RUNTIMES = [
     hookSources: () => [],
   },
   {
+    name: "OpenMausBot",
+    key: "maus",
+    mapping: "maus-tools.md",
+    modelNames: mausModelNamesSection,
+    windowsHook: { form: "none", why: "no hook: maus-tools.md says an imported skill cannot ship a hook, and routing is one line in the bot profile" },
+    sheetReaders: { none: "no sheet reader: maus-tools.md says this skills-only integration installs no hook or reader for pstack-models.md" },
+    reflect: {
+      unknown:
+        "maus-tools.md says a bot's skills change through its skill manager, not a folder, so no project skills folder " +
+        "is named for reflect to copy into",
+    },
+    sessionHookOff: { form: "none", why: "no hook: the skills-only integration ships the skill tree and nothing that runs" },
+    wakeUp: [
+      {
+        when: "a chat the person opened",
+        answer: "able",
+        stated: "Count a chat the person opened as able to wake itself, through `check_back` for a time and `wait_until` for a condition",
+      },
+      {
+        when: "a run an automation started",
+        answer: "unable",
+        stated: "Count a run an automation started as unable to wake itself",
+      },
+    ],
+    checkModels: tierExamples("maus"),
+    // Skills-only: the bot imports the skill tree; nothing here ships a manifest or hook.
+    hookSources: () => [],
+  },
+  {
     name: "OpenCode 2",
     mapping: "opencode-tools.md",
     modelNames: openCodeModelNamesSection,
@@ -902,6 +931,15 @@ export function ompModelNamesSection() {
     "OMP's own `modelRoles` and `task.agentModelOverrides` through its configuration interface, preserving unrelated " +
     "settings. Use only models listed by the active installation; do not copy Claude model aliases into OMP. " +
     "If the available agent roster cannot select distinct models for a requested panel, report that limitation."
+  );
+}
+
+export function mausModelNamesSection() {
+  return (
+    "OpenMausBot's `Agent` tool takes the Claude aliases `sonnet`, `opus`, `haiku`, and `fable` as `model`, so the tier names " +
+    "in `pstack-models.md` pass through unchanged. `effort` exists on the tool: set it only when the person or a skill asks. " +
+    "Nothing here establishes how the bot's own session model is chosen, so omit `model` for a role the sheet leaves unset.\n\n" +
+    "This skills-only integration has no automatic per-role sheet reader. Read `pstack-models.md` yourself when a skill asks for a role's model."
   );
 }
 
