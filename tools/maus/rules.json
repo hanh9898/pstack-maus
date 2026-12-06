@@ -341,6 +341,22 @@
       "files": "^skills/show-me-your-work/SKILL\\.md$",
       "action": "giữ",
       "reason": "Only explains why a command held in a variable fails in zsh; the instruction (call the helper directly or through a shell function) works in Git Bash on Windows (maus-tools.md Run a shell command)."
+    },
+    {
+      "kinds": [
+        "cc:claude-config"
+      ],
+      "files": "^skills/(create-verification-skill|create-formal-verification-skill|maintain-verification-skill)/SKILL.md$",
+      "action": "giữ",
+      "reason": "These `.claude/skills/...` paths name the project skill the generator writes into the repo, which the engine reads as project configuration (maus-tools.md .claude/skills). tools/maus/subst/memory.json adds the step that also creates the bot copy with skill_manage, since the bot does not import the repo copy."
+    },
+    {
+      "kinds": [
+        "cc:claude-config"
+      ],
+      "files": "^skills/poteto-playbooks-pr/references/worktree-cleanup.md$",
+      "action": "giữ",
+      "reason": "After subst/memory.json drops the transcript and shell-snapshot cleanup, the only match is `.claude/settings.local.json` as an example of a gitignored repo file that may exist nowhere else; that is true of any repo the engine works in."
     }
   ]
 }
