@@ -3,6 +3,7 @@
   "moves": {
     "LICENSE": "LICENSE",
     "skills/poteto-mode/worker.md": "skills/poteto-mode/references/worker.md",
+    "skills/setup-pstack/maus.md": "skills/setup-pstack/references/maus.md",
     "skills/poteto-mode/references/agents/comment-sicko.md": "skills/poteto-mode/references/comment-sicko.md",
     "agents/poteto-agent.md": "skills/poteto-mode/references/poteto-agent.md",
     "agents/thermo-nuclear-review-subagent.md": "skills/thermo-nuclear-review/references/thermo-nuclear-review-subagent.md",

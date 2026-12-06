@@ -103,6 +103,14 @@ test("the real overrides keep maus-tools.md and scripts, and leave skills text t
   expect(actionFor(["cc:claude-config", "skills/reflect/SKILL.md"], rules)).toBe("map");
   expect(actionFor(["cc:java-tla", "skills/statechart/SKILL.md"], rules)).toBe("giữ");
   expect(actionFor(["cc:java-tla", "skills/other/SKILL.md"], rules)).toBe(rules.kinds["cc:java-tla"].action);
-  expect(actionFor(["cc:models-sheet", "skills/setup-pstack/SKILL.md"], rules)).toBe("map");
+  expect(actionFor(["cc:models-sheet", "skills/setup-pstack/SKILL.md"], rules)).toBe("giữ");
+  expect(actionFor(["cc:models-sheet", "skills/setup-pstack/references/maus.md"], rules)).toBe("giữ");
   expect(actionFor(["cc:models-sheet", "skills/poteto-mode/SKILL.md"], rules)).toBe("giữ");
+});
+
+test("a new pstack-models.md mention outside the listed files needs work", () => {
+  const rules = loadRules();
+  for (const file of ["skills/reflect/SKILL.md", "skills/setup-pstack/references/other.md", "skills/swarm/references/x.md"]) {
+    expect(actionFor(["cc:models-sheet", file], rules)).toBe(rules.kinds["cc:models-sheet"].action);
+  }
 });
