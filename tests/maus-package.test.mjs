@@ -94,6 +94,12 @@ describe("the real plugin", () => {
     expect(tree(a)).toEqual(tree(b));
   }, 120_000);
 
+  test("records direct skill calls written as names instead of links", () => {
+    const { skills } = verifyBundle(a);
+    expect(skills.architect.requires).toContain("arena");
+    expect(skills["figure-it-out"].requires).toContain("principle-sequence-verifiable-units");
+  });
+
   test("the pinned desktop reader admits exactly the manifest's skill files and bytes", async () => {
     const manifest = verifyBundle(a);
     expect(manifest.verifiedMausVersion).toBe("0.1.198");
@@ -154,6 +160,8 @@ describe("the real plugin", () => {
     ["missing payload", (out) => rmSync(join(out, "LICENSE")), /assets: manifest inventory/],
     ["missing dependency", (out) => rmSync(join(out, "skills/principle-sequence-verifiable-units"), { recursive: true }),
       /required skill principle-sequence-verifiable-units is not in the package/],
+    ["missing named skill", (out) => rmSync(join(out, "skills/arena"), { recursive: true }),
+      /skills\/architect\/SKILL.md: required skill arena is not in the package/],
     ["file over the pstack budget", (out) => writeFileSync(join(out, "skills/poteto-mode/SKILL.md"), "x".repeat(32769)),
       /32769 bytes, over the 32768-byte package limit/],
   ])("--check rejects %s without rebuilding", (name, change, message) => {

@@ -75,6 +75,7 @@ const IMPORT = /(\bfrom\s*|\bimport\s*\(\s*)(["'])(\.\.?\/[^"']+)\2/g;
 const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const LINK = /\]\(([^)\s#]+)(#[^)]*)?\)/g;
 const PRINCIPLE = /\*\*(principle-[a-z0-9-]+)\*\*/g;
+const NAMED_SKILL = /\*\*([a-z0-9]+(?:-[a-z0-9]+)*)\*\* (principle )?skills?\b/g;
 
 function walk(root, dir = root, out = []) {
   for (const e of readdirSync(dir, { withFileTypes: true }).sort((a, b) => cmp(a.name, b.name))) {
@@ -359,14 +360,17 @@ function validateLinks(files, problems) {
       if (!files.has(t)) problems.push(`${d}: link ](${target}) points at ${t}, which is not in the package`);
       requireSkill(SKILL_FILE.exec(t)?.[1]);
     }
-    const principles = new Set([...text.matchAll(PRINCIPLE)].map(([, name]) => name));
+    const namedSkills = new Set([...text.matchAll(PRINCIPLE)].map(([, name]) => name));
+    for (const [, name, principle] of text.matchAll(NAMED_SKILL)) {
+      namedSkills.add(principle && !name.startsWith("principle-") ? `principle-${name}` : name);
+    }
     if (d === "skills/poteto-mode/SKILL.md") {
       const index = markdownSection(text, "Principles") ?? "";
       for (const [, title, slug] of index.matchAll(/^- \*\*([^\n*]+)\*\*(?: \(\*\*(principle-[a-z0-9-]+)\*\*\))?[. ]/gm)) {
-        principles.add(slug ?? `principle-${kebab(title.replace(/[^a-z0-9 -]/gi, ""))}`);
+        namedSkills.add(slug ?? `principle-${kebab(title.replace(/[^a-z0-9 -]/gi, ""))}`);
       }
     }
-    for (const to of principles) {
+    for (const to of namedSkills) {
       if (!files.has(`skills/${to}/SKILL.md`)) problems.push(`${d}: required skill ${to} is not in the package`);
       requireSkill(to);
     }
