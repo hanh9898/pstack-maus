@@ -322,9 +322,17 @@
       "kinds": [
         "cc:models-sheet"
       ],
-      "files": "^skills/",
+      "files": "^skills/setup-pstack/(SKILL|references/maus)\\.md$",
       "action": "giữ",
-      "reason": "These lines name the sheet only by `pstack-models.md`, the name maus-tools.md Model names keeps ('Read pstack-models.md yourself'). The one location claim ('lists its path per runtime') is rewritten to the bot's folder by subst/tools.json. setup-pstack's own lines are rewritten to `workspaces/<bot>/pstack-models.md` by subst/setup.json (PLAN PR7; setup-pstack references/maus.md)."
+      "reason": "setup-pstack lines rewritten by subst/setup.json to say the sheet is workspaces/<bot>/pstack-models.md, one per bot (PLAN PR7; setup-pstack references/maus.md)."
+    },
+    {
+      "kinds": [
+        "cc:models-sheet"
+      ],
+      "files": "^skills/(arena|interrogate|no-comments|poteto-mode|swarm|thermos)/SKILL\\.md$",
+      "action": "giữ",
+      "reason": "These lines name the sheet only by `pstack-models.md`, the name maus-tools.md Model names keeps ('Read pstack-models.md yourself'). Their one location claim ('lists its path per runtime') is rewritten to the bot folder by subst/tools.json. Listed by file so a new mention in any other skill shows up as map."
     },
     {
       "kinds": [
