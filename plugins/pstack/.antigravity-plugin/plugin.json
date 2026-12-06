@@ -1,8 +1,8 @@
 {
   "name": "pstack",
   "version": "0.9.177",
-  "description": "If you want to go fast, go deep first. pstack helps you write less, but higher quality code. rigorous agent workflows you can parallelize with confidence. Ported from cursor/plugins/pstack to Antigravity. Original pstack by Lauren Tan (poteto).",
-  "author": "Michael Denyer",
+  "description": "If you want to go fast, go deep first. pstack helps you write less, but higher quality code. rigorous agent workflows you can parallelize with confidence. Ported from cursor/plugins/pstack to Antigravity.",
+  "author": "pstack-maus maintainers",
   "logo": "assets/pstack-icon.png",
-  "repository": "https://github.com/michael-denyer/pstack-claude"
+  "repository": "https://github.com/hanh9898/pstack-maus"
 }

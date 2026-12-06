@@ -1,15 +1,15 @@
 {
-  "name": "pstack-claude",
+  "name": "pstack-maus",
   "owner": {
-    "name": "Michael Denyer",
-    "url": "https://github.com/michael-denyer"
+    "name": "pstack-maus maintainers",
+    "url": "https://github.com/hanh9898/pstack-maus"
   },
-  "description": "Claude Code port of poteto's pstack. Rigorous agent workflows with Cursor primitives translated to Claude Code equivalents.",
+  "description": "Agent workflows from pstack-maus, adapted for Claude Code.",
   "plugins": [
     {
       "name": "pstack",
       "source": "./plugins/pstack",
-      "description": "If you want to go fast, go deep first. pstack helps you write less, but higher quality code. rigorous agent workflows you can parallelize with confidence. Original pstack by Lauren Tan (poteto).",
+      "description": "If you want to go fast, go deep first. pstack helps you write less, but higher quality code. rigorous agent workflows you can parallelize with confidence.",
       "version": "0.9.177"
     }
   ]

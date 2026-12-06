@@ -2,7 +2,7 @@
   "_doc": "PR5a: Claude Code tool and runtime names rewritten for OpenMausBot. tools/maus-package.mjs applies every tools/maus/subst/*.json to dist skills/**/*.md after the layout step, in file-name order; a rule that matches nothing fails the package. Shape as tools/substitutions.json; `files` matches the dist path. Ground truth: skills/poteto-mode/references/maus-tools.md (cited below as maus-tools).",
   "substitutions": [
     {
-      "regex": "(?:On (?:Codex|GitHub Copilot|Muse|Antigravity|Vibe), read the \\[platform mapping\\]\\(https://github\\.com/michael-denyer/pstack-claude/blob/main/plugins/pstack/skills/poteto-mode/references/[a-z-]+\\.md\\), including its per-skill notes, before following this skill\\.\\n\\n)+",
+      "regex": "(?:On (?:Codex|GitHub Copilot|Muse|Antigravity|Vibe), read the \\[platform mapping\\]\\(https://github\\.com/hanh9898/pstack-maus/blob/main/plugins/pstack/skills/poteto-mode/references/[a-z-]+\\.md\\), including its per-skill notes, before following this skill\\.\\n\\n)+",
       "files": "^skills/[^/]+/SKILL\\.md$",
       "replacement": "On OpenMausBot, read the [platform mapping](../poteto-mode/references/maus-tools.md), including its per-skill notes, before following this skill.\n\n",
       "rationale": "other-runtime: the package runs only on OpenMausBot, whose mapping is maus-tools; the other runtimes' mappings are dropped by layout. One line per skill, linked relative so it resolves in the flat skills folder."

@@ -11,7 +11,7 @@ import { assertChangesHeading } from "../tools/generate.mjs";
 import { check, checkPullRequest, fold, foldChangelog, nextVersion, parseFragment, readFragments } from "../tools/release.mjs";
 
 const repoRoot = fileURLToPath(new URL("..", import.meta.url));
-const URL_ = "https://github.com/michael-denyer/pstack-claude";
+const URL_ = "https://github.com/example/example-plugin";
 const CHANGELOG = "# CHANGES\n\nPreamble.\n\n## 0.9.173 - Vibe support\n\nVibe text.\n\n## 0.9.172 - Reflect\n\nReflect text.\n";
 
 const dirs = [];

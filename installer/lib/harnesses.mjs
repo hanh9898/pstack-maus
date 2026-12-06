@@ -1,6 +1,6 @@
 import { isAbsolute, join, sep } from "node:path";
 
-const REPO = "michael-denyer/pstack-claude";
+const REPO = "hanh9898/pstack-maus";
 const SKILLS_LABEL =
   "~/.agents/skills (Gemini CLI, Prime Agent, DeepSeek Harness, skills-only Codex)";
 
@@ -18,7 +18,7 @@ export const HARNESSES = [
     needsBundle: false,
     steps: () => [
       run("claude", "plugin", "marketplace", "add", REPO),
-      run("claude", "plugin", "install", "pstack@pstack-claude"),
+      run("claude", "plugin", "install", "pstack@pstack-maus"),
     ],
   },
   {
@@ -28,7 +28,7 @@ export const HARNESSES = [
     needsBundle: false,
     steps: () => [
       run("codex", "plugin", "marketplace", "add", REPO),
-      run("codex", "plugin", "add", "pstack@pstack-claude"),
+      run("codex", "plugin", "add", "pstack@pstack-maus"),
     ],
   },
   {
@@ -45,7 +45,7 @@ export const HARNESSES = [
     needsBundle: false,
     steps: () => [
       run("copilot", "plugin", "marketplace", "add", REPO),
-      run("copilot", "plugin", "install", "pstack@pstack-claude"),
+      run("copilot", "plugin", "install", "pstack@pstack-maus"),
     ],
   },
   {
@@ -65,7 +65,7 @@ export const HARNESSES = [
     needsBundle: false,
     steps: () => [
       run("omp", "plugin", "marketplace", "add", REPO),
-      run("omp", "plugin", "install", "--scope", "user", "pstack@pstack-claude"),
+      run("omp", "plugin", "install", "--scope", "user", "pstack@pstack-maus"),
     ],
   },
   {

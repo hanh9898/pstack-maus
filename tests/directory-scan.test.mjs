@@ -1,5 +1,5 @@
 // The plugin directory held pstack 0.9.125 with MCP_FORWARDS_CREDENTIAL_ENV.
-// Seven probe scans of history-free snapshots (michael-denyer/pstack-scan-probe)
+// Seven probe scans of history-free snapshots
 // isolated the two shapes its scanner reads as a credential forward: a child
 // that inherits the whole environment, or a parameter that defaults to it, and
 // a local, parameter, field, or discriminant named key near a file read. The

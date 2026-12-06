@@ -2,13 +2,13 @@
   "name": "pstack",
   "displayName": "pstack (Claude Code port)",
   "version": "0.9.177",
-  "description": "If you want to go fast, go deep first. pstack helps you write less, but higher quality code. rigorous agent workflows you can parallelize with confidence. Ported from cursor/plugins/pstack to Claude Code. Original pstack by Lauren Tan (poteto).",
+  "description": "If you want to go fast, go deep first. pstack helps you write less, but higher quality code. rigorous agent workflows you can parallelize with confidence. Ported from cursor/plugins/pstack to Claude Code.",
   "author": {
-    "name": "Michael Denyer",
-    "url": "https://github.com/michael-denyer"
+    "name": "pstack-maus maintainers",
+    "url": "https://github.com/hanh9898/pstack-maus"
   },
-  "homepage": "https://github.com/michael-denyer/pstack-claude",
-  "repository": "https://github.com/michael-denyer/pstack-claude",
+  "homepage": "https://github.com/hanh9898/pstack-maus",
+  "repository": "https://github.com/hanh9898/pstack-maus",
   "license": "MIT",
   "keywords": [
     "pstack",

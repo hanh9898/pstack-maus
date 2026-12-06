@@ -250,19 +250,19 @@ describe("open-pstack CLI", () => {
     const s = sandbox();
     const r = s.open("--yes");
     expect(r.code).toBe(0);
-    const repo = "michael-denyer/pstack-claude";
+    const repo = "hanh9898/pstack-maus";
     expect(s.calls()).toEqual([
       `claude plugin marketplace add ${repo}`,
-      "claude plugin install pstack@pstack-claude",
+      "claude plugin install pstack@pstack-maus",
       `codex plugin marketplace add ${repo}`,
-      "codex plugin add pstack@pstack-claude",
+      "codex plugin add pstack@pstack-maus",
       `pi install git:github.com/${repo}`,
       `copilot plugin marketplace add ${repo}`,
-      "copilot plugin install pstack@pstack-claude",
+      "copilot plugin install pstack@pstack-maus",
       `muse plugins install ${s.staged}`,
       "muse plugins approve pstack",
       `omp plugin marketplace add ${repo}`,
-      "omp plugin install --scope user pstack@pstack-claude",
+      "omp plugin install --scope user pstack@pstack-maus",
       `grok plugin install ${s.staged} --trust`,
       "grok plugin enable pstack",
       `opencode plugin add github:${repo}#main`,
@@ -329,8 +329,8 @@ describe("open-pstack CLI", () => {
     const r = s.open("--yes");
     expect(r.code).toBe(1);
     expect(r.out).toMatch(/claude\s+failed \(exit 3\)/);
-    expect(s.calls()).not.toContain("claude plugin install pstack@pstack-claude");
-    expect(s.calls()).toContain("pi install git:github.com/michael-denyer/pstack-claude");
+    expect(s.calls()).not.toContain("claude plugin install pstack@pstack-maus");
+    expect(s.calls()).toContain("pi install git:github.com/hanh9898/pstack-maus");
     expect(existsSync(join(s.minimax, "plugins", "pstack", ".claude-plugin", "plugin.json"))).toBe(true);
   });
 
@@ -338,7 +338,7 @@ describe("open-pstack CLI", () => {
     const s = sandbox();
     const r = s.open("--only", "pi");
     expect(r.code).toBe(0);
-    expect(s.calls()).toEqual(["pi install git:github.com/michael-denyer/pstack-claude"]);
+    expect(s.calls()).toEqual(["pi install git:github.com/hanh9898/pstack-maus"]);
     expect(existsSync(s.staged)).toBe(false);
   });
 
@@ -346,7 +346,7 @@ describe("open-pstack CLI", () => {
     const s = sandbox();
     const r = s.open("--yes", "--dry-run");
     expect(r.code).toBe(0);
-    expect(r.out).toContain("claude plugin install pstack@pstack-claude");
+    expect(r.out).toContain("claude plugin install pstack@pstack-maus");
     expect(r.out).toContain(`muse plugins install ${s.staged}`);
     expect(s.calls()).toEqual([]);
     expect(readdirSync(s.home)).toEqual([]);
@@ -527,6 +527,21 @@ describe("open-pstack CLI", () => {
     expect(existsSync(join(s.home, ".agents"))).toBe(false);
   });
 
+  run("refreshes an existing shared skill linked into the installer data directory", () => {
+    const s = sandbox();
+    const oldSkill = join(s.xdg, "open-pstack", "pstack", "skills", "poteto-mode");
+    const shared = join(s.home, ".agents", "skills");
+    mkdirSync(oldSkill, { recursive: true });
+    mkdirSync(shared, { recursive: true });
+    writeFileSync(join(oldSkill, "SKILL.md"), "old content");
+    symlinkSync(oldSkill, join(shared, "poteto-mode"), onWindows ? "junction" : "dir");
+
+    expect(s.open("--only", "skills").code).toBe(0);
+    expect(readFileSync(join(shared, "poteto-mode", "SKILL.md"), "utf8")).toBe(
+      readFileSync(join(repoRoot, "plugins", "pstack", "skills", "poteto-mode", "SKILL.md"), "utf8"),
+    );
+  });
+
   run("an unknown harness id exits 2", () => {
     const r = sandbox().open("--only", "nope");
     expect(r.code).toBe(2);
@@ -555,8 +570,7 @@ describe("open-pstack CLI", () => {
     );
   });
 
-  // Homebrew builds from the GitHub tag tarball, which keeps git's file mode;
-  // npm sets the bit itself, so only this catches a 644 bin.
+  // npm sets the executable bit itself, so only this catches a 644 checkout bin.
   test("the bin is committed executable", () => {
     const r = spawnSync("git", ["-C", repoRoot, "ls-files", "-s", "installer/bin/open-pstack.mjs"], {
       encoding: "utf8",
@@ -567,7 +581,7 @@ describe("open-pstack CLI", () => {
   // npm pack runs prepack, which stages the plugin and the repository's notices
   // into installer/. A relative link in a shipped Markdown file must land on a
   // file the tarball carries, so NOTICE.md's links to other repository files
-  // point at the release's tag instead. The staged copies are removed after, or
+  // point at this repository instead. The staged copies are removed after, or
   // the CLI tests in later runs would load installer/plugin instead of the source.
   test("every local Markdown link in the npm tarball resolves inside it", () => {
     const installer = join(repoRoot, "installer");
@@ -577,7 +591,7 @@ describe("open-pstack CLI", () => {
         ? spawnSync("npm pack --dry-run --json --ignore-scripts=false", { cwd: installer, encoding: "utf8", shell: true })
         : spawnSync("npm", ["pack", "--dry-run", "--json", "--ignore-scripts=false"], { cwd: installer, encoding: "utf8" });
       expect({ status: pack.status, err: pack.status === 0 ? "" : (pack.error?.message ?? pack.stderr) }).toEqual({ status: 0, err: "" });
-      const [{ version, files }] = JSON.parse(pack.stdout);
+      const [{ files }] = JSON.parse(pack.stdout);
       for (const { path } of files) {
         mkdirSync(dirname(join(tarball, path)), { recursive: true });
         cpSync(join(installer, path), join(tarball, path));
@@ -590,12 +604,15 @@ describe("open-pstack CLI", () => {
       }
       expect(problems).toBeNull();
       expect(readFileSync(join(tarball, "NOTICE.md"), "utf8")).toContain(
-        `](https://github.com/michael-denyer/pstack-claude/blob/v${version}/CHANGES.md)`,
+        "](https://github.com/hanh9898/pstack-maus/blob/main/CHANGES.md)",
       );
+      for (const license of ["LICENSE", "LICENSE-cursor-team-kit", "LICENSE-thermos"]) {
+        expect(readFileSync(join(tarball, license), "utf8")).toBe(readFileSync(join(repoRoot, license), "utf8"));
+      }
       // Code spans are not links, so the link rewrite leaves them. They name
       // repository paths, including ones outside plugin/, and the staged copy
       // says so on its first line. The repository's own notices stay as written.
-      const pathNote = `Backticked paths are repository paths at [this release](https://github.com/michael-denyer/pstack-claude/tree/v${version}). This package holds \`plugins/pstack/\` as \`plugin/\`.`;
+      const pathNote = "Backticked paths are [repository paths](https://github.com/hanh9898/pstack-maus/tree/main). This package holds `plugins/pstack/` as `plugin/`.";
       const notice = readFileSync(join(tarball, "NOTICE.md"), "utf8");
       const skillsNotice = readFileSync(join(tarball, "NOTICE-skills.md"), "utf8");
       expect(notice.startsWith(`${pathNote}\n`)).toBe(true);
