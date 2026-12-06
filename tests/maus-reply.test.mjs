@@ -35,7 +35,22 @@ test("poteto-mode's reply section asks for the user's language and the result fi
   const pm = text("skills/poteto-mode/SKILL.md");
   expect(pm).toContain("Write in the user's language");
   expect(pm).toContain("Lead with the result");
-  expect(pm).toContain("Open the final report with the result.");
+});
+
+// PR8 live test: a one-turn answer opened with the restated goal, because the first-message trigger
+// asked for it and the first message was also the final report.
+const GOAL_FIRST = /restate the user's goal and the smallest change that meets it, then proceed/;
+
+test("no reply opens with the restated goal: every reply's first sentence is the result", () => {
+  const pm = text("skills/poteto-mode/SKILL.md");
+  expect(pm).not.toMatch(GOAL_FIRST);
+  expect(pm).toContain("The first sentence of every reply to the user is the result");
+  expect(pm).toContain("Never open a reply by restating the goal");
+});
+
+test("without subst/reply.json poteto-mode still asks to restate the goal first", () => {
+  const raw = new Map(plan({ srcRoot, subst: loadSubst().filter((s) => s.name !== "subst/reply.json") }).files);
+  expect(raw.get("skills/poteto-mode/SKILL.md").toString()).toMatch(GOAL_FIRST);
 });
 
 test("ketchup counts its word limits in the reply's language", () => {

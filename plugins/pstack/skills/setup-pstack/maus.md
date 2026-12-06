@@ -1,6 +1,10 @@
 # setup-pstack: bot setup
 
-This runtime imports pstack as skills only. It installs no plugin hook and no sheet reader, and the bot profile (`SOUL.md`) reads no `@` include. This note covers the three things that replace them: where the model sheet lives, the profile line that routes tasks, and which skills to turn off.
+This runtime imports pstack as skills only. It installs no plugin hook and no sheet reader, and the bot profile (`SOUL.md`) reads no `@` include. This note covers how the skills arrive and the three things that replace a plugin: where the model sheet lives, the profile line that routes tasks, and which skills to turn off.
+
+## Import each skill on its own
+
+Import pstack one skill at a time, from each skill's own folder link, such as `https://github.com/<owner>/<repo>/tree/<branch>/skills/poteto-mode`. A link to the whole `skills/` folder lists only the first 24 skills and imports none, so the rest never arrive. pstack has 71 skills: check that the bot's skill list shows all of them after the import. The importer keeps each skill's `SKILL.md` and its flat `references/*.md`, and nothing else.
 
 ## The model sheet
 
@@ -49,4 +53,4 @@ Keep these four principle skills on, so their descriptions can still trigger the
 
 ## Scripts
 
-Skill import keeps no `scripts/` folder. How pstack's scripts reach the bot, in `workspaces/<bot>/pstack-scripts/`, is covered by `maus-scripts.md` in this skill's references when that file is present.
+Skill import keeps no `scripts/` folder, so no script arrives with a skill. After the import, copy the package's scripts into `workspaces/<bot>/pstack-scripts/` as [`maus-scripts.md`](maus-scripts.md) says, and again after each pstack update. Until then a step that runs a script, such as Worktree cleanup's inventory, cannot run.

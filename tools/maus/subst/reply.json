@@ -2,10 +2,10 @@
   "_doc": "PR5d: how the bot writes its reply. The user's language, result first, tables for data, no tool or principle names, headings allowed. teach, unslop and ketchup no longer assume English. tests/maus-reply.test.mjs greps dist/maus for the phrases that forced English or banned headings.",
   "substitutions": [
     {
-      "pattern": "Open each subagent brief, PR `## Why`, and final report with the goal.",
+      "pattern": "First message → restate the user's goal and the smallest change that meets it, then proceed. Open each subagent brief, PR `## Why`, and final report with the goal.",
       "files": "^skills/poteto-mode/SKILL\\.md$",
-      "replacement": "Open each subagent brief and PR `## Why` with the goal. Open the final report with the result.",
-      "rationale": "PLAN PR5d: the reply leads with the result. Briefs and PR text keep the goal first."
+      "replacement": "First message → work out the user's goal and the smallest change that meets it, write both into the todolist, then proceed. Open each subagent brief and PR `## Why` with the goal. The first sentence of every reply to the user is the result, or, while the work is still running, what you will deliver. Never open a reply by restating the goal; if the user needs the restated goal to check your reading, give it after the result.",
+      "rationale": "PLAN PR5d; PR8 live test: the old trigger made a one-turn answer open with the restated goal, because the first message was also the final report. The result goes first in every reply; briefs and PR text keep the goal first."
     },
     {
       "pattern": "In your reply, name each principle that shaped a decision and the specific choice it changed. Cite only principles whose leaf SKILL.md you read this session.",
