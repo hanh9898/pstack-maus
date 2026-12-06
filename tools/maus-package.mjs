@@ -50,7 +50,7 @@ export function loadSubst(dir = fileURLToPath(new URL("./maus/subst/", import.me
 
 const SUBST_TARGET = /^skills\/.+\.md$/;
 
-// Rules run in order, each over every packaged skill .md (scripts are left to PR6).
+// Rules run in order, each over every packaged skill .md; script code is not rewritten.
 function applySubst(files, subst, problems) {
   for (const { name, rules } of subst) {
     rules.forEach((rule, i) => {
@@ -68,6 +68,10 @@ function applySubst(files, subst, problems) {
     });
   }
 }
+
+// Script code whose relative imports follow their targets into dist/maus/scripts/.
+const SCRIPT_CODE = /^scripts\/[^/]+\/(?:.+\.(?:mjs|cjs|js|ts)|(?:[^/]+\/)*[^/.]+)$/;
+const IMPORT = /(\bfrom\s*|\bimport\s*\(\s*)(["'])(\.\.?\/[^"']+)\2/g;
 
 const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const LINK = /\]\(([^)\s#]+)(#[^)]*)?\)/g;
@@ -194,6 +198,22 @@ export function plan({ srcRoot, layout = loadLayout(), rules = loadRules(), subs
     });
   };
 
+  // A script moves from skills/<skill>/scripts/ to scripts/<skill>/, so an import
+  // that reaches into another skill's scripts must be re-aimed at its new place.
+  const rewriteImports = (text, src) => {
+    const from = dest.get(src);
+    return text.replace(IMPORT, (whole, head, q, spec) => {
+      const tRel = posix.normalize(posix.join(posix.dirname(src), spec));
+      const d = dest.get(tRel);
+      if (!d) {
+        problems.push(`${src}: imports ${spec}, which is ${sourceSet.has(tRel) ? "not packaged" : "not in the source"}`);
+        return whole;
+      }
+      const r = posix.relative(posix.dirname(from), d);
+      return `${head}${q}${r.startsWith(".") ? r : "./" + r}${q}`;
+    });
+  };
+
   const files = new Map();
   const put = (d, content, origin) => {
     if (files.has(d)) problems.push(`${d}: two sources land here (${origin})`);
@@ -223,7 +243,8 @@ export function plan({ srcRoot, layout = loadLayout(), rules = loadRules(), subs
       const idx = layout.playbookIndex;
       if (idx && idx.file === src) text = indexPlaybooks(text, idx.line, d, playbookByName, problems, src);
       put(d, text, src);
-    } else put(d, readFileSync(abs), src);
+    } else if (SCRIPT_CODE.test(d)) put(d, rewriteImports(readFileSync(abs, "utf8"), src), src);
+    else put(d, readFileSync(abs), src);
   }
   if (layout.playbookIndex && dest.get(layout.playbookIndex.file) == null) problems.push(`playbookIndex file ${layout.playbookIndex.file} is not packaged`);
 
@@ -249,10 +270,28 @@ export function plan({ srcRoot, layout = loadLayout(), rules = loadRules(), subs
   }
 
   applySubst(files, subst, problems);
+  copyScriptPlaybooks(files, layout, playbookByName, problems);
   validateShape(files, problems);
   validateLinks(files, problems);
   if (problems.length) throw new PackageError(problems);
   return { files, sources };
+}
+
+// check-playbooks.mjs reads the bundled playbooks from ../playbooks beside its
+// own folder. Give it the packaged text, the same words the bot follows, with
+// each relative link re-aimed from the copy's folder so it still resolves.
+function copyScriptPlaybooks(files, layout, byName, problems) {
+  const sp = layout.scriptPlaybooks;
+  if (!sp) return;
+  if (!files.has(sp.reader)) problems.push(`scriptPlaybooks: reader ${sp.reader} is not packaged`);
+  for (const [name, d] of byName) {
+    if (!files.has(d)) continue;
+    const text = files.get(d).toString().replace(LINK, (whole, target, anchor = "") => {
+      if (/^[a-z][a-z0-9+.-]*:/i.test(target) || target.startsWith("/")) return whole;
+      return `](${posix.relative(sp.dest, posix.join(posix.dirname(d), target))}${anchor})`;
+    });
+    files.set(`${sp.dest}/${name}.md`, text);
+  }
 }
 
 function indexPlaybooks(text, line, fileDest, byName, problems, src) {

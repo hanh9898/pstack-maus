@@ -10,7 +10,8 @@
     "agents/thermo-nuclear-code-quality-review-subagent.md": "skills/thermo-nuclear-code-quality-review/references/thermo-nuclear-code-quality-review-subagent.md",
     "skills/create-verification-skill/references/feature-map-example/create-note.md": "skills/create-verification-skill/references/feature-map-example-create-note.md",
     "skills/create-verification-skill/references/feature-map-example/README.md": "skills/create-verification-skill/references/feature-map-example-README.md",
-    "skills/create-verification-skill/references/feature-map-example/search.md": "skills/create-verification-skill/references/feature-map-example-search.md"
+    "skills/create-verification-skill/references/feature-map-example/search.md": "skills/create-verification-skill/references/feature-map-example-search.md",
+    "skills/setup-pstack/maus-scripts.md": "skills/setup-pstack/references/maus-scripts.md"
   },
   "wraps": {
     "skills/show-me-your-work/references/decision-log-template.tsv": {
@@ -81,6 +82,11 @@
     }
   ],
   "playbookSource": "skills/poteto-mode/playbooks",
+  "scriptPlaybooks": {
+    "reader": "scripts/poteto-mode/check-playbooks.mjs",
+    "dest": "scripts/playbooks",
+    "why": "check-playbooks.mjs resolves its bundled playbooks as ../playbooks from its own folder; the packaged playbooks are copied there so a project playbook's extends and anchors check against the text the bot reads."
+  },
   "playbookIndex": {
     "file": "skills/poteto-mode/SKILL.md",
     "line": "Investigation, Bug fix, Perf issue, Hillclimb, Runtime forensics, Trace forensics, Feature, Refactoring, Prototype, Visual parity, Authoring a skill, Eval, Babysit, Shipping, Autonomous run, Autopilot-full, Autopilot-stack, Session pickup, Pause safely, Multi-phase plan, Worktree cleanup, Opening a PR."

@@ -55,6 +55,7 @@ An automation (`trigger`) takes a five-field cron with an IANA zone, an interval
 | Claude Code term | On OpenMausBot |
 | --- | --- |
 | `plugin-dev` | Plugin install, `plugin.json`, and `${CLAUDE_PLUGIN_ROOT}` are missing. Whether `plugin-dev:skill-development` can load as a skill is unknown, so do not rely on it. |
+| `<pstack-scripts>` | The bot's copy of pstack's scripts, `~/.openmausbot/workspaces/<bot>/pstack-scripts/`. A script in `skills/<skill>/scripts/` of the installed plugin is in `<pstack-scripts>/<skill>/`. To install the copy and see what each script needs, read [setup-pstack's scripts note](../../setup-pstack/maus-scripts.md). |
 | `CLAUDE.md` | The engine reads it when the working folder is a repo that has one. |
 | `.claude/skills` | The engine reads a repo's `.claude/skills` as project configuration, but a project skill there is not imported into the bot automatically. |
 | `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects` | Transcripts are at `~/.claude/projects/<encoded-cwd>/*.jsonl`, where this resolves when `CLAUDE_CONFIG_DIR` is unset. Whether the bot sets it is unknown. |
