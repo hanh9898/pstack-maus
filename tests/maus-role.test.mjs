@@ -72,8 +72,16 @@ test("Lead installs the dependency closure and Reviewer exposes only its own ent
   const lead = loadRoleBundle(first, "lead");
   const reviewer = loadRoleBundle(first, "reviewer");
   expect([...lead.skills].filter(([, skill]) => skill.enabled).map(([name]) => name)).toEqual(["poteto-mode"]);
-  for (const name of ["architect", "principle-boundary-discipline", "poteto-playbooks-pr"]) {
+  const dependencies = ["deslop", "interrogate", "no-comments", "technical-writing"];
+  for (const name of ["architect", "principle-boundary-discipline", "poteto-playbooks-pr", ...dependencies]) {
     expect(lead.skills.get(name)?.enabled).toBe(false);
+  }
+  const routing = readFileSync(join(first, "skills", "poteto-mode", "SKILL.md"), "utf8");
+  for (const name of dependencies) expect(routing).toContain(`[${name}](../${name}/SKILL.md)`);
+  for (const playbook of ["autopilot-full", "opening-a-pr"]) {
+    const instructions = readFileSync(join(first, "skills", "poteto-playbooks-pr", "references", `${playbook}.md`), "utf8");
+    expect(instructions).toContain("[deslop](../../deslop/SKILL.md)");
+    expect(instructions).not.toContain("`/deslop`");
   }
   expect([...reviewer.skills].filter(([, skill]) => skill.enabled).map(([name]) => name)).toEqual(["thermo-nuclear-review"]);
   expect(reviewer.skills.has("poteto-mode")).toBe(false);

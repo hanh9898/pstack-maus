@@ -1,0 +1,41 @@
+{
+  "_doc": "Link the Lead's workflow dependencies so the bundle keeps them installed and the bot can read them without enabling extra slash commands.",
+  "substitutions": [
+    {
+      "pattern": "The remaining triggers live only here:",
+      "files": "^skills/poteto-mode/SKILL\\.md$",
+      "replacement": "Resolve this skill's real folder before following relative links; some linked skills may be installed but disabled. Read their files directly instead of invoking them by name.\n\nThe remaining triggers live only here:",
+      "rationale": "OpenMausBot links enabled skills into engine folders. Disabled dependencies are available alongside the real skill folder, not in the engine catalog."
+    },
+    {
+      "pattern": "Contested design → **interrogate**.",
+      "files": "^skills/poteto-mode/SKILL\\.md$",
+      "replacement": "Contested design → read [interrogate](../interrogate/SKILL.md).",
+      "rationale": "The link declares the dependency and lets a Lead read it with only the entrypoint enabled."
+    },
+    {
+      "pattern": "→ **technical-writing**, on top of **unslop**.",
+      "files": "^skills/poteto-mode/SKILL\\.md$",
+      "replacement": "→ read [technical-writing](../technical-writing/SKILL.md), on top of **unslop**.",
+      "rationale": "The link declares the dependency and lets a Lead read it with only the entrypoint enabled."
+    },
+    {
+      "pattern": "Before commit → `/deslop`. Before review → **no-comments**.",
+      "files": "^skills/poteto-mode/SKILL\\.md$",
+      "replacement": "Before commit → read and follow [deslop](../deslop/SKILL.md). Before review → read and follow [no-comments](../no-comments/SKILL.md).",
+      "rationale": "The Lead installs these dependencies but does not enable their slash commands."
+    },
+    {
+      "pattern": "the slop-strip (the **deslop** skill, `/deslop`) and the `/no-comments` pass",
+      "files": "^skills/poteto-playbooks-pr/references/autopilot-full\\.md$",
+      "replacement": "the [deslop](../../deslop/SKILL.md) and [no-comments](../../no-comments/SKILL.md) passes",
+      "rationale": "The playbook reads both dependencies directly when they are not enabled as commands."
+    },
+    {
+      "pattern": "Run `/deslop` over the diff before commit.",
+      "files": "^skills/poteto-playbooks-pr/references/opening-a-pr\\.md$",
+      "replacement": "Read [deslop](../../deslop/SKILL.md) and follow it on the diff before commit.",
+      "rationale": "The playbook reads the dependency directly when it is not enabled as a command."
+    }
+  ]
+}
