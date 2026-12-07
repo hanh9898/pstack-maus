@@ -1,6 +1,6 @@
 import { afterAll, afterEach, beforeAll, beforeEach, expect, test } from "bun:test";
-import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { hostname, tmpdir } from "node:os";
+import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { build } from "../tools/maus-package.mjs";
 import { manageRole } from "../tools/maus-role.mjs";
@@ -201,31 +201,4 @@ test("native connection refuses non-loopback targets before any request", async 
   await expect(openMaus({ url: "http://192.0.2.1:8799", bot: "a" }, () => {
     throw new Error("Unexpected request");
   })).rejects.toThrow("exact local OpenMausBot HTTP origin");
-});
-
-test("native connection sends the operator token only after checking the local lease", async () => {
-  const { directory } = fixture;
-  const tokenFile = join(directory, "operator");
-  const lease = join(directory, "openmausbot-server.lease");
-  const url = "http://127.0.0.1:8799";
-  const options = { url, dataDir: directory, bot: "canary", tokenFile };
-  const health = Response.json({ app: "openmausbot", version: "0.1.198", pid: process.pid });
-  writeFileSync(tokenFile, "fixture-operator\n", { mode: 0o600 });
-  const requests = [];
-  const request = async (uri, options) => {
-    requests.push({ uri, ...options });
-    if (uri === url + "/api/health") return health.clone();
-    const status = options.headers.Authorization === "Bearer fixture-operator" ? 200 : 403;
-    return Response.json({ bots: [{ id: "canary" }] }, { status });
-  };
-  await expect(openMaus(options, request)).rejects.toThrow("same running OpenMausBot");
-  expect(requests.map(({ headers }) => headers)).toEqual([{}]);
-  writeFileSync(lease, JSON.stringify({ host: hostname(), pid: process.pid }));
-  writeFileSync(join(directory, "bots.json"), JSON.stringify([{ id: "canary" }]));
-  const adapter = await openMaus(options, request);
-  expect(await adapter.profile()).toEqual({ id: "canary" });
-  expect(requests.slice(1).map(({ uri, headers, redirect }) => [uri, headers, redirect])).toEqual([
-    [url + "/api/health", {}, "error"],
-    [url + "/api/bots?messages=0", { Authorization: "Bearer fixture-operator" }, "error"],
-  ]);
 });

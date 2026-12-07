@@ -51,7 +51,7 @@ function diskFiles(root) {
   return files.sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
 }
 
-export async function openMaus({ url, dataDir, bot, tokenFile }, request = fetch) {
+export async function openMaus({ url, dataDir, bot }, request = fetch) {
   const origin = new URL(url);
   if (!["127.0.0.1", "[::1]"].includes(origin.hostname) || origin.protocol !== "http:" ||
       !origin.port || origin.href !== origin.origin + "/" || origin.username || origin.password) {
@@ -60,23 +60,15 @@ export async function openMaus({ url, dataDir, bot, tokenFile }, request = fetch
   if (!/^[\w-]+$/.test(bot)) throw new Error("Invalid bot ID");
   const data = realpathSync(dataDir);
   const base = `/api/bots/${bot}/skills`;
-  let token;
 
   async function api(path, method = "GET", body) {
-    const headers = {};
-    if (token) headers.Authorization = `Bearer ${token}`;
-    if (body !== undefined) headers["Content-Type"] = "application/json";
     const response = await request(origin.origin + path, {
       method,
       redirect: "error",
       signal: AbortSignal.timeout(15000),
-      headers,
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      ...(body === undefined ? {} : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
     });
-    if (!response.ok) {
-      const suffix = [401, 403].includes(response.status) ? "; use an approved OpenMausBot operator token file" : "";
-      throw new Error(`OpenMausBot ${method} ${path}: HTTP ${response.status}${suffix}`);
-    }
+    if (!response.ok) throw new Error(`OpenMausBot ${method} ${path}: HTTP ${response.status}`);
     return response.json();
   }
 
@@ -90,11 +82,6 @@ export async function openMaus({ url, dataDir, bot, tokenFile }, request = fetch
     }
   }
   checkLease();
-  if (tokenFile) {
-    if (!stat(tokenFile)?.isFile()) throw new Error("Token file must be a regular file");
-    token = readFileSync(tokenFile, "utf8").trim();
-    if (!/^[\x21-\x7e]+$/.test(token)) throw new Error("Invalid OpenMausBot token file");
-  }
 
   async function profile() {
     checkLease();
