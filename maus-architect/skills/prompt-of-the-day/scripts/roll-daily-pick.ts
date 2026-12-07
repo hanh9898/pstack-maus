@@ -97,10 +97,12 @@ function candidatePaths(dir: string, kind: Kind): string[] {
     .filter((path) => stat(`${dir}/${path}`)?.isFile());
   if (kind === "principle") return [...markdown("principles"), ...skills(true)];
   if (kind === "skill") return skills(false);
+  const manifests = ["bot.md", "team.md"].filter((path) => stat(`${dir}/${path}`)?.isFile());
   return [
     ...["SOUL.md", "bot/SOUL.md"].filter((path) =>
       (!path.includes("/") || stat(`${dir}/bot`)?.isDirectory()) && stat(`${dir}/${path}`)?.isFile()),
-    ...["prompts", "handoffs", "routines"].flatMap(markdown),
+    ...["prompts", "handoffs"].flatMap(markdown),
+    ...(manifests.length ? manifests : markdown("routines")),
   ];
 }
 

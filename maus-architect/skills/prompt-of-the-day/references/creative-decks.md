@@ -56,7 +56,7 @@ hyphenated slugs for lookup. The picker only enumerates matching file names:
 | Kind | Candidate paths inside a target |
 |---|---|
 | Principle | `principles/*.md`, `skills/principle-*/SKILL.md` |
-| Prompt | `SOUL.md`, `bot/SOUL.md`, `prompts/*.md`, `handoffs/*.md`, `routines/*.md` |
+| Prompt | `SOUL.md`, `bot/SOUL.md`, `prompts/*.md`, `handoffs/*.md`, `bot.md` / `team.md` (or `routines/*.md` when there is no manifest) |
 | Skill | `skills/*/SKILL.md`, excluding principle skills |
 
 Other target folders may provide a donor (same candidate rules). The picker

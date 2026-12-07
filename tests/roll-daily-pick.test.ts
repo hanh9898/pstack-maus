@@ -13,6 +13,7 @@ afterEach(() => { rmSync(root, { recursive: true, force: true }); });
 const first = () => 0;
 const last = (length: number) => length - 1;
 const parse = (...args: string[]) => options(["--kind", "principle", ...args], first);
+const architect = fileURLToPath(new URL("../maus-architect", import.meta.url));
 function fixture(path: string) {
   const name = join(root, path);
   mkdirSync(dirname(name), { recursive: true });
@@ -90,6 +91,11 @@ test.skipIf(process.platform === "win32")("candidate shelves do not follow symli
   const args = ["--kind", "prompt", "--mode", "tweak", "--root", root, "--target", "pstack"];
   expect(roll(options(args), last).items[0]).toMatchObject({ primary_file: safe });
   expect(() => roll(options([...args, "--count", "2"]))).toThrow("Only 1 eligible");
+});
+
+test("prompt tweaks in Maus Architect select the runnable manifest, not routine guides", () => {
+  const config = options(["--kind", "prompt", "--mode", "tweak", "--root", architect]);
+  expect(roll(config, last).items[0]!.primary_file?.endsWith("/maus-architect/bot.md")).toBe(true);
 });
 
 test("history prefers fresh cards, keeps 14 runs and never stores source paths", () => {

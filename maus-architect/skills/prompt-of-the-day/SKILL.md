@@ -18,6 +18,6 @@ description: "Propose a creative prompt or a focused prompt edit; use when asked
 
 ## Present each proposal
 
-Name the prompt surface (SOUL, routine, handoff, or a user command), target, branch, spice and exact drawn cards. Show the smallest relevant Before/After for a tweak, or a runnable prompt for a new draft. Name the behavior to change and give a two-minute A/B test with one pass/fail criterion.
+Name the prompt surface (SOUL, routine, handoff, or a user command), target, branch, spice and exact drawn cards. For a manifest tweak, choose one inline SOUL, routine, or playbook prompt block; don't treat the entire manifest as a prompt. Show the smallest relevant Before/After for a tweak, or a runnable prompt for a new draft. Name the behavior to change and give a two-minute A/B test with one pass/fail criterion.
 
 End a manual run by asking which proposal, if any, the user wants to approve for a separate edit. A scheduled run can state that approval is required; it never waits for an answer. Never modify SOUL, skills, routines, or team memory in this run. Do not assume access to another Department's private chats or memory.
