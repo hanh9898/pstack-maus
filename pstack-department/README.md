@@ -6,7 +6,7 @@ pstack Department adapts pstack's workflows for a Chief and a specialist in Open
 
 1. In OpenMausBot Desktop, select **+ → Import…** and choose this folder, which contains [team.md](team.md). Check that the preview shows a Department with a Chief and a specialist, with no connectors or routines.
 2. Select **Add** to create a separate Department. Confirm that the import did not skip any files.
-3. In each bot's **Skills** list, review and enable the skills you want to use. The Chief has all Department skills. The specialist has scope, handoff, review, and the context-budget principle.
+3. In each bot's **Skills** list, review and enable the skills you want to use. The Chief has all Department skills. The specialist has scope, handoff, review, and Guard the Context Window.
 4. Start with a permitted read-only handoff between the bots. Check the assignment result.
 
 ## Choose a playbook
@@ -28,7 +28,9 @@ Ask the Chief in plain language or use the exact playbook key. OpenMausBot can p
 
 See the [skill and workflow index](skills/department-mode/SKILL.md) for each playbook's instructions. Use the Board only where the host offers it. Otherwise, keep status updates in one existing thread.
 
-Keep cross-bot handoffs to the minimum authorized artifact and at most five lines of decision delta. When editing this package, keep full playbooks in declared [reference files](skills/department-mode/references/), not inline in a manifest or `SKILL.md`. See [Guard the Context Window](skills/principle-guard-the-context-window/SKILL.md).
+For each handoff between bots, send only the minimum authorized artifact and at most five lines that explain what changed, what decision is needed, and any blocker. See [Guard the Context Window](skills/principle-guard-the-context-window/SKILL.md).
+
+When editing this package, keep full playbooks in declared [reference files](skills/department-mode/references/), not inline in a manifest or `SKILL.md`.
 
 ## Update or roll back an existing Department
 

@@ -5,9 +5,9 @@ description: "Hand off or resume a task once, with one accountable bot, an assig
 
 # Department handoff
 
-Keep the outcome, exclusions, permitted inputs, exact output and verification, one accountable owner, writable target (or read-only), side effects, and stop condition in one authorized task brief. Give each concurrent writer a separate target.
+Use one authorized task brief. Name one accountable owner. State the outcome, exclusions, permitted inputs, exact output, and how to verify it. Name the writable target or mark the task read-only. State the side effects and when to stop. Give each concurrent writer a separate target.
 
-Send only the minimum authorized artifact, preferably a reference to the brief or current result, plus at most five lines of decision delta. Include only what the recipient needs to act or decide next; do not replay the thread. Apply the same cap on return and resume. If the recipient cannot read the minimum needed evidence, stop or ask for an approved excerpt.
+Send only the minimum authorized artifact, preferably a reference to the brief or current result. Add at most five lines that explain what changed, what decision is needed, and any blocker. Include only what the recipient needs to act or decide next. Do not repeat the thread. Apply the same cap when returning a result or resuming work. If the recipient cannot read the minimum needed evidence, stop or ask for an approved excerpt.
 
 Use native `coordinate_bots` with a peer from `list_bots`; keep its assignment or thread ID. Do not equate sent, running, waiting on a person, failed, and done. Accept a result only after checking the requested evidence and artifact version.
 
