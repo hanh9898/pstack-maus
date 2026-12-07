@@ -42,7 +42,9 @@ test("rejects invalid and ambiguous CLI arguments", () => {
   expect(() => parse("--spice", "4")).toThrow("--spice");
   expect(() => parse("--wat")).toThrow("Unknown");
   expect(() => parse("--count", "1", "--count", "2")).toThrow("Duplicate");
-  expect(() => parse("--target", "../other-bot")).toThrow("--target");
+  for (const path of ["../other-bot", "project/other", "..\\other-bot", "."]) {
+    expect(() => parse("--target", path)).toThrow("--target");
+  }
 });
 
 test("new mode with a pinned target does not consult discovery locations and returns no file fields", () => {
@@ -163,6 +165,18 @@ test("new targets come from the current project or a generic fallback, not an un
   expect(roll(config, first, () => ({ moduleRoot: join(root, "standalone") })).items[0]).toMatchObject({ target: "current-project" });
   expect(() => roll(parse("--mode", "tweak", "--target", "maus-architect"), first,
     () => ({ moduleRoot: join(root, "standalone") }))).toThrow("Only 0 eligible");
+});
+
+test("discovered project targets are valid CLI names for later tweaks", () => {
+  for (const [project, expected] of [["docs.example", "docs.example"], ["My (New) Project", "my--new--project"], ["a".repeat(81), "a".repeat(80)]] as const) {
+    const primary = fixture(project + "/principles/existing.md");
+    const locate = () => ({ cwd: join(root, project) });
+    const [{ target }] = roll(parse("--mode", "new"), first, locate).items;
+    expect(target).toBe(expected);
+    const tweak = parse("--mode", "tweak", "--target", target);
+    expect(roll(tweak, first, locate).items[0]).toMatchObject({ target, primary_file: primary });
+    expect(roll({ ...tweak, root: join(root, project) }, first).items[0]).toMatchObject({ target, primary_file: primary });
+  }
 });
 
 test("Maus checkouts, bot packages and native installations preserve the default targets", () => {

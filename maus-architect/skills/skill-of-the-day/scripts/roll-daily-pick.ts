@@ -35,6 +35,11 @@ function slug(name: string) {
   return name.trim().toLowerCase().replace(/\s+/g, "-");
 }
 
+function sourceSlug(name: string) {
+  const normalized = slug(name).replace(/[^\p{L}\p{N}_.-]+/gu, "-").replace(/^[^\p{L}\p{N}]+/u, "");
+  return [...normalized].slice(0, 80).join("") || "current-project";
+}
+
 export function options(args: string[], draw: Draw = randomInt) {
   const switches = ["--surprise", "--non-interactive"];
   const flags = ["--kind", "--count", "--mode", "--target", "--spice", "--history", "--root"];
@@ -60,7 +65,7 @@ export function options(args: string[], draw: Draw = randomInt) {
   const spice = rawSpice === undefined ? (surprise ? choose(spices, draw) : "random")
     : rawSpice === "random" ? rawSpice : Number(oneOf("--spice", rawSpice, ["1", "2", "3"] as const));
   const target = values.get("--target");
-  if (target && !/^[\p{L}\p{N}][\p{L}\p{N}_-]{0,79}$/u.test(slug(target))) {
+  if (target && !/^[\p{L}\p{N}][\p{L}\p{N}_.-]{0,79}$/u.test(slug(target))) {
     throw new Error("--target must be a name or slug, not a path.");
   }
   return { kind, count, mode, explicitMode, spice, target, surprise, root: values.get("--root"), history: values.get("--history") };
@@ -144,8 +149,10 @@ function safeDirectory(input: string | undefined) {
   return slash(path);
 }
 
-const scoped = (name: string, dir: string, kind: Kind, paths = candidatePaths(dir, kind)): Candidate[] =>
-  paths.map((file) => ({ target: slug(name), path: slash(join(dir, file)), key: slug(name) + "/" + file }));
+function scoped(name: string, dir: string, kind: Kind, paths = candidatePaths(dir, kind)): Candidate[] {
+  const target = sourceSlug(name);
+  return paths.map((file) => ({ target, path: slash(join(dir, file)), key: target + "/" + file }));
+}
 
 function childShelves(root: string, kind: Kind) {
   return entries(root).filter((entry) => entry.isDirectory())
@@ -153,10 +160,10 @@ function childShelves(root: string, kind: Kind) {
 }
 
 function shelf(root: string, kind: Kind, target: string | undefined): Candidate[] {
-  const name = basename(root);
-  if (!target || slug(target) === slug(name) || mausTargets.includes(slug(name))) {
+  const name = sourceSlug(basename(root));
+  if (!target || slug(target) === name || mausTargets.includes(name)) {
     const direct = scoped(name, root, kind);
-    if (target || direct.length || mausTargets.includes(slug(name))) return direct;
+    if (target || direct.length || mausTargets.includes(name)) return direct;
   }
   return childShelves(root, kind);
 }
@@ -259,8 +266,8 @@ function context(locations: Locations, root: string | undefined, target: string 
     },
     targets() {
       const projectNames = projects.map(({ name }) => name);
-      if (isMaus) return [...new Set([...mausTargets, ...projectNames, ...siblings.map(({ name }) => name)].map(slug))];
-      if (projectNames.length) return projectNames.map(slug);
+      if (isMaus) return [...new Set([...mausTargets, ...projectNames, ...siblings.map(({ name }) => name)].map(sourceSlug))];
+      if (projectNames.length) return projectNames.map(sourceSlug);
       // An idle workspace yields names only; a roll never opens or selects another checkout as a root.
       const workspace = !root && !target && home && cwd && slash(resolve(cwd)) === slash(resolve(home))
         ? inspect(join(home, "repos"), (dir) => entries(dir).filter((entry) => entry.isDirectory())
@@ -270,7 +277,7 @@ function context(locations: Locations, root: string | undefined, target: string 
           }).map(({ name }) => name)) : [];
       const names = workspace.length ? workspace : installedOnce().flatMap(({ name, dir, skillsOnly }) =>
         skillsOnly ? inspect(dir, (path) => entries(path).filter((entry) => entry.isDirectory()).map((entry) => entry.name)) : [name]);
-      return names.length ? [...new Set(names.map(slug))] : ["current-project"];
+      return names.length ? [...new Set(names.map(sourceSlug))] : ["current-project"];
     },
   };
 }
