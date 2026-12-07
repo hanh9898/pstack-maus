@@ -1,0 +1,5 @@
+# Consolidate into one durable concept
+
+1. Group notes by meaning and audience. Propose one reusable sentence by removing project state, incident detail and individual-specific context, but preserve real conditions, exceptions, and provenance. Flag disagreements instead of choosing a winner without evidence.
+2. Choose one canonical stable key. Use `decision` or `term` only when it really fits that category; a runbook is a skill and a pending action is thread or Board work. Record permitted sources, original IDs/revisions if visible, target, exact wording, owner and approval.
+3. Dry run: show the proposed mapping only. Once authorized in the owning Department, re-read the current accepted destination and sources; if the revisions or meaning changed, prepare a fresh diff. If an accepted destination is already equivalent, do not write a duplicate. Otherwise apply only the approved destination and verify its accepted readback before considering source retirement. Keep the request ID; treat pending as pending, not as saved.
