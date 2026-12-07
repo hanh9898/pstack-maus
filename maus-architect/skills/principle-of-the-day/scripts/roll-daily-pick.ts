@@ -1,7 +1,10 @@
 import { createHash, randomInt, randomUUID } from "node:crypto";
-import { lstatSync, readFileSync, readdirSync, realpathSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
+import { lstatSync, readFileSync, readdirSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { basename, join, parse, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const kinds = ["principle", "prompt", "skill"] as const;
+const kinds = ["principle", "prompt", "skill", "playbook"] as const;
 const modes = ["mixed", "new", "tweak"] as const;
 const spices = [1, 2, 3] as const;
 const targets = ["pstack-department", "maus-architect", "pstack"];
@@ -13,6 +16,7 @@ type Kind = typeof kinds[number];
 type Mode = typeof modes[number];
 type Draw = (max: number) => number;
 type Candidate = { target: string; path: string; key: string };
+type Locations = { cwd?: string; moduleRoot?: string; home?: string; cache?: string };
 
 function choose<T>(items: readonly T[], draw: Draw): T {
   return items[draw(items.length)]!;
@@ -86,42 +90,121 @@ function stat(path: string) {
 }
 
 function entries(dir: string) {
-  return stat(dir)?.isDirectory() ? readdirSync(dir, { withFileTypes: true }).filter((entry) => !entry.name.startsWith(".")) : [];
+  return stat(dir)?.isDirectory() ? readdirSync(dir, { withFileTypes: true })
+    .filter((entry) => !entry.name.startsWith(".") && entry.name !== "node_modules") : [];
+}
+
+function markdown(dir: string) {
+  return entries(dir).filter((entry) => entry.isFile() && entry.name.endsWith(".md")).map((entry) => entry.name);
+}
+
+function skillPaths(dir: string, kind: Kind): string[] {
+  if (kind === "prompt") return [];
+  const names = entries(dir).filter((entry) => entry.isDirectory()).map((entry) => entry.name);
+  if (kind === "playbook") return names.flatMap((name) =>
+    markdown(dir + "/" + name + "/playbooks").map((file) => name + "/playbooks/" + file));
+  return names.filter((name) =>
+    (name.startsWith("principle-") && name !== "principle-of-the-day") === (kind === "principle"))
+    .map((name) => name + "/SKILL.md").filter((path) => stat(dir + "/" + path)?.isFile());
 }
 
 function candidatePaths(dir: string, kind: Kind): string[] {
-  const markdown = (folder: string) => entries(`${dir}/${folder}`)
-    .filter((entry) => entry.isFile() && entry.name.endsWith(".md")).map((entry) => `${folder}/${entry.name}`);
-  const isPrinciple = (name: string) => name.startsWith("principle-") && name !== "principle-of-the-day";
-  const skills = (principle: boolean) => entries(`${dir}/skills`).filter((entry) => entry.isDirectory()
-    && isPrinciple(entry.name) === principle).map((entry) => `skills/${entry.name}/SKILL.md`)
-    .filter((path) => stat(`${dir}/${path}`)?.isFile());
-  if (kind === "principle") return [...markdown("principles"), ...skills(true)];
-  if (kind === "skill") return skills(false);
+  const folder = (name: string) => markdown(dir + "/" + name).map((file) => name + "/" + file);
+  const skills = () => skillPaths(dir + "/skills", kind).map((file) => "skills/" + file);
+  if (kind === "principle") return [...folder("principles"), ...skills()];
+  if (kind === "playbook") return [...folder("playbooks"), ...skills()];
+  if (kind === "skill") return skills();
   const manifests = ["bot.md", "team.md"].filter((path) => stat(`${dir}/${path}`)?.isFile());
   return [
     ...["SOUL.md", "bot/SOUL.md"].filter((path) =>
       (!path.includes("/") || stat(`${dir}/bot`)?.isDirectory()) && stat(`${dir}/${path}`)?.isFile()),
-    ...["prompts", "handoffs"].flatMap(markdown),
-    ...(manifests.length ? manifests : markdown("routines")),
+    ...["prompts", "handoffs"].flatMap(folder),
+    ...(manifests.length ? manifests : folder("routines")),
   ];
 }
 
-function shelf(input: string | undefined, kind: Kind, target: string | undefined): Candidate[] {
-  if (!input) return [];
-  if (!stat(input)?.isDirectory()) throw new Error("--root must be an existing, non-symlink directory.");
-  const resolved = realpathSync(input);
-  const root = (process.platform === "win32" ? resolved.replace(/\\/g, "/") : resolved).replace(/\/$/, "");
-  const name = root.split("/").at(-1)!;
-  const scoped = (scope: string, dir: string) =>
-    candidatePaths(dir, kind).map((path) => ({ target: slug(scope), path: `${dir}/${path}`, key: `${slug(scope)}/${path}` }));
-  if ([...targets, ...(target ? [slug(target)] : [])].includes(slug(name))) return scoped(name, root);
+function slash(path: string) {
+  return sep === "\\" ? path.replace(/\\/g, "/") : path;
+}
+
+function safeDirectory(input: string | undefined) {
+  if (!input) return;
+  const path = resolve(input);
+  let dir = parse(path).root;
+  // Reject symlinked anchors and ancestors before listing any candidates.
+  if (!stat(dir)?.isDirectory()) return;
+  for (const part of path.slice(dir.length).split(sep).filter(Boolean)) {
+    dir = join(dir, part);
+    if (!stat(dir)?.isDirectory()) return;
+  }
+  return slash(path);
+}
+
+const scoped = (name: string, dir: string, kind: Kind, paths = candidatePaths(dir, kind)): Candidate[] =>
+  paths.map((file) => ({ target: slug(name), path: slash(join(dir, file)), key: slug(name) + "/" + file }));
+
+function childShelves(root: string, kind: Kind) {
+  return entries(root).filter((entry) => entry.isDirectory())
+    .flatMap((entry) => scoped(entry.name, join(root, entry.name), kind));
+}
+
+function shelf(root: string, kind: Kind, target: string | undefined): Candidate[] {
+  const name = basename(root);
+  if ([...targets, ...(target ? [slug(target)] : [])].includes(slug(name))) return scoped(name, root, kind);
   if (!target) {
-    const direct = scoped(name, root);
+    const direct = scoped(name, root, kind);
     if (direct.length) return direct;
   }
-  return entries(root).filter((entry) => entry.isDirectory())
-    .flatMap((entry) => scoped(entry.name, `${root}/${entry.name}`));
+  return childShelves(root, kind);
+}
+
+function runtimeLocations(): Locations {
+  const skills = new URL("../../", import.meta.url);
+  return {
+    cwd: process.cwd(),
+    moduleRoot: basename(fileURLToPath(skills)) === "skills" ? fileURLToPath(new URL("../", skills)) : undefined,
+    home: homedir(),
+    cache: process.platform === "linux" ? "/opt/.devin/plugins_cache/cache" : undefined,
+  };
+}
+
+function discover(kind: Kind, target: string | undefined, locations: Locations) {
+  function inspect(input: string | undefined, scan: (dir: string) => Candidate[]) {
+    try {
+      const dir = safeDirectory(input);
+      return dir ? scan(dir) : [];
+    } catch (error) {
+      if (["ENOENT", "ENOTDIR", "EACCES", "EPERM"].includes((error as NodeJS.ErrnoException).code ?? "")) return [];
+      throw error;
+    }
+  }
+  const home = locations.home;
+  const cwd = inspect(locations.cwd, (dir) => {
+    const name = basename(dir);
+    if (!name || (home && dir === slash(resolve(home)))) return [];
+    const direct = scoped(name, dir, kind);
+    return direct.length ? direct : childShelves(dir, kind);
+  });
+  const siblings = inspect(locations.moduleRoot, (dir) => scoped("maus-architect", dir, kind));
+  const user = home ? ([[".cursor", "cursor"], [".claude", "claude"], [".agents", "codex"]] as const).flatMap(([folder, name]) =>
+    inspect(home + "/" + folder + "/skills", (dir) => scoped(name, dir, kind, skillPaths(dir, kind)))) : [];
+  const plugins = inspect(locations.cache, (root) => entries(root).filter((entry) => entry.isDirectory()).flatMap((entry) => {
+    const plugin = root + "/" + entry.name;
+    const name = entry.name.replace(/-[a-f0-9]{8}$/i, "").split("_").at(-1)!;
+    return entries(plugin).filter((revision) => revision.isDirectory() && /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i.test(revision.name))
+      .flatMap((revision) => inspect(plugin + "/" + revision.name, (dir) => scoped(name, dir, kind)));
+  }));
+  const found = [...cwd, ...user, ...plugins, ...siblings];
+  const pinned = target && slug(target);
+  if (pinned) found.sort((a, b) => Number(b.target === pinned) - Number(a.target === pinned));
+  const seenPaths = new Set<string>();
+  const seenKeys = new Set<string>();
+  return found.filter(({ path, key }) => {
+    if (seenPaths.has(path) || seenKeys.has(key)) return false;
+    seenPaths.add(path);
+    seenKeys.add(key);
+    return true;
+  });
 }
 
 function readHistory(path: string | undefined): string[][] {
@@ -147,15 +230,24 @@ function saveHistory(path: string, runs: string[][]) {
   }
 }
 
-export function roll(config: ReturnType<typeof options>, draw: Draw = randomInt) {
+export function roll(config: ReturnType<typeof options>, draw: Draw = randomInt, locate = runtimeLocations) {
   const { kind, count, mode, explicitMode, spice, target, surprise, root, history } = config;
   const branches = Array.from({ length: count }, () =>
     mode === "mixed" ? (draw(2) === 0 ? "new" : "tweak") : mode);
-  const shelfFiles = branches.includes("tweak") ? shelf(root, kind, target) : [];
+  let shelfFiles: Candidate[] = [];
+  if (branches.includes("tweak")) {
+    if (root) {
+      const dir = safeDirectory(root);
+      if (!dir) throw new Error("--root must be an existing, non-symlink directory.");
+      shelfFiles = shelf(dir, kind, target);
+    } else {
+      shelfFiles = discover(kind, target, locate());
+    }
+  }
   const canUsePrimary = (file: Candidate) => !target || file.target === slug(target);
   const primaryCount = shelfFiles.filter(canUsePrimary).length;
   if (mode === "tweak" && explicitMode && primaryCount < count) {
-    throw new Error(`Only ${primaryCount} eligible files for ${count} tweaks. Choose a reviewed --root, a smaller count, or mixed/new mode.`);
+    throw new Error(`Only ${primaryCount} eligible files for ${count} tweaks. Try another target, a smaller count, or mixed/new mode.`);
   }
   const decks = loadDecks();
   const runs = readHistory(history);

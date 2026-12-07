@@ -9,7 +9,7 @@ description: "Propose a creative skill or a focused skill change; use when asked
 
 - Manual call with no settings: ask once for count (`1–5`, default `1`), mode (`mixed` = random add/edit, `new` = blind draft, `tweak` = isolated edit proposal), target (random or a named bot/project such as `maus-architect`), and spice (`1` practical, `2` unconventional, `3` wild, or `random`). Offer `--surprise` as a one-word shortcut.
 - If any setting was supplied, skip that question. Honor explicit values; `--surprise` rolls the unspecified ones. For `--non-interactive`, use the routine's arguments without asking. Never guess or override an invalid explicit choice.
-- From this skill's own installed directory, run `bun run scripts/roll-daily-pick.ts --kind skill ...` with the chosen flags. Resolve the directory from the enabled skill's path. Pass user values as literal arguments, not shell code. Use [the shelf rules](references/creative-decks.md) for an already authorized `--root` and optional bot-private `--history`. Report errors and any fallback; never substitute a model-generated roll.
+- From this skill's own installed directory, run `bun run scripts/roll-daily-pick.ts --kind skill ...` with the chosen flags. Resolve the directory from the enabled skill's path. The picker finds candidate names in [standard locations](references/creative-decks.md#shelf-and-history); do not ask for `--root`. Pass it only as an authorized override if requested or already configured. Pass values as literal arguments, not shell code. Report errors and any fallback; never substitute a model-generated roll.
 
 ## Keep each draft isolated
 

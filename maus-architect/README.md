@@ -4,7 +4,7 @@ Maus Architect helps you design a bot or Department in OpenMausBot v0.1.198. It 
 
 ## Add a standalone Architect
 
-1. In OpenMausBot Desktop, select **+ → Import…** and choose this folder, which contains [bot.md](bot.md). Check that the preview shows one bot and five routines, with no Department or connectors.
+1. In OpenMausBot Desktop, select **+ → Import…** and choose this folder, which contains [bot.md](bot.md). Check that the preview shows one bot and six routines, with no Department or connectors.
 2. Select **Add** to create a standalone bot. The import uses the host's default approval mode. In the bot's approval settings, select **Ask** if you want to approve tool calls explicitly.
 3. Review the skills and enable only the ones you want to use.
 4. All routines start paused. Before enabling one, review its owner, timezone, schedule, and audience. Leave it paused if its skill is disabled.
@@ -22,9 +22,9 @@ Healthchecks report findings without making changes. When there is nothing to re
 
 ## Daily creative proposals
 
-Enable one or more of [Principle](skills/principle-of-the-day/SKILL.md), [Prompt](skills/prompt-of-the-day/SKILL.md), and [Skill of the day](skills/skill-of-the-day/SKILL.md). Each uses a Bun picker for its creative constraints. Ask without settings to see the choices, say “skill of the day, 3 mixed for Maus Architect, spice 3” to run directly, or say “prompt of the day, surprise” to roll the unset settings.
+Enable one or more of [Principle](skills/principle-of-the-day/SKILL.md), [Prompt](skills/prompt-of-the-day/SKILL.md), [Skill](skills/skill-of-the-day/SKILL.md), and [Playbook of the day](skills/playbook-of-the-day/SKILL.md). Each uses a Bun picker for its creative constraints. Ask without settings to see the choices, say “skill of the day, 3 mixed for Maus Architect, spice 3” to run directly, or say “playbook of the day, surprise” to roll the unset settings.
 
-The three [principle](routines/principle-of-the-day.md), [prompt](routines/prompt-of-the-day.md), and [skill](routines/skill-of-the-day.md) routines run without parameter questions when enabled. For tweaks, point the skill at a [reviewed local shelf](skills/principle-of-the-day/references/creative-decks.md#shelf-and-history); without one, mixed runs can only make new proposals. If the host asks for tool approval, review the exact Bun command rather than weakening the bot's approval policy. Neither manual nor scheduled runs apply proposals.
+Enable a [principle](routines/principle-of-the-day.md), [prompt](routines/prompt-of-the-day.md), [skill](routines/skill-of-the-day.md), or [playbook](routines/playbook-of-the-day.md) routine to run without parameter questions. Tweaks discover candidate names from [standard locations](skills/principle-of-the-day/references/creative-decks.md#shelf-and-history); give `--root` only to narrow discovery. If the host asks for tool approval, review the exact Bun command rather than weakening the bot's approval policy. Neither manual nor scheduled runs apply proposals.
 
 ## File disposition from dr-eggbot
 

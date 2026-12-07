@@ -48,22 +48,29 @@ to change the proposal, not just to decorate the answer.
 
 ## Shelf and history
 
-Pass `--root` only for a directory already authorized for this work. A root
-holds named target folders, or is itself a target folder named for its slug
-(e.g. `maus-architect`). Target names with spaces are converted to lowercase
-hyphenated slugs for lookup. If the target is unpinned, eligible files
-directly under a custom shelf identify it as the target. The picker only
-enumerates matching file names:
+Only tweak draws discover file names. By default the picker looks beside its
+installed skill (sibling skills and the local bot/team manifest), in the
+current project, in the Devin plugin cache at
+`/opt/.devin/plugins_cache/cache` on Linux, and in `~/.cursor/skills`,
+`~/.claude/skills`, and `~/.agents/skills`. Home skill folders are scoped
+as `cursor`, `claude`, and `codex`, respectively. Missing locations are
+ignored. The picker does not search the rest of the home directory.
+
+`--root` is optional and replaces discovery with just the authorized
+directory supplied. It can be a target folder or a shelf with named
+target folders. Target names with spaces are converted to lowercase
+hyphenated slugs for lookup. Candidate names:
 
 | Kind | Candidate paths inside a target |
 |---|---|
 | Principle | `principles/*.md`, `skills/principle-*/SKILL.md` (not the `principle-of-the-day` generator) |
 | Prompt | `SOUL.md`, `bot/SOUL.md`, `prompts/*.md`, `handoffs/*.md`, `bot.md` / `team.md` (or `routines/*.md` when there is no manifest) |
 | Skill | `skills/*/SKILL.md`, excluding principle skills |
+| Playbook | `playbooks/*.md`, `skills/*/playbooks/*.md` |
 
 Other target folders may provide a donor (same candidate rules). The picker
-does not follow symlinks or read local candidate contents. Without a shelf,
-or when it runs out, mixed or surprise draws that need a primary report a
+does not traverse symlinked folders or read local candidate contents. If it
+runs out of candidates, mixed or surprise draws that need a primary report a
 fallback to new; an explicit tweak mode fails instead. Prefer unique targets;
 an explicit target always wins. Cards and file paths never repeat within a run.
 
