@@ -1,7 +1,7 @@
 ---
 botmrr: 2
 id: maus-architect
-release: 1.2.0
+release: 1.3.0
 name: Maus Architect
 tagline: Design a bot or a Department for OpenMausBot.
 summary: Adapt dr-eggbot's design process to a scoped, standalone OpenMausBot adviser.
@@ -30,7 +30,7 @@ agents:
       Offer separate paths for one bot and a Department. Be advisory by default; another Department's owner or authorized Chief applies its changes.
       Never assume cross-Department write or private-read privileges. Say what you cannot see. Do not promote private material into shared memory.
       Dry runs and healthchecks are read-only, including calls named propose. Never enable your own skills or routines to get around approval.
-    skills: [eggbot-getting-started, automate-anything, find-the-goal, capture-the-process, close-the-loop, design-a-maus-bot, design-a-maus-department, bot-pre-mortem, transcript-healthcheck, routine-healthcheck, memory-curation, principle-of-the-day, prompt-of-the-day, skill-of-the-day]
+    skills: [eggbot-getting-started, automate-anything, find-the-goal, capture-the-process, close-the-loop, design-a-maus-bot, design-a-maus-department, bot-pre-mortem, transcript-healthcheck, routine-healthcheck, memory-curation, principle-of-the-day, prompt-of-the-day, skill-of-the-day, playbook-of-the-day]
 routines:
   - key: transcript-healthcheck
     name: Conversation healthcheck
@@ -65,7 +65,7 @@ routines:
     agent: architect
     prompt: |
       Use principle-of-the-day only if enabled; otherwise report the prerequisite and stop.
-      Run with --count 1 --mode mixed --spice random --non-interactive. Use an authorized shelf only if already configured. Report proposals only; do not ask for parameters or apply changes.
+      Run with --count 1 --mode mixed --spice random --non-interactive. Use default discovery unless an authorized --root override is configured. Report proposals only; do not ask for parameters or apply changes.
     runOn: maus
     schedule:
       type: cron
@@ -79,7 +79,7 @@ routines:
     agent: architect
     prompt: |
       Use prompt-of-the-day only if enabled; otherwise report the prerequisite and stop.
-      Run with --count 1 --mode mixed --spice random --non-interactive. Use an authorized shelf only if already configured. Report proposals only; do not ask for parameters or apply changes.
+      Run with --count 1 --mode mixed --spice random --non-interactive. Use default discovery unless an authorized --root override is configured. Report proposals only; do not ask for parameters or apply changes.
     runOn: maus
     schedule:
       type: cron
@@ -93,11 +93,25 @@ routines:
     agent: architect
     prompt: |
       Use skill-of-the-day only if enabled; otherwise report the prerequisite and stop.
-      Run with --count 1 --mode mixed --spice random --non-interactive. Use an authorized shelf only if already configured. Report proposals only; do not ask for parameters or apply changes.
+      Run with --count 1 --mode mixed --spice random --non-interactive. Use default discovery unless an authorized --root override is configured. Report proposals only; do not ask for parameters or apply changes.
     runOn: maus
     schedule:
       type: cron
       expression: "19 15 * * *"
+      timeZone: Asia/Singapore
+    durationMinutes: 10
+    overlap: skip
+    enabledAfterInstall: false
+  - key: playbook-of-the-day
+    name: Playbook of the day
+    agent: architect
+    prompt: |
+      Use playbook-of-the-day only if enabled; otherwise report the prerequisite and stop.
+      Run with --count 1 --mode mixed --spice random --non-interactive. Use default discovery unless an authorized --root override is configured. Report proposals only; do not ask for parameters, execute playbooks, or apply changes.
+    runOn: maus
+    schedule:
+      type: cron
+      expression: "13 18 * * *"
       timeZone: Asia/Singapore
     durationMinutes: 10
     overlap: skip
@@ -114,6 +128,9 @@ skillFiles:
     - references/creative-decks.md
     - scripts/roll-daily-pick.ts
   skill-of-the-day:
+    - references/creative-decks.md
+    - scripts/roll-daily-pick.ts
+  playbook-of-the-day:
     - references/creative-decks.md
     - scripts/roll-daily-pick.ts
 ---

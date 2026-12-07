@@ -12,8 +12,13 @@ description: "Propose a creative skill or a focused skill change; use when asked
   - Mode: `mixed` randomly chooses between a new draft and a tweak, `new` makes a blind draft, and `tweak` proposes an isolated edit.
   - Target: a random target or a named bot or project such as `maus-architect`.
   - Spice: `1` practical, `2` unconventional, `3` wild, or `random`.
-- If the user supplies any setting, skip that question. Keep explicit values. With `--surprise`, the picker randomizes only the unset settings. With `--non-interactive`, use the routine's arguments without asking. Never guess or override an invalid explicit choice.
-- From this skill's own installed directory, run `bun run scripts/roll-daily-pick.ts --kind skill ...` with the chosen flags. Resolve the directory from the enabled skill's path. Pass user values as literal arguments, not shell code. Use [the shelf rules](references/creative-decks.md) for an already authorized `--root` and optional bot-private `--history`. Report errors and any fallback; never substitute a model-generated roll.
+- A standalone request for “random”, “ngẫu nhiên”, “surprise”, or `--surprise` means pass `--surprise` and roll without asking. It randomizes only the settings the user did not specify. A named setting such as “spice random” randomizes only that setting.
+- If the user supplies any setting, skip the question and keep their explicit values. With `--non-interactive`, use the routine's arguments without asking. Never guess or override an invalid explicit choice.
+- Resolve the script's absolute path from this skill's enabled path. Run it without changing the current working directory, so the picker can find the current project's files. Replace the script placeholder below and pass only the chosen flags and literal argument values, not shell code. The picker finds candidate names in [standard locations](references/creative-decks.md#shelf-and-history); do not ask for `--root`. Pass it only as an authorized override if requested or already configured. Report errors and any fallback; never substitute a model-generated roll.
+
+```text
+bun run "<absolute-skill-directory>/scripts/roll-daily-pick.ts" --kind skill [--count 1-5] [--mode mixed|new|tweak] [--target <slug>] [--spice 1|2|3|random] [--surprise] [--non-interactive] [--root <dir>] [--history <file>]
+```
 
 ## Keep each draft isolated
 
