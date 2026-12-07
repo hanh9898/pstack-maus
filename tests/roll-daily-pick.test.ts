@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -23,13 +23,15 @@ function fixture(path: string) {
 
 test("defaults and explicit settings are distinct from surprise", () => {
   expect(parse()).toMatchObject({ kind: "principle", count: 1, mode: "mixed", spice: "random", surprise: false });
-  expect(options(["--kind", "skill", "--surprise"], last)).toMatchObject({ count: 5, mode: "tweak", spice: 3 });
-  expect(options(["--kind", "prompt", "--surprise", "--count", "2", "--mode", "new", "--target", "Demo Bot", "--spice", "1"], last))
-    .toMatchObject({ count: 2, mode: "new", target: "Demo Bot", spice: 1, surprise: true });
+  expect(parse("--surprise").count).toBe(1);
+  expect(options(["--kind", "skill", "--surprise"], last)).toMatchObject({ count: 3, mode: "tweak", spice: 3 });
+  expect(options(["--kind", "prompt", "--surprise", "--count", "5", "--mode", "new", "--target", "Demo Bot", "--spice", "1",
+    "--root", root, "--history", join(root, "history.json")], last))
+    .toMatchObject({ count: 5, mode: "new", target: "Demo Bot", spice: 1, surprise: true, root, history: join(root, "history.json") });
   const result = roll(options(["--kind", "skill", "--surprise"], last), last, () => ({}));
-  expect(result.items).toHaveLength(5);
+  expect(result.items).toHaveLength(3);
   expect(result.items.every((item) => item.mode === "new")).toBe(true);
-  expect(result.warnings).toHaveLength(5);
+  expect(result.warnings).toHaveLength(3);
 });
 
 test("rejects invalid and ambiguous CLI arguments", () => {
@@ -43,17 +45,15 @@ test("rejects invalid and ambiguous CLI arguments", () => {
   expect(() => parse("--target", "../other-bot")).toThrow("--target");
 });
 
-test("new mode never checks default locations or a shelf and returns no file fields", () => {
+test("new mode with a pinned target does not consult discovery locations and returns no file fields", () => {
   const lookup = () => { throw new Error("Candidate discovery leaked into new mode."); };
-  expect(roll(parse("--mode", "new"), first, lookup).items).toHaveLength(1);
-  const result = roll(parse("--mode", "new", "--root", join(root, "does-not-exist"), "--spice", "3", "--count", "5"), first, lookup);
+  const result = roll(parse("--mode", "new", "--target", "demo", "--spice", "3", "--count", "5"), first, lookup);
   expect(result.items).toHaveLength(5);
-  expect(new Set(result.items.slice(0, 3).map((item) => item.target)).size).toBe(3);
   for (const key of ["taboo", "stress_trigger", "creative_operator"] as const) {
     expect(new Set(result.items.map((item) => item[key])).size).toBe(5);
   }
   for (const item of result.items) {
-    expect(item).toMatchObject({ mode: "new", spice: 3 });
+    expect(item).toMatchObject({ mode: "new", target: "demo", spice: 3 });
     expect(item).not.toHaveProperty("primary_file");
     expect(item).not.toHaveProperty("donor_file");
     expect(Object.hasOwn(item, "industry")).toBe(item.creative_operator.startsWith("Borrow a mechanism"));
@@ -132,11 +132,13 @@ test("history prefers fresh cards, keeps 14 runs and never stores source paths",
 
 test("tweak discovers installed siblings, the current project, Devin cache and user skill folders", () => {
   const locations = () => ({
-    cwd: join(root, "project"), moduleRoot: join(root, "installed-bot"),
+    cwd: join(root, "project"), moduleRoot: join(root, "maus-architect"),
     home: join(root, "home"), cache: join(root, "cache"),
   });
+  const manifest = fixture("maus-architect/bot.md");
+  const team = fixture("maus-architect/team.md");
   const sources = [
-    ["maus-architect", "installed-bot/skills/principle-sibling/SKILL.md"],
+    ["maus-architect", "maus-architect/skills/principle-sibling/SKILL.md"],
     ["project", "project/principles/proposal.md"],
     ["pstack", "cache/github.com_owner_pstack-ab12cd34/" + "a".repeat(40) + "/skills/principle-cache/SKILL.md"],
     ["cursor", "home/.cursor/skills/principle-cursor/SKILL.md"],
@@ -148,14 +150,95 @@ test("tweak discovers installed siblings, the current project, Devin cache and u
     const config = parse("--mode", "tweak", "--target", target!);
     expect(roll(config, first, locations).items[0]).toMatchObject({ target, primary_file: path });
   }
-  fixture("cache/github.com_owner_pstack-ab12cd34/" + "b".repeat(40) + "/skills/principle-cache/SKILL.md");
-  fixture("cache/github.com_owner_pstack-ab12cd34/not-a-revision/skills/principle-ignore/SKILL.md");
-  expect(() => roll(parse("--mode", "tweak", "--target", "pstack", "--count", "2"), first, locations)).toThrow("Only 1 eligible");
-  const manifest = fixture("installed-bot/bot.md");
-  const team = fixture("installed-bot/team.md");
   const prompt = options(["--kind", "prompt", "--mode", "tweak", "--target", "maus-architect"]);
   expect(roll(prompt, first, locations).items[0]).toMatchObject({ primary_file: manifest });
   expect(roll(prompt, last, locations).items[0]).toMatchObject({ primary_file: team });
+});
+
+test("new targets come from the current project or a generic fallback, not an unrelated module", () => {
+  fixture("my-project/README.md");
+  fixture("standalone/skills/principle-unrelated/SKILL.md");
+  const config = parse("--mode", "new", "--count", "5");
+  expect(roll(config, first, () => ({ cwd: join(root, "my-project") })).items.map(({ target }) => target)).toEqual(Array(5).fill("my-project"));
+  expect(roll(config, first, () => ({ moduleRoot: join(root, "standalone") })).items[0]).toMatchObject({ target: "current-project" });
+  expect(() => roll(parse("--mode", "tweak", "--target", "maus-architect"), first,
+    () => ({ moduleRoot: join(root, "standalone") }))).toThrow("Only 0 eligible");
+});
+
+test("Maus checkouts, bot packages and native installations preserve the default targets", () => {
+  fixture("checkout/maus-architect/bot.md");
+  fixture("checkout/pstack-department/team.md");
+  fixture("custom-bot/bot.md");
+  fixture("native/data/workspaces/bot-123/skills/principle-local/SKILL.md");
+  const config = parse("--mode", "new", "--count", "4");
+  for (const cwd of ["checkout", "custom-bot", "native/data/workspaces/bot-123"]) {
+    const dir = join(root, cwd);
+    const { items } = roll(config, first, () => ({
+      cwd: dir, moduleRoot: dir, mausData: join(root, "native/data"),
+    }));
+    expect(new Set(items.map(({ target }) => target))).toEqual(new Set(["maus-architect", "pstack-department", "pstack", cwd.split("/").at(-1)]));
+  }
+  expect(roll({ ...config, root: join(root, "custom-bot") }, first, () => ({})).items.map(({ target }) => target))
+    .toContain("pstack-department");
+});
+
+test("home discovers Git checkout labels but never searches those repos for files", () => {
+  fixture("home/repos/issue-tracker/.git");
+  fixture("home/repos/issue-tracker/principles/unopened.md");
+  mkdirSync(join(root, "home/repos/latest-app/.git"), { recursive: true });
+  fixture("home/repos/not-a-repo/principles/ignore.md");
+  const home = join(root, "home");
+  const locate = () => ({ home, cwd: home });
+  const { items } = roll(parse("--mode", "new", "--count", "2"), first, locate);
+  expect(new Set(items.map(({ target }) => target))).toEqual(new Set(["issue-tracker", "latest-app"]));
+  expect(items.every((item) => !item.primary_file && !item.donor_file)).toBe(true);
+  expect(() => roll(parse("--mode", "tweak", "--target", "issue-tracker"), first, locate)).toThrow("Only 0 eligible");
+});
+
+test("home without repos can use an installed skill name as a target", () => {
+  fixture("home/.agents/skills/release-coach/SKILL.md");
+  const home = join(root, "home");
+  const { items } = roll(parse("--mode", "new"), first, () => ({ home, cwd: home }));
+  expect(items[0]).toMatchObject({ target: "release-coach" });
+  expect(items[0]).not.toHaveProperty("primary_file");
+});
+
+test("an open project prefers its own candidates and never falls through to unrelated checkouts", () => {
+  const local = fixture("project/principles/local.md");
+  fixture("project/nested-repo/principles/ignore.md");
+  fixture("home/repos/unrelated/principles/ignore.md");
+  fixture("home/.claude/skills/principle-global/SKILL.md");
+  const locate = () => ({ cwd: join(root, "project"), home: join(root, "home") });
+  expect(roll(parse("--mode", "tweak"), last, locate).items[0]).toMatchObject({ target: "project", primary_file: local });
+  expect(() => roll(parse("--mode", "tweak", "--target", "nested-repo"), first, locate)).toThrow("Only 0 eligible");
+  expect(() => roll(parse("--mode", "tweak", "--target", "unrelated"), first, locate)).toThrow("Only 0 eligible");
+});
+
+test("cache scopes a plugin by its name and uses only its newest valid revision by mtime", () => {
+  const plugin = "cache/account-upload_account-creativity_pack-ab12cd34/";
+  const newest = plugin + "a".repeat(64);
+  const stale = plugin + "f".repeat(64);
+  const approved = fixture(newest + "/principles/approved.md");
+  fixture(stale + "/principles/stale.md");
+  fixture(stale + "/bot.md");
+  fixture(plugin + "not-a-revision/principles/ignore.md");
+  utimesSync(join(root, stale), 1000, 1000);
+  utimesSync(join(root, newest), 2000, 2000);
+  const locate = () => ({ cwd: join(root, stale), moduleRoot: join(root, stale), cache: join(root, "cache") });
+  expect(roll(parse("--mode", "new"), first, locate).items[0]).toMatchObject({ target: "creativity_pack" });
+  expect(roll(parse("--mode", "tweak"), last, locate).items[0]).toMatchObject({ target: "creativity_pack", primary_file: approved });
+  expect(() => roll(parse("--mode", "tweak", "--count", "2"), first, locate)).toThrow("Only 1 eligible");
+});
+
+test.skipIf(process.platform === "win32")("cache ignores symlinked plugin directories and revision directories", () => {
+  const outside = fixture("other/principles/secret.md");
+  const plugin = join(root, "cache/github.com_owner_plugin-ab12cd34");
+  mkdirSync(plugin, { recursive: true });
+  symlinkSync(join(root, "other"), join(plugin, "c".repeat(40)));
+  symlinkSync(dirname(plugin), join(root, "cache/github.com_owner_link-ab12cd34"));
+  const config = parse("--mode", "tweak");
+  expect(() => roll(config, first, () => ({ cache: dirname(plugin) }))).toThrow("Only 0 eligible");
+  expect(readFileSync(outside, "utf8")).toContain("This content");
 });
 
 test("a root override never consults automatic locations", () => {
@@ -163,6 +246,8 @@ test("a root override never consults automatic locations", () => {
   const config = parse("--mode", "tweak", "--root", join(root, "manual"));
   expect(roll(config, first, () => { throw new Error("Override escaped its root."); }).items[0])
     .toMatchObject({ target: "manual", primary_file: override });
+  expect(roll({ ...config, mode: "new" }, first, () => { throw new Error("Override escaped its root."); }).items[0])
+    .toMatchObject({ target: "manual" });
 });
 
 test.skipIf(process.platform === "win32")("automatic discovery skips symlinked ancestors and unrelated home folders", () => {
