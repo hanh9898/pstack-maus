@@ -197,6 +197,16 @@ test("standalone CLI discovers its package manifest when run outside the package
   });
 });
 
+test("an absolute script path preserves discovery in the current project", () => {
+  const playbook = fixture("my-project/playbooks/handoff.md");
+  const script = join(architect, "skills/playbook-of-the-day/scripts/roll-daily-pick.ts");
+  const result = Bun.spawnSync([process.execPath, "run", script, "--kind", "playbook",
+    "--mode", "tweak", "--target", "my-project"], { cwd: join(root, "my-project") });
+  expect(result.stderr.toString()).toBe("");
+  expect(result.exitCode).toBe(0);
+  expect(JSON.parse(result.stdout.toString()).items[0]).toMatchObject({ primary_file: playbook });
+});
+
 test("all four standalone imports have identical side files and runnable CLI entry points", () => {
   const read = (kind: string, file: string) =>
     readFileSync(new URL("../maus-architect/skills/" + kind + "-of-the-day/" + file, import.meta.url), "utf8");
