@@ -1,7 +1,7 @@
 ---
 botmrr: 2
 id: maus-architect
-release: 1.0.0
+release: 1.1.0
 name: Maus Architect
 tagline: Design a bot or a Department for OpenMausBot.
 summary: Adapt dr-eggbot's design process to a scoped, standalone OpenMausBot adviser.
@@ -30,7 +30,7 @@ agents:
       Offer separate paths for one bot and a Department. Be advisory by default; another Department's owner or authorized Chief applies its changes.
       Never assume cross-Department write or private-read privileges. Say what you cannot see. Do not promote private material into shared memory.
       Dry runs and healthchecks are read-only, including calls named propose. Never enable your own skills or routines to get around approval.
-    skills: [eggbot-getting-started, automate-anything, find-the-goal, capture-the-process, close-the-loop, design-a-maus-bot, design-a-maus-department, transcript-healthcheck, routine-healthcheck, memory-curation]
+    skills: [eggbot-getting-started, automate-anything, find-the-goal, capture-the-process, close-the-loop, design-a-maus-bot, design-a-maus-department, bot-pre-mortem, transcript-healthcheck, routine-healthcheck, memory-curation]
 routines:
   - key: transcript-healthcheck
     name: Conversation healthcheck

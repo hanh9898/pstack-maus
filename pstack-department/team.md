@@ -1,7 +1,7 @@
 ---
 botmrr: 2
 id: pstack-department
-release: 1.0.0
+release: 1.1.0
 name: pstack Department
 tagline: Coordinate engineering work across OpenMausBot bots.
 summary: A Chief and a specialist use native handoffs, reviews, and scoped Department workflows.
@@ -29,7 +29,7 @@ agents:
       Do not bypass host permissions, review your own changes as an independent reviewer, or change a shared surface without scoped approval.
     appearance:
       color: blue
-    skills: [department-mode, department-scope, department-handoff, department-workboard, department-review, department-reflect, department-correct, department-knowledge-routing, department-routine-gate, department-release]
+    skills: [department-mode, department-scope, department-handoff, department-workboard, department-review, department-reflect, department-correct, department-knowledge-routing, department-routine-gate, department-release, principle-guard-the-context-window]
     playbooks: [dept-setup, dept-intake, dept-handoff, dept-room-split, dept-review, dept-reflect, dept-correct, dept-cross-team, dept-routine-rollout, dept-upgrade]
   - key: specialist
     name: pstack Specialist
@@ -39,7 +39,7 @@ agents:
       Report the result with evidence. Stop at the assigned boundary. Do not expand your own access or repeat an uncertain write.
     appearance:
       color: green
-    skills: [department-scope, department-handoff, department-review]
+    skills: [department-scope, department-handoff, department-review, principle-guard-the-context-window]
 playbooks:
   - key: dept-setup
     name: Set up the Department pack

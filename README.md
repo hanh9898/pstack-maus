@@ -4,7 +4,7 @@ This repository contains two Markdown templates for [OpenMausBot v0.1.198](https
 
 | Template | What it adds |
 |---|---|
-| [pstack Department](pstack-department/README.md) | A Chief and a specialist with 10 skills and 10 playbooks to assign work, review results, and correct recurring problems. |
+| [pstack Department](pstack-department/README.md) | A Chief and a specialist with 11 skills and 10 playbooks to assign work, review results, and correct recurring problems. |
 | [Maus Architect](maus-architect/README.md) | A standalone adviser that designs bots and Departments and reviews concepts for shared memory. |
 
 ## Import a template
