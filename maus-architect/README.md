@@ -13,7 +13,7 @@ Maus Architect helps you design a bot or Department in OpenMausBot v0.1.198. It 
 
 - To design one bot, ask for a [profile or bot template](skills/design-a-maus-bot/SKILL.md).
 - To design or change a Department, ask for a [template or exact diff](skills/design-a-maus-department/SKILL.md).
-- Before importing a new draft, enable and ask for a [bot pre-mortem](skills/bot-pre-mortem/SKILL.md). It checks three day-30 failures and patches the draft only.
+- Before importing a new draft, enable the [bot pre-mortem](skills/bot-pre-mortem/SKILL.md) skill and ask it to review the draft. The skill simulates three failures after 30 days of use and patches only the draft.
 - To review shared memory, ask for a [concept review](skills/memory-curation/SKILL.md). Check the approved destination before you retire or reroute a source. Do not create proposals during a dry run.
 
 To update an existing bot or Department, do not import the template again. The operator or authorized Chief applies the smallest approved change in the target scope and checks the result there. The standalone Architect does not apply it.
@@ -22,9 +22,13 @@ Healthchecks report findings without making changes. When there is nothing to re
 
 ## Daily creative proposals
 
-Enable one or more of [Principle](skills/principle-of-the-day/SKILL.md), [Prompt](skills/prompt-of-the-day/SKILL.md), and [Skill of the day](skills/skill-of-the-day/SKILL.md). Each uses a Bun picker for its creative constraints. Ask without settings to see the choices, say “skill of the day, 3 mixed for Maus Architect, spice 3” to run directly, or say “prompt of the day, surprise” to roll the unset settings.
+Enable one or more of [Principle](skills/principle-of-the-day/SKILL.md), [Prompt](skills/prompt-of-the-day/SKILL.md), and [Skill of the day](skills/skill-of-the-day/SKILL.md). Each skill uses a Bun script to draw cards that guide its proposals.
 
-The three [principle](routines/principle-of-the-day.md), [prompt](routines/prompt-of-the-day.md), and [skill](routines/skill-of-the-day.md) routines run without parameter questions when enabled. For tweaks, point the skill at a [reviewed local shelf](skills/principle-of-the-day/references/creative-decks.md#shelf-and-history); without one, mixed runs can only make new proposals. If the host asks for tool approval, review the exact Bun command rather than weakening the bot's approval policy. Neither manual nor scheduled runs apply proposals.
+Ask without settings to see the choices. To run with specific settings, say "skill of the day, 3 mixed for Maus Architect, spice 3". To randomize unset settings, say "prompt of the day, surprise".
+
+When enabled, the [principle](routines/principle-of-the-day.md), [prompt](routines/prompt-of-the-day.md), and [skill](routines/skill-of-the-day.md) routines run without asking for settings. For tweaks, point the skill at a [reviewed local shelf](skills/principle-of-the-day/references/creative-decks.md#shelf-and-history). Without a shelf, mixed runs can propose only new drafts.
+
+If the host asks for tool approval, review the exact Bun command rather than weakening the bot's approval policy. Neither manual nor scheduled runs apply proposals.
 
 ## File disposition from dr-eggbot
 

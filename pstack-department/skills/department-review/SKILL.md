@@ -9,4 +9,4 @@ Ask an eligible reviewer who did not author the current change. Give them the sa
 
 Ask for pass, fail, or not reviewed, with a pointer to evidence and an actionable failure. The author verifies a correction; the independent reviewer checks the changed artifact when the decision requires independent review. If no reviewer is reachable or has the scope to inspect the evidence, record “not independently reviewed”; keep the gate closed. Passing tests, an author replay or a vote do not count as independence.
 
-For the request and verdict, send only the minimum authorized artifact and at most five lines of decision delta.
+For the request and verdict, send only the minimum authorized artifact and at most five lines that explain what changed, what decision is needed, and any blocker.
