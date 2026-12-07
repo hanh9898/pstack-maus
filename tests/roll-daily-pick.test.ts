@@ -93,6 +93,12 @@ test.skipIf(process.platform === "win32")("candidate shelves do not follow symli
   expect(() => roll(options([...args, "--count", "2"]))).toThrow("Only 1 eligible");
 });
 
+test("an unpinned custom shelf with its own candidates is a target", () => {
+  const own = fixture("custom-project/principles/existing.md");
+  const config = parse("--mode", "tweak", "--root", join(root, "custom-project"));
+  expect(roll(config, first).items[0]).toMatchObject({ target: "custom-project", primary_file: own });
+});
+
 test("prompt tweaks in Maus Architect select the runnable manifest, not routine guides", () => {
   const config = options(["--kind", "prompt", "--mode", "tweak", "--root", architect]);
   expect(roll(config, last).items[0]!.primary_file?.endsWith("/maus-architect/bot.md")).toBe(true);

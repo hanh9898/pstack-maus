@@ -51,7 +51,9 @@ to change the proposal, not just to decorate the answer.
 Pass `--root` only for a directory already authorized for this work. A root
 holds named target folders, or is itself a target folder named for its slug
 (e.g. `maus-architect`). Target names with spaces are converted to lowercase
-hyphenated slugs for lookup. The picker only enumerates matching file names:
+hyphenated slugs for lookup. If the target is unpinned, eligible files
+directly under a custom shelf identify it as the target. The picker only
+enumerates matching file names:
 
 | Kind | Candidate paths inside a target |
 |---|---|

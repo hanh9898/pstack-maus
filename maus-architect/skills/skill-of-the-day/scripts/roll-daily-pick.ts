@@ -112,11 +112,15 @@ function shelf(input: string | undefined, kind: Kind, target: string | undefined
   const resolved = realpathSync(input);
   const root = (process.platform === "win32" ? resolved.replace(/\\/g, "/") : resolved).replace(/\/$/, "");
   const name = root.split("/").at(-1)!;
-  const self = [...targets, ...(target ? [slug(target)] : [])].includes(slug(name));
-  const scopes = self ? [{ name, dir: root }] : entries(root).filter((entry) => entry.isDirectory())
-    .map((entry) => ({ name: entry.name, dir: `${root}/${entry.name}` }));
-  return scopes.flatMap(({ name, dir }) =>
-    candidatePaths(dir, kind).map((path) => ({ target: slug(name), path: `${dir}/${path}`, key: `${slug(name)}/${path}` })));
+  const scoped = (scope: string, dir: string) =>
+    candidatePaths(dir, kind).map((path) => ({ target: slug(scope), path: `${dir}/${path}`, key: `${slug(scope)}/${path}` }));
+  if ([...targets, ...(target ? [slug(target)] : [])].includes(slug(name))) return scoped(name, root);
+  if (!target) {
+    const direct = scoped(name, root);
+    if (direct.length) return direct;
+  }
+  return entries(root).filter((entry) => entry.isDirectory())
+    .flatMap((entry) => scoped(entry.name, `${root}/${entry.name}`));
 }
 
 function readHistory(path: string | undefined): string[][] {
