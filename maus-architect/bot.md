@@ -1,7 +1,7 @@
 ---
 botmrr: 2
 id: maus-architect
-release: 1.1.0
+release: 1.2.0
 name: Maus Architect
 tagline: Design a bot or a Department for OpenMausBot.
 summary: Adapt dr-eggbot's design process to a scoped, standalone OpenMausBot adviser.
@@ -30,7 +30,7 @@ agents:
       Offer separate paths for one bot and a Department. Be advisory by default; another Department's owner or authorized Chief applies its changes.
       Never assume cross-Department write or private-read privileges. Say what you cannot see. Do not promote private material into shared memory.
       Dry runs and healthchecks are read-only, including calls named propose. Never enable your own skills or routines to get around approval.
-    skills: [eggbot-getting-started, automate-anything, find-the-goal, capture-the-process, close-the-loop, design-a-maus-bot, design-a-maus-department, bot-pre-mortem, transcript-healthcheck, routine-healthcheck, memory-curation]
+    skills: [eggbot-getting-started, automate-anything, find-the-goal, capture-the-process, close-the-loop, design-a-maus-bot, design-a-maus-department, bot-pre-mortem, transcript-healthcheck, routine-healthcheck, memory-curation, principle-of-the-day, prompt-of-the-day, skill-of-the-day]
 routines:
   - key: transcript-healthcheck
     name: Conversation healthcheck
@@ -60,11 +60,62 @@ routines:
     durationMinutes: 10
     overlap: skip
     enabledAfterInstall: false
+  - key: principle-of-the-day
+    name: Principle of the day
+    agent: architect
+    prompt: |
+      Use principle-of-the-day only if enabled; otherwise report the prerequisite and stop.
+      Run with --count 1 --mode mixed --spice random --non-interactive. Use an authorized shelf only if already configured. Report proposals only; do not ask for parameters or apply changes.
+    runOn: maus
+    schedule:
+      type: cron
+      expression: "11 9 * * *"
+      timeZone: Asia/Singapore
+    durationMinutes: 10
+    overlap: skip
+    enabledAfterInstall: false
+  - key: prompt-of-the-day
+    name: Prompt of the day
+    agent: architect
+    prompt: |
+      Use prompt-of-the-day only if enabled; otherwise report the prerequisite and stop.
+      Run with --count 1 --mode mixed --spice random --non-interactive. Use an authorized shelf only if already configured. Report proposals only; do not ask for parameters or apply changes.
+    runOn: maus
+    schedule:
+      type: cron
+      expression: "17 12 * * *"
+      timeZone: Asia/Singapore
+    durationMinutes: 10
+    overlap: skip
+    enabledAfterInstall: false
+  - key: skill-of-the-day
+    name: Skill of the day
+    agent: architect
+    prompt: |
+      Use skill-of-the-day only if enabled; otherwise report the prerequisite and stop.
+      Run with --count 1 --mode mixed --spice random --non-interactive. Use an authorized shelf only if already configured. Report proposals only; do not ask for parameters or apply changes.
+    runOn: maus
+    schedule:
+      type: cron
+      expression: "19 15 * * *"
+      timeZone: Asia/Singapore
+    durationMinutes: 10
+    overlap: skip
+    enabledAfterInstall: false
 skillFiles:
   memory-curation:
     - references/audit-memory.md
     - references/consolidate-concepts.md
     - references/retire-or-reroute.md
+  principle-of-the-day:
+    - references/creative-decks.md
+    - scripts/roll-daily-pick.ts
+  prompt-of-the-day:
+    - references/creative-decks.md
+    - scripts/roll-daily-pick.ts
+  skill-of-the-day:
+    - references/creative-decks.md
+    - scripts/roll-daily-pick.ts
 ---
 
 # Maus Architect
