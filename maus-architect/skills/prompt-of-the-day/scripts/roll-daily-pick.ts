@@ -1,22 +1,26 @@
 import { createHash, randomInt, randomUUID } from "node:crypto";
 import { lstatSync, readFileSync, readdirSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { basename, join, parse, resolve, sep } from "node:path";
+import { basename, dirname, join, parse, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const kinds = ["principle", "prompt", "skill", "playbook"] as const;
 const modes = ["mixed", "new", "tweak"] as const;
 const spices = [1, 2, 3] as const;
-const targets = ["pstack-department", "maus-architect", "pstack"];
+const mausPackages = ["pstack-department", "maus-architect"];
+const mausTargets = [...mausPackages, "pstack"];
+const botManifests = ["bot.md", "team.md"];
 const cards = ["Stress triggers", "Creative operators", "Industries", "Taboos"] as const;
 const borrow = "Borrow a mechanism from another industry.";
 const maxCount = 5;
+const surpriseMaxCount = 3;
 const historyLimit = 14;
 type Kind = typeof kinds[number];
 type Mode = typeof modes[number];
 type Draw = (max: number) => number;
 type Candidate = { target: string; path: string; key: string };
-type Locations = { cwd?: string; moduleRoot?: string; home?: string; cache?: string };
+type Source = { name: string; dir: string; skillsOnly?: boolean };
+type Locations = { cwd?: string; moduleRoot?: string; home?: string; cache?: string; mausData?: string };
 
 function choose<T>(items: readonly T[], draw: Draw): T {
   return items[draw(items.length)]!;
@@ -29,6 +33,11 @@ function oneOf<T extends string>(flag: string, value: string | undefined, values
 
 function slug(name: string) {
   return name.trim().toLowerCase().replace(/\s+/g, "-");
+}
+
+function sourceSlug(name: string) {
+  const normalized = slug(name).replace(/[^\p{L}\p{N}_.-]+/gu, "-").replace(/^[^\p{L}\p{N}]+/u, "");
+  return [...normalized].slice(0, 80).join("") || "current-project";
 }
 
 export function options(args: string[], draw: Draw = randomInt) {
@@ -49,14 +58,14 @@ export function options(args: string[], draw: Draw = randomInt) {
   const surprise = values.has("--surprise");
   const rawCount = values.get("--count");
   if (rawCount !== undefined && !/^[1-5]$/.test(rawCount)) throw new Error("--count must be an integer from 1 to 5.");
-  const count = rawCount === undefined ? (surprise ? draw(maxCount) + 1 : 1) : Number(rawCount);
+  const count = rawCount === undefined ? (surprise ? draw(surpriseMaxCount) + 1 : 1) : Number(rawCount);
   const explicitMode = values.has("--mode");
   const mode = explicitMode ? oneOf("--mode", values.get("--mode"), modes) : surprise ? choose(modes, draw) : "mixed";
   const rawSpice = values.get("--spice");
   const spice = rawSpice === undefined ? (surprise ? choose(spices, draw) : "random")
     : rawSpice === "random" ? rawSpice : Number(oneOf("--spice", rawSpice, ["1", "2", "3"] as const));
   const target = values.get("--target");
-  if (target && !/^[\p{L}\p{N}][\p{L}\p{N}_-]{0,79}$/u.test(slug(target))) {
+  if (target && !/^[\p{L}\p{N}][\p{L}\p{N}_.-]{0,79}$/u.test(slug(target))) {
     throw new Error("--target must be a name or slug, not a path.");
   }
   return { kind, count, mode, explicitMode, spice, target, surprise, root: values.get("--root"), history: values.get("--history") };
@@ -114,7 +123,7 @@ function candidatePaths(dir: string, kind: Kind): string[] {
   if (kind === "principle") return [...folder("principles"), ...skills()];
   if (kind === "playbook") return [...folder("playbooks"), ...skills()];
   if (kind === "skill") return skills();
-  const manifests = ["bot.md", "team.md"].filter((path) => stat(`${dir}/${path}`)?.isFile());
+  const manifests = botManifests.filter((path) => stat(join(dir, path))?.isFile());
   return [
     ...["SOUL.md", "bot/SOUL.md"].filter((path) =>
       (!path.includes("/") || stat(`${dir}/bot`)?.isDirectory()) && stat(`${dir}/${path}`)?.isFile()),
@@ -140,8 +149,10 @@ function safeDirectory(input: string | undefined) {
   return slash(path);
 }
 
-const scoped = (name: string, dir: string, kind: Kind, paths = candidatePaths(dir, kind)): Candidate[] =>
-  paths.map((file) => ({ target: slug(name), path: slash(join(dir, file)), key: slug(name) + "/" + file }));
+function scoped(name: string, dir: string, kind: Kind, paths = candidatePaths(dir, kind)): Candidate[] {
+  const target = sourceSlug(name);
+  return paths.map((file) => ({ target, path: slash(join(dir, file)), key: target + "/" + file }));
+}
 
 function childShelves(root: string, kind: Kind) {
   return entries(root).filter((entry) => entry.isDirectory())
@@ -149,52 +160,65 @@ function childShelves(root: string, kind: Kind) {
 }
 
 function shelf(root: string, kind: Kind, target: string | undefined): Candidate[] {
-  const name = basename(root);
-  if ([...targets, ...(target ? [slug(target)] : [])].includes(slug(name))) return scoped(name, root, kind);
-  if (!target) {
+  const name = sourceSlug(basename(root));
+  if (!target || slug(target) === name || mausTargets.includes(name)) {
     const direct = scoped(name, root, kind);
-    if (direct.length) return direct;
+    if (target || direct.length || mausTargets.includes(name)) return direct;
   }
   return childShelves(root, kind);
 }
 
 function runtimeLocations(): Locations {
   const skills = new URL("../../", import.meta.url);
+  const home = homedir();
   return {
     cwd: process.cwd(),
     moduleRoot: basename(fileURLToPath(skills)) === "skills" ? fileURLToPath(new URL("../", skills)) : undefined,
-    home: homedir(),
+    home,
     cache: process.platform === "linux" ? "/opt/.devin/plugins_cache/cache" : undefined,
+    mausData: process.env.OMB_DATA_DIR || join(home, ".openmausbot"),
   };
 }
 
-function discover(kind: Kind, target: string | undefined, locations: Locations) {
-  function inspect(input: string | undefined, scan: (dir: string) => Candidate[]) {
-    try {
-      const dir = safeDirectory(input);
-      return dir ? scan(dir) : [];
-    } catch (error) {
-      if (["ENOENT", "ENOTDIR", "EACCES", "EPERM"].includes((error as NodeJS.ErrnoException).code ?? "")) return [];
-      throw error;
-    }
+function inspect<T>(input: string | undefined, scan: (dir: string) => T[]): T[] {
+  try {
+    const dir = safeDirectory(input);
+    return dir ? scan(dir) : [];
+  } catch (error) {
+    if (["ENOENT", "ENOTDIR", "EACCES", "EPERM"].includes((error as NodeJS.ErrnoException).code ?? "")) return [];
+    throw error;
   }
-  const home = locations.home;
-  const cwd = inspect(locations.cwd, (dir) => {
-    const name = basename(dir);
-    if (!name || (home && dir === slash(resolve(home)))) return [];
-    const direct = scoped(name, dir, kind);
-    return direct.length ? direct : childShelves(dir, kind);
-  });
-  const siblings = inspect(locations.moduleRoot, (dir) => scoped("maus-architect", dir, kind));
+}
+
+function hasManifest(dir: string) {
+  return botManifests.some((file) => stat(join(dir, file))?.isFile());
+}
+
+function projectSources(dir: string): Source[] {
+  const name = basename(dir);
+  const packages = mausPackages.filter((key) => stat(join(dir, key))?.isDirectory());
+  return [{ name, dir }, ...packages.map((key) => ({ name: key, dir: join(dir, key) }))];
+}
+
+function installedSources({ home, cache }: Locations): Source[] {
   const user = home ? ([[".cursor", "cursor"], [".claude", "claude"], [".agents", "codex"]] as const).flatMap(([folder, name]) =>
-    inspect(home + "/" + folder + "/skills", (dir) => scoped(name, dir, kind, skillPaths(dir, kind)))) : [];
-  const plugins = inspect(locations.cache, (root) => entries(root).filter((entry) => entry.isDirectory()).flatMap((entry) => {
-    const plugin = root + "/" + entry.name;
-    const name = entry.name.replace(/-[a-f0-9]{8}$/i, "").split("_").at(-1)!;
-    return entries(plugin).filter((revision) => revision.isDirectory() && /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i.test(revision.name))
-      .flatMap((revision) => inspect(plugin + "/" + revision.name, (dir) => scoped(name, dir, kind)));
-  }));
-  const found = [...cwd, ...user, ...plugins, ...siblings];
+    inspect(join(home, folder, "skills"), (dir) => [{ name, dir, skillsOnly: true }])) : [];
+  const plugins = inspect(cache, (root) => entries(root).filter((entry) => entry.isDirectory()).flatMap((entry) =>
+    inspect(join(root, entry.name), (plugin) => {
+      const revisions = entries(plugin).filter((revision) => revision.isDirectory() && /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i.test(revision.name))
+        .flatMap((revision) => {
+          const dir = join(plugin, revision.name);
+          const info = stat(dir);
+          return info?.isDirectory() ? [{ dir, mtime: info.mtimeMs }] : [];
+        });
+      const latest = revisions.sort((a, b) => b.mtime - a.mtime || b.dir.localeCompare(a.dir))[0];
+      const name = entry.name.replace(/-[a-f0-9]{8}$/i, "").replace(/^account-upload_[^-]+-|^github\.com_[^_]+_/, "");
+      return latest ? [{ name, dir: latest.dir }] : [];
+    })));
+  return [...user, ...plugins];
+}
+
+function distinctCandidates(found: Candidate[], target: string | undefined) {
   const pinned = target && slug(target);
   if (pinned) found.sort((a, b) => Number(b.target === pinned) - Number(a.target === pinned));
   const seenPaths = new Set<string>();
@@ -205,6 +229,57 @@ function discover(kind: Kind, target: string | undefined, locations: Locations) 
     seenKeys.add(key);
     return true;
   });
+}
+
+function context(locations: Locations, root: string | undefined, target: string | undefined) {
+  const { cwd, home, cache, moduleRoot, mausData } = locations;
+  const cacheRoot = cache ? slash(resolve(cache)) : undefined;
+  const inCache = (dir: string) => cacheRoot && (dir === cacheRoot || dir.startsWith(cacheRoot + "/"));
+  // OpenMausBot v0.1.198 installs skills into the workspace without copying the package manifest.
+  const native = !root && mausData ? inspect(moduleRoot, (dir) =>
+    !inCache(dir) && slash(dirname(dir)) === slash(resolve(mausData, "workspaces"))
+      ? [{ dir, name: "maus-architect" }] : [])[0] : undefined;
+  const projects = inspect(root ?? cwd, (dir) => {
+    if (!root && (!basename(dir) || (home && dir === slash(resolve(home))) || inCache(dir))) return [];
+    return dir === native?.dir ? [native] : projectSources(dir);
+  });
+  const siblings = root ? [] : native ? [native]
+    : inspect(moduleRoot, (dir) => !inCache(dir) && hasManifest(dir) ? projectSources(dir) : []);
+  const isMaus = !!native || (projects.length ? projects.some(({ dir, name }) =>
+    name === "pstack-maus" || mausPackages.includes(name) || hasManifest(dir)) : siblings.length > 0);
+  let installed: Source[] | undefined;
+  const installedOnce = () => installed ??= root ? [] : installedSources(locations);
+  return {
+    candidates(kind: Kind) {
+      if (root) {
+        const dir = safeDirectory(root);
+        if (!dir) throw new Error("--root must be an existing, non-symlink directory.");
+        return { files: shelf(dir, kind, target), local: new Set<string>() };
+      }
+      const discover = ({ name, dir, skillsOnly }: Source) => inspect(dir, (path) =>
+        scoped(name, path, kind, skillsOnly ? skillPaths(path, kind) : undefined));
+      const local = projects.flatMap(discover);
+      const projectDirs = new Set(projects.map(({ dir }) => dir));
+      const files = distinctCandidates([...local, ...siblings.filter(({ dir }) => !projectDirs.has(dir)).flatMap(discover),
+        ...installedOnce().flatMap(discover)], target);
+      return { files, local: new Set(local.map(({ path }) => path)) };
+    },
+    targets() {
+      const projectNames = projects.map(({ name }) => name);
+      if (isMaus) return [...new Set([...mausTargets, ...projectNames, ...siblings.map(({ name }) => name)].map(sourceSlug))];
+      if (projectNames.length) return projectNames.map(sourceSlug);
+      // An idle workspace yields names only; a roll never opens or selects another checkout as a root.
+      const workspace = !root && !target && home && cwd && slash(resolve(cwd)) === slash(resolve(home))
+        ? inspect(join(home, "repos"), (dir) => entries(dir).filter((entry) => entry.isDirectory())
+          .filter(({ name }) => {
+            const marker = stat(join(dir, name, ".git"));
+            return marker?.isDirectory() || marker?.isFile();
+          }).map(({ name }) => name)) : [];
+      const names = workspace.length ? workspace : installedOnce().flatMap(({ name, dir, skillsOnly }) =>
+        skillsOnly ? inspect(dir, (path) => entries(path).filter((entry) => entry.isDirectory()).map((entry) => entry.name)) : [name]);
+      return names.length ? [...new Set(names.map(sourceSlug))] : ["current-project"];
+    },
+  };
 }
 
 function readHistory(path: string | undefined): string[][] {
@@ -234,16 +309,11 @@ export function roll(config: ReturnType<typeof options>, draw: Draw = randomInt,
   const { kind, count, mode, explicitMode, spice, target, surprise, root, history } = config;
   const branches = Array.from({ length: count }, () =>
     mode === "mixed" ? (draw(2) === 0 ? "new" : "tweak") : mode);
-  let shelfFiles: Candidate[] = [];
-  if (branches.includes("tweak")) {
-    if (root) {
-      const dir = safeDirectory(root);
-      if (!dir) throw new Error("--root must be an existing, non-symlink directory.");
-      shelfFiles = shelf(dir, kind, target);
-    } else {
-      shelfFiles = discover(kind, target, locate());
-    }
-  }
+  const hasTweaks = branches.includes("tweak");
+  const runtime = hasTweaks || !target ? context(root ? {} : locate(), root, target) : undefined;
+  const { files: shelfFiles, local } = hasTweaks ? runtime!.candidates(kind)
+    : { files: [], local: new Set<string>() };
+  let defaultTargets: string[] | undefined;
   const canUsePrimary = (file: Candidate) => !target || file.target === slug(target);
   const primaryCount = shelfFiles.filter(canUsePrimary).length;
   if (mode === "tweak" && explicitMode && primaryCount < count) {
@@ -271,10 +341,12 @@ export function roll(config: ReturnType<typeof options>, draw: Draw = randomInt,
   };
   const items = branches.map((branch, index) => {
     const available = branch === "tweak" ? shelfFiles.filter((file) => freshFile(file) && canUsePrimary(file)) : [];
+    const nearby = available.filter((file) => local.has(file.path));
     const primary = available.length
-      ? pick(selectTarget(available, (file) => file.target), `${kind}:candidate`, (file) => file.key) : undefined;
+      ? pick(selectTarget(nearby.length ? nearby : available, (file) => file.target), `${kind}:candidate`, (file) => file.key) : undefined;
     if (branch === "tweak" && !primary) warnings.push(`Item ${index + 1}: no unused authorized file; drew a new proposal instead.`);
-    const subject = target ?? (primary?.target ?? pick(selectTarget(targets, (name) => name), "target", (name) => name));
+    const subject = target ?? primary?.target
+      ?? pick(selectTarget(defaultTargets ??= runtime!.targets(), (name) => name), "target", (name) => name);
     seenTargets.add(slug(subject));
     let donor: Candidate | undefined;
     if (primary) {

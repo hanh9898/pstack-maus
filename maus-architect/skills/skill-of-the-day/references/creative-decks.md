@@ -48,13 +48,20 @@ to change the proposal, not just to decorate the answer.
 
 ## Shelf and history
 
-Only tweak draws discover file names. By default the picker looks beside its
-installed skill (sibling skills and the local bot/team manifest), in the
-current project, in the Devin plugin cache at
-`/opt/.devin/plugins_cache/cache` on Linux, and in `~/.cursor/skills`,
-`~/.claude/skills`, and `~/.agents/skills`. Home skill folders are scoped
-as `cursor`, `claude`, and `codex`, respectively. Missing locations are
-ignored. The picker does not search the rest of the home directory.
+Only tweak draws discover candidate file names. The picker prefers the
+current project and checks sibling skills beside a local `bot.md` or `team.md`
+or in a native OpenMausBot bot workspace. It uses only the newest cached
+revision of each Devin plugin on Linux.
+It also checks `~/.cursor/skills`, `~/.claude/skills`, and `~/.agents/skills`
+as `cursor`, `claude`, and `codex`. Missing locations are ignored.
+
+For an unpinned new draft outside OpenMausBot, the target is the current
+project. When the working directory is home, only immediate Git checkout
+names under `~/repos` are eligible as new-draft labels; the picker does not
+scan those checkouts or select one as a root. If there is no project, it can
+use installed source names or fall back to `current-project`. OpenMausBot
+workspaces and templates keep the Maus targets. `--surprise` rolls 1–3
+proposals unless an explicit count is supplied (up to 5).
 
 `--root` is optional and replaces discovery with just the authorized
 directory supplied. It can be a target folder or a shelf with named
