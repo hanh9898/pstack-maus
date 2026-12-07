@@ -51,7 +51,8 @@ Run the selected skill's actual picker once per finding, before any draft:
 bun run "<absolute-skill-directory>/scripts/roll-daily-pick.ts" --kind <layer> --count 1 --target <target-slug> --mode <mode> --non-interactive
 ```
 
-Use `tweak` for a known faulty artifact or `new` for missing capability. Use
+Use `tweak` for a known faulty artifact the picker indexes, or `new` for
+missing capability. Use
 `mixed` only if either branch addresses the finding. For any possible tweak,
 require `--root <authorized-shelf>` scoped to candidates the runner may see.
 Use the shelf's picker slug as the target (for example, `pstack-department`),
@@ -60,14 +61,23 @@ For a new draft, use the authorized bot, project, or Department label.
 Never discover candidates across bot workspaces. Omit `--history`, honor host
 tool approvals, and report any failure or fallback without simulating a draw.
 
+Existing Department workflows such as `dept-handoff` live in the enabled
+`department-mode` skill's declared references, which the picker does not index.
+For a finding that identifies one exact, authorized reference, pin that
+reference before the draw. Run `--kind playbook --mode new` with the authorized
+Department label and no `--root` to draw cards only. Keep the proposal a tweak
+to the pinned reference, not a new playbook. Do not stage a copy, discover
+alternate files, or send the reference to a runner who is not allowed to see it.
+
 ## 3. Draft and check blast radius
 
 Apply the exact Creative Decks cards to the reflected root cause: stress
 trigger, creative operator, taboo, spice, and any industry lens or
 kind-specific twist returned by the picker. Use the layer-specific test in
 the table. Keep drafting context isolated: a new draft gets a minimal redacted
-problem and public role; a tweak may read only authorized returned files, and
-its primary must match the root artifact. Use a donor for a mechanism only.
+problem and public role. A tweak may read only authorized returned files, and
+its primary must match the root artifact. With a cards-only draw, read only
+the exact reference pinned before the draw. Use a donor for a mechanism only.
 Do not draft against an unrelated or inaccessible artifact.
 
 Use `department-knowledge-routing` to prefer the narrowest owning surface.
@@ -84,7 +94,8 @@ Give four parts per proposal:
 
 1. **Reflect evidence:** redacted occurrences, observed frequency, coverage,
    owner, and root layer.
-2. **Drawn cards:** exact cards, spice, mode, and target.
+2. **Drawn cards:** exact cards, spice, picker mode, and target. Label a
+   cards-only draw separately from the proposed tweak.
 3. **Draft:** before/after or new text, with blast radius and approver for
    shared changes.
 4. **Two-minute test:** replay a redacted failure under the drawn pressure with

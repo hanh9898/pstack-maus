@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { realpathSync } from "node:fs";
+import { realpathSync, statSync } from "node:fs";
 import { join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -35,4 +35,21 @@ test("a Chief-owned principle uses the Department shelf as its tweak target", ()
   const roll = pick("--kind", "principle", "--mode", "tweak", "--target", "pstack-department", "--root", shelf);
   expect(roll.warnings).toEqual([]);
   expect(roll.items).toEqual([expect.objectContaining({ mode: "tweak", target: "pstack-department", primary_file: primary })]);
+});
+
+test("a pinned Department workflow reference gets playbook cards without selecting another file", () => {
+  const reference = join(checkout, "pstack-department/skills/department-mode/references/dept-handoff.md");
+  expect(statSync(reference).isFile()).toBe(true);
+
+  const roll = pick("--kind", "playbook", "--mode", "new", "--target", "pstack-department");
+  expect(roll).toMatchObject({ kind: "playbook", warnings: [] });
+  expect(roll.items).toEqual([expect.objectContaining({
+    mode: "new",
+    target: "pstack-department",
+    stress_trigger: expect.any(String),
+    creative_operator: expect.any(String),
+    taboo: expect.any(String),
+  })]);
+  expect(roll.items[0]).not.toHaveProperty("primary_file");
+  expect(roll.items[0]).not.toHaveProperty("donor_file");
 });
