@@ -176,10 +176,24 @@ test("Maus checkouts, bot packages and native installations preserve the default
     const { items } = roll(config, first, () => ({
       cwd: dir, moduleRoot: dir, mausData: join(root, "native/data"),
     }));
-    expect(new Set(items.map(({ target }) => target))).toEqual(new Set(["maus-architect", "pstack-department", "pstack", cwd.split("/").at(-1)]));
+    const expected = ["maus-architect", "pstack-department", "pstack"];
+    if (!cwd.startsWith("native/")) expected.push(cwd);
+    expect(new Set(items.map(({ target }) => target))).toEqual(new Set(expected));
   }
   expect(roll({ ...config, root: join(root, "custom-bot") }, first, () => ({})).items.map(({ target }) => target))
     .toContain("pstack-department");
+});
+
+test("a native import without a manifest can tweak its installed skills under the Maus Architect target", () => {
+  const primary = fixture("native/data/workspaces/bot-123/skills/memory-curation/SKILL.md");
+  mkdirSync(join(root, "work"), { recursive: true });
+  const moduleRoot = join(root, "native/data/workspaces/bot-123");
+  const mausData = join(root, "native/data");
+  const config = options(["--kind", "skill", "--mode", "tweak", "--target", "maus-architect"]);
+  for (const cwd of [moduleRoot, join(root, "work")]) {
+    expect(roll(config, first, () => ({ cwd, moduleRoot, mausData })).items[0])
+      .toMatchObject({ target: "maus-architect", primary_file: primary });
+  }
 });
 
 test("home discovers Git checkout labels but never searches those repos for files", () => {

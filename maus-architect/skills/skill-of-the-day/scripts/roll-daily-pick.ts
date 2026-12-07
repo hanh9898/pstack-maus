@@ -229,14 +229,15 @@ function context(locations: Locations, root: string | undefined, target: string 
   const cacheRoot = cache ? slash(resolve(cache)) : undefined;
   const inCache = (dir: string) => cacheRoot && (dir === cacheRoot || dir.startsWith(cacheRoot + "/"));
   // OpenMausBot v0.1.198 installs skills into the workspace without copying the package manifest.
-  const native = !root && moduleRoot && mausData
-    && slash(dirname(resolve(moduleRoot))) === slash(resolve(mausData, "workspaces"))
-    && safeDirectory(moduleRoot);
+  const native = !root && mausData ? inspect(moduleRoot, (dir) =>
+    !inCache(dir) && slash(dirname(dir)) === slash(resolve(mausData, "workspaces"))
+      ? [{ dir, name: "maus-architect" }] : [])[0] : undefined;
   const projects = inspect(root ?? cwd, (dir) => {
     if (!root && (!basename(dir) || (home && dir === slash(resolve(home))) || inCache(dir))) return [];
-    return projectSources(dir);
+    return dir === native?.dir ? [native] : projectSources(dir);
   });
-  const siblings = root ? [] : inspect(moduleRoot, (dir) => !inCache(dir) && hasManifest(dir) ? projectSources(dir) : []);
+  const siblings = root ? [] : native ? [native]
+    : inspect(moduleRoot, (dir) => !inCache(dir) && hasManifest(dir) ? projectSources(dir) : []);
   const isMaus = !!native || (projects.length ? projects.some(({ dir, name }) =>
     name === "pstack-maus" || mausPackages.includes(name) || hasManifest(dir)) : siblings.length > 0);
   let installed: Source[] | undefined;

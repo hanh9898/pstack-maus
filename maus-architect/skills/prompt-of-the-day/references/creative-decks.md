@@ -49,8 +49,9 @@ to change the proposal, not just to decorate the answer.
 ## Shelf and history
 
 Only tweak draws discover candidate file names. The picker prefers the
-current project, checks sibling skills beside a local `bot.md` or `team.md`,
-and uses only the newest cached revision of each Devin plugin on Linux.
+current project and checks sibling skills beside a local `bot.md` or `team.md`
+or in a native OpenMausBot bot workspace. It uses only the newest cached
+revision of each Devin plugin on Linux.
 It also checks `~/.cursor/skills`, `~/.claude/skills`, and `~/.agents/skills`
 as `cursor`, `claude`, and `codex`. Missing locations are ignored.
 
