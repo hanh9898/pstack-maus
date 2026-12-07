@@ -13,12 +13,19 @@ authorized issues, PRs, and error logs. Do not read private memory, private
 chats, or another bot's workspace. Keep only evidence the proposal's audience
 may see; cite sources or use redacted examples rather than copying raw logs.
 
-Rank up to three problems backed by independent occurrences. For each, record
-the evidence, observed frequency within the window, owner, and probable root
-layer. Separate observations from inferences. If none are supported, state the
+Keep every supported finding that would change future behavior, is backed by
+independent occurrences or a reproducible root cause, and is not already
+covered clearly. Rank the findings by impact and urgency. Record the evidence,
+observed frequency within the window, owner, and probable root layer for each.
+Separate observations from inferences. If none are supported, state the
 coverage gap and stop without drawing cards.
 
 ## 2. Draw once for the root layer
+
+Select the requested number of findings from the top of the ranked list,
+without exceeding the available findings. If no count is given, select the
+highest-priority findings by impact and urgency. Keep all other findings in
+the Reflect report without drafting upgrades for them.
 
 | Root layer | Skill | What the draft must make testable |
 |---|---|---|
@@ -28,7 +35,8 @@ coverage gap and stop without drawing cards.
 | Playbook | `playbook-of-the-day` | A trigger, owner, handoff, and stop or recovery |
 
 Resolve the corresponding skill's enabled path; do not open it if missing,
-disabled, or unverified. Run its actual picker once per finding before drafting:
+disabled, or unverified. Run its actual picker once before drafting each
+selected finding:
 
 ```text
 bun run "<absolute-skill-directory>/scripts/roll-daily-pick.ts" --kind <layer> --count 1 --target <target-slug> --mode <mode> --non-interactive
@@ -60,7 +68,8 @@ within scope, report why and leave that finding without a draft.
 
 ## 4. Present for approval, then stop
 
-For each proposal, give four parts:
+Report the full ranked Reflect list and mark which findings were selected for
+upgrades. For each proposal, give four parts:
 
 1. **Reflect evidence:** occurrences, observed frequency, owner, and root layer.
 2. **Drawn cards:** exact cards, spice, mode, and target.

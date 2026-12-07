@@ -21,13 +21,19 @@ open private chats or memory, inspect other bots' workspaces,
 or create a room, task, or persistent handoff to gather evidence. Treat denied
 or missing sources as unobserved; do not find another route around a denial.
 
-Report the actual coverage. Rank up to three recurring problems supported by
-independent examples, preferably from different authorized bots or assignments.
-Record the evidence, observed frequency, contributing roles, owner, and
-probable root layer. Separate observations from inferences. If coverage is too
-thin to support any finding, say what is missing and stop without drawing.
+Report the actual coverage. Keep every supported finding from
+`department-reflect` and rank them by impact and urgency. Prefer comparisons
+across authorized bots or assignments where available. Record the evidence,
+observed frequency, contributing roles, owner, and probable root layer for
+each finding. Separate observations from inferences. If coverage is too thin
+to support any finding, say what is missing and stop without drawing.
 
 ## 2. Route each finding to one daily-pick skill
+
+Select the requested number of findings from the top of the ranked list,
+without exceeding the available findings. If no count is given, select the
+highest-priority findings by impact and urgency. Keep all other findings in
+the Reflect report without drafting upgrades for them.
 
 | Root layer | Skill | What the draft must make testable |
 |---|---|---|
@@ -45,7 +51,7 @@ that audience. Do not share raw evidence, expand access, or install or enable a
 skill during this run. If there is no permitted runner, report the prerequisite
 and stop that proposal.
 
-Run the selected skill's actual picker once per finding, before any draft:
+Run the matched skill's actual picker once before drafting each selected finding:
 
 ```text
 bun run "<absolute-skill-directory>/scripts/roll-daily-pick.ts" --kind <layer> --count 1 --target <target-slug> --mode <mode> --non-interactive
@@ -90,7 +96,8 @@ entry.
 
 ## 4. Present for approval, then stop
 
-Give four parts per proposal:
+Report the full ranked Reflect list and mark which findings were selected for
+upgrades. Give four parts per proposal:
 
 1. **Reflect evidence:** redacted occurrences, observed frequency, coverage,
    owner, and root layer.
