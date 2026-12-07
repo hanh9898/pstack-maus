@@ -7,10 +7,10 @@ description: "Route a multi-bot OpenMausBot request to a Department playbook or 
 
 Use this skill when the request mentions a Department, needs more than one owner, or asks for a Department playbook.
 
-1. State the outcome and the person or bot that owns it. For a small task with one owner, work in place; do not open rooms or fan out.
-2. For work that crosses a bot, room or Department, use the enabled `department-scope` skill for the permission check. Find it by name via `skills_list`, not by guessing the path to another installed skill. If it is not enabled or cannot be checked, stop before crossing the boundary.
-3. Pick the single playbook that owns the next decision. Open its file only after checking the router and the listed skills are enabled in this bot's Skills list (`skills_list` if available). If any prerequisite is disabled, missing, or cannot be checked, stop and tell the operator which skill to review. Never read a disabled skill or reference to work around its switch.
-4. If the host lacks a tool, use the playbook's documented fallback or return a scoped plan. An accepted handoff, proposal or schedule is not a completed result.
+1. State the outcome and name the person or bot that owns it. If one owner can handle a small task, keep it there. Do not open a room or delegate it.
+2. Before sending work across bots, rooms, or Departments, check permissions with the enabled `department-scope` skill. Find it by name with `skills_list`. Do not guess its path. If you cannot confirm it is enabled, stop before crossing the boundary.
+3. Choose one playbook for the next decision. Before opening it, confirm that this bot's Skills list shows the router and all required skills as enabled. Use `skills_list` if available. If you cannot verify that a required skill is enabled, stop and tell the operator which skill to review. Do not read a disabled skill or its references to bypass the setting.
+4. If the host lacks a tool, use the playbook's documented alternative or return a plan within the available scope. Do not report work as complete because a handoff, proposal, or schedule was accepted.
 
 | Ask | Read |
 |---|---|
