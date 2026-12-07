@@ -13,6 +13,7 @@ Maus Architect helps you design a bot or Department in OpenMausBot v0.1.198. It 
 
 - To design one bot, ask for a [profile or bot template](skills/design-a-maus-bot/SKILL.md).
 - To design or change a Department, ask for a [template or exact diff](skills/design-a-maus-department/SKILL.md).
+- Before importing a new draft, enable and ask for a [bot pre-mortem](skills/bot-pre-mortem/SKILL.md). It checks three day-30 failures and patches the draft only.
 - To review shared memory, ask for a [concept review](skills/memory-curation/SKILL.md). Check the approved destination before you retire or reroute a source. Do not create proposals during a dry run.
 
 To update an existing bot or Department, do not import the template again. The operator or authorized Chief applies the smallest approved change in the target scope and checks the result there. The standalone Architect does not apply it.
