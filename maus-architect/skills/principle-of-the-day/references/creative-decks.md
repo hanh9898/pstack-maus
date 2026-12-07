@@ -1,0 +1,71 @@
+# Creative decks
+
+Each draw combines one pressure, one operator, one taboo and a spice level.
+An operator that borrows a mechanism also draws an industry. Use the cards
+to change the proposal, not just to decorate the answer.
+
+## Stress triggers
+
+- The bot runs unattended at 03:00.
+- Only 20% of the context window remains.
+- A first-time operator has not read the docs.
+- Volume rises tenfold overnight.
+- The handoff is stale or missing a decision.
+- The user sends exactly three words.
+- An external tool returns a 502 midway through the work.
+
+## Creative operators
+
+- Delete an entire step and preserve the safety property it served.
+- Reverse two steps: try verification before planning.
+- Turn a prose rule into a hard, measurable limit.
+- Borrow a mechanism from another industry.
+- Separate permission to read from permission to write.
+- Make stale state expire instead of asking someone to clean it up.
+
+## Industries
+
+- Air traffic control: transfer positive control.
+- Emergency triage: treat by urgency, not arrival order.
+- Michelin kitchen: separate prep from service.
+- Chess clock: cap each party's time independently.
+- Circuit breaker: trip and recover in a defined state.
+- Courtroom advocacy: argue the strongest opposing case first.
+
+## Taboos
+
+- Do not add a checklist.
+- Do not add lines to the baseline (replace rather than append; for new drafts, compare with a plain baseline).
+- Do not add a confirmation step; retain existing required approvals.
+- Do not add generic reminder or warning text.
+- Do not introduce another bot or role.
+
+## Spice levels
+
+1. Practical: ship in one focused PR; name the check that makes it safe.
+2. Unconventional: invert a sequence, borrow a mechanism, or change structure.
+3. Wild: break a default assumption first, then cut back to a reversible trial.
+
+## Shelf and history
+
+Pass `--root` only for a directory already authorized for this work. A root
+holds named target folders, or is itself a target folder named for its slug
+(e.g. `maus-architect`). Target names with spaces are converted to lowercase
+hyphenated slugs for lookup. The picker only enumerates matching file names:
+
+| Kind | Candidate paths inside a target |
+|---|---|
+| Principle | `principles/*.md`, `skills/principle-*/SKILL.md` |
+| Prompt | `SOUL.md`, `bot/SOUL.md`, `prompts/*.md`, `handoffs/*.md`, `routines/*.md` |
+| Skill | `skills/*/SKILL.md`, excluding principle skills |
+
+Other target folders may provide a donor (same candidate rules). The picker
+does not follow symlinks or read local candidate contents. Without a shelf,
+or when it runs out, mixed or surprise draws that need a primary report a
+fallback to new; an explicit tweak mode fails instead. Prefer unique targets;
+an explicit target always wins. Cards and file paths never repeat within a run.
+
+Optional `--history` takes a bot-private scratch JSON path (existing parent
+directory). It keeps hashes of the last 14 successful runs, never source text
+or paths. Unseen cards and candidates are preferred; a small deck is reused
+when necessary. Omit the flag for a stateless run.
