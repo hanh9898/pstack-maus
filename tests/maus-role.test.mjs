@@ -88,6 +88,19 @@ test("Lead installs the dependency closure and Reviewer exposes only its own ent
   expect(roles.reviewer.routing).toContain("without editing");
 });
 
+test("Lead's comment review reads its design and rationale skills without invoking commands", () => {
+  const { skills } = loadRoleBundle(first, "lead");
+  expect(skills.get("architect")?.enabled).toBe(false);
+  expect(skills.get("why")?.enabled).toBe(false);
+  const review = readFileSync(join(first, "skills", "no-comments", "SKILL.md"), "utf8");
+  expect(review).toContain("[architect](../architect/SKILL.md)");
+  expect(review).toContain("[why](../why/SKILL.md)");
+  expect(review).not.toMatch(/run `\/(?:architect|why)`/);
+  const reviewer = readFileSync(join(first, "skills", "poteto-mode", "references", "comment-sicko.md"), "utf8");
+  expect(reviewer).toContain("[why](../../why/SKILL.md)");
+  expect(reviewer).not.toContain("run `/why`");
+});
+
 test("diff is read-only and compares routing without printing private SOUL", async () => {
   const { run, writes, state } = fixture;
   const report = await run("diff");

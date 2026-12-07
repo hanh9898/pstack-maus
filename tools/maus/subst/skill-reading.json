@@ -36,6 +36,24 @@
       "files": "^skills/poteto-playbooks-pr/references/opening-a-pr\\.md$",
       "replacement": "Read [deslop](../../deslop/SKILL.md) and follow it on the diff before commit.",
       "rationale": "The playbook reads the dependency directly when it is not enabled as a command."
+    },
+    {
+      "pattern": "run `/architect` once for the accepted set and surrounding code",
+      "files": "^skills/no-comments/SKILL\\.md$",
+      "replacement": "read [architect](../architect/SKILL.md) and follow it once for the accepted set and surrounding code",
+      "rationale": "Comment review can sketch a design without enabling the architect command."
+    },
+    {
+      "pattern": "trace their symbol or run `/why` on it",
+      "files": "^skills/no-comments/SKILL\\.md$",
+      "replacement": "trace their symbol or read and follow [why](../why/SKILL.md) for that symbol",
+      "rationale": "Comment review can trace rationale without enabling the why command."
+    },
+    {
+      "pattern": "run `/why` from the **why** skill on it",
+      "files": "^skills/poteto-mode/references/comment-sicko\\.md$",
+      "replacement": "read and follow [why](../../why/SKILL.md) for that symbol",
+      "rationale": "The comment reviewer reads the same rationale dependency directly."
     }
   ]
 }
