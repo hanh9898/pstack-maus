@@ -2,6 +2,8 @@
 
 OpenMausBot imports pstack as skills only. It runs no plugin hook, and the bot profile (`SOUL.md`) reads no `@` include. So three things that the Claude Code plugin does by itself are manual here: routing tasks to poteto-mode, loading the model sheet, and keeping the prompt small.
 
+For a Lead or Reviewer canary, use the [role install and rollback guide](maus-role-install.md). The manual installation below remains the default and installs the full bundle.
+
 The [OpenMausBot v0.1.198 desktop folder reader](https://github.com/milind-soni/OpenMausBot/blob/68e42e6e6138fa13affaf955be5907c447b95e39/electron/skill-folder-import.mjs) accepts supporting files, nested folders, and scripts inside a skill folder. It reports skipped files and limits each folder to 200 files, 16 MiB total, 2 MiB per file, and 8 path segments including the filename. These are local-folder limits, not a guarantee for GitHub or other import paths.
 
 pstack keeps its existing compatibility layout: `SKILL.md` and at most eight flat `references/*.md` files per skill, each file at most 32 KiB, with scripts installed separately.

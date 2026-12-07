@@ -1,0 +1,12 @@
+{
+  "lead": {
+    "title": "pstack Lead",
+    "entrypoint": "poteto-mode",
+    "routing": "For work that is not small, use the poteto-mode skill."
+  },
+  "reviewer": {
+    "title": "pstack Reviewer",
+    "entrypoint": "thermo-nuclear-review",
+    "routing": "For a code review, use the thermo-nuclear-review skill. Report findings and evidence without editing the work under review."
+  }
+}

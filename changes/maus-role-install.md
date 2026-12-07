@@ -1,0 +1,1 @@
+Install the Lead or Reviewer skill set on an idle local OpenMausBot canary, preview profile and skill differences, and roll back to the previous bundle without changing the bot's profile, chats, or notes.
