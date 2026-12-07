@@ -10,8 +10,13 @@ const spices = [1, 2, 3] as const;
 const mausPackages = ["pstack-department", "maus-architect"];
 const mausTargets = [...mausPackages, "pstack"];
 const botManifests = ["bot.md", "team.md"];
-const cards = ["Stress triggers", "Creative operators", "Industries", "Taboos"] as const;
-const borrow = "Borrow a mechanism from another industry.";
+const twistDecks = {
+  principle: "Principle twists",
+  prompt: "Prompt twists",
+  skill: "Skill twists",
+  playbook: "Playbook twists",
+} as const;
+const cards = ["Stress triggers", "Creative operators", "Cross-industry lenses", "Taboos", ...Object.values(twistDecks)] as const;
 const maxCount = 5;
 const surpriseMaxCount = 3;
 const historyLimit = 14;
@@ -76,6 +81,10 @@ function loadDecks() {
   let section: string | undefined;
   for (const line of readFileSync(new URL("../references/creative-decks.md", import.meta.url), "utf8").split(/\r?\n/)) {
     if (line.startsWith("## ")) section = line.slice(3);
+    else if (line.startsWith("### ") && section !== undefined) {
+      const heading = line.slice(4);
+      if (Object.values(twistDecks).some((name) => name === heading)) section = heading;
+    }
     else if (section && line.startsWith("- ")) {
       const deck = decks.get(section) ?? [];
       deck.push(line.slice(2).trim());
@@ -86,7 +95,6 @@ function loadDecks() {
     const deck = decks.get(name) ?? [];
     if (new Set(deck.filter(Boolean)).size !== deck.length || deck.length < maxCount) throw new Error(`Invalid creative deck: ${name}.`);
   }
-  if (!decks.get("Creative operators")!.includes(borrow)) throw new Error("Missing industry-borrowing operator.");
   return decks;
 }
 
@@ -363,16 +371,16 @@ export function roll(config: ReturnType<typeof options>, draw: Draw = randomInt,
         }
       }
     }
-    const stress_trigger = card("Stress triggers");
-    const creative_operator = card("Creative operators");
+    const itemSpice = spice === "random" ? choose(spices, draw) : spice;
     return {
       mode: primary ? "tweak" : "new",
       target: subject,
-      spice: spice === "random" ? choose(spices, draw) : spice,
-      stress_trigger,
-      creative_operator,
-      ...(creative_operator === borrow ? { industry: card("Industries") } : {}),
+      spice: itemSpice,
+      stress_trigger: card("Stress triggers"),
+      creative_operator: card("Creative operators"),
       taboo: card("Taboos"),
+      kind_twist: card(twistDecks[kind]),
+      ...(itemSpice >= 2 || draw(2) === 1 ? { industry: card("Cross-industry lenses") } : {}),
       ...(primary ? { primary_file: primary.path } : {}),
       ...(donor ? { donor_file: donor.path } : {}),
     };

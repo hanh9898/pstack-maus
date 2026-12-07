@@ -14,6 +14,8 @@ const first = () => 0;
 const last = (length: number) => length - 1;
 const parse = (...args: string[]) => options(["--kind", "principle", ...args], first);
 const architect = fileURLToPath(new URL("../maus-architect", import.meta.url));
+const kinds = ["principle", "prompt", "skill", "playbook"] as const;
+const cardFields = ["stress_trigger", "creative_operator", "taboo", "kind_twist", "industry"] as const;
 function fixture(path: string) {
   const name = join(root, path);
   mkdirSync(dirname(name), { recursive: true });
@@ -51,15 +53,58 @@ test("new mode with a pinned target does not consult discovery locations and ret
   const lookup = () => { throw new Error("Candidate discovery leaked into new mode."); };
   const result = roll(parse("--mode", "new", "--target", "demo", "--spice", "3", "--count", "5"), first, lookup);
   expect(result.items).toHaveLength(5);
-  for (const key of ["taboo", "stress_trigger", "creative_operator"] as const) {
+  for (const key of cardFields) {
     expect(new Set(result.items.map((item) => item[key])).size).toBe(5);
   }
   for (const item of result.items) {
     expect(item).toMatchObject({ mode: "new", target: "demo", spice: 3 });
     expect(item).not.toHaveProperty("primary_file");
     expect(item).not.toHaveProperty("donor_file");
-    expect(Object.hasOwn(item, "industry")).toBe(item.creative_operator.startsWith("Borrow a mechanism"));
+    expect(item.industry).toBeDefined();
   }
+});
+
+test("all eight decks contain the requested number of unique cards and each kind draws its own twist", () => {
+  const markdown = readFileSync(join(architect, "skills/principle-of-the-day/references/creative-decks.md"), "utf8");
+  const cardsUnder = (heading: string, level: number) =>
+    markdown.split(`${"#".repeat(level)} ${heading}\n`)[1]?.split(new RegExp(`^#{1,${level}} `, "m"))[0]
+      ?.split("\n").filter((line) => line.startsWith("- ")).map((line) => line.slice(2));
+  for (const [heading, size] of [["Stress triggers", 24], ["Creative operators", 24],
+    ["Cross-industry lenses", 24], ["Taboos", 16]] as const) {
+    const cards = cardsUnder(heading, 2);
+    expect(cards).toHaveLength(size);
+    expect(new Set(cards).size).toBe(size);
+  }
+  for (const kind of kinds) {
+    const twists = cardsUnder(kind[0]!.toUpperCase() + kind.slice(1) + " twists", 3);
+    expect(twists).toHaveLength(6);
+    expect(new Set(twists).size).toBe(6);
+    const { items } = roll(options(["--kind", kind, "--mode", "new", "--target", "demo", "--count", "5"]), first);
+    expect(items.map((item) => item.kind_twist)).toEqual(twists?.slice(0, 5));
+  }
+});
+
+test("spice 1 flips an independent two-way lens draw per item; spice 2 and 3 always draw", () => {
+  const config = parse("--mode", "new", "--target", "demo", "--count", "4", "--spice", "1");
+  const coins = [0, 1, 0, 1];
+  const { items } = roll(config, (size) => size === 2 ? coins.shift()! : first());
+  expect(coins).toEqual([]);
+  expect(items.map(({ industry }) => Boolean(industry))).toEqual([false, true, false, true]);
+  for (const spice of [2, 3]) {
+    const { items } = roll({ ...config, spice }, (size) => {
+      expect(size).not.toBe(2);
+      return first();
+    });
+    expect(items.every(({ industry }) => Boolean(industry))).toBe(true);
+  }
+});
+
+test("random spice sets lens eligibility from the item's drawn spice", () => {
+  const config = parse("--mode", "new", "--target", "demo", "--spice", "random");
+  expect(roll(config, first).items[0]).toMatchObject({ spice: 1 });
+  expect(roll(config, first).items[0]).not.toHaveProperty("industry");
+  const { items } = roll(config, (size) => size === 3 ? 1 : first());
+  expect(items[0]).toMatchObject({ spice: 2, industry: expect.any(String) });
 });
 
 test("mixed uses independent branches and produces no paths on its new item", () => {
@@ -117,9 +162,10 @@ test("principle tweaks draw operating principles rather than the principle propo
 
 test("history prefers fresh cards, keeps 14 runs and never stores source paths", () => {
   const history = join(root, "daily-history.json");
-  const config = parse("--mode", "new", "--history", history);
+  const config = parse("--mode", "new", "--spice", "2", "--history", history);
   const sample = roll(config, first).items[0]!;
-  expect(roll(config, first).items[0]!.stress_trigger).not.toBe(sample.stress_trigger);
+  const fresh = roll(config, first).items[0]!;
+  for (const field of cardFields) expect(fresh[field]).not.toBe(sample[field]);
   fixture("pstack/principles/private-name.md");
   roll(parse("--mode", "tweak", "--target", "pstack", "--root", root, "--history", history), first);
   expect(readFileSync(history, "utf8")).not.toContain("private-name");
@@ -323,17 +369,19 @@ test("an absolute script path preserves discovery in the current project", () =>
 test("all four standalone imports have identical side files and runnable CLI entry points", () => {
   const read = (kind: string, file: string) =>
     readFileSync(new URL("../maus-architect/skills/" + kind + "-of-the-day/" + file, import.meta.url), "utf8");
-  const names = ["principle", "prompt", "skill", "playbook"];
   const script = "scripts/roll-daily-pick.ts";
-  for (const kind of names) {
+  for (const kind of kinds) {
     expect(read(kind, script)).toBe(read("principle", script));
     const decks = "references/creative-decks.md";
     expect(read(kind, decks)).toBe(read("principle", decks));
     const url = new URL("../maus-architect/skills/" + kind + "-of-the-day/" + script, import.meta.url);
     const result = Bun.spawnSync([process.execPath, "run", fileURLToPath(url), "--kind", kind,
-      "--mode", "new", "--count", "5", "--non-interactive"], { cwd: root });
+      "--mode", "new", "--count", "5", "--spice", "2", "--non-interactive"], { cwd: root });
     expect(result.stderr.toString()).toBe("");
     expect(result.exitCode).toBe(0);
-    expect(JSON.parse(result.stdout.toString())).toMatchObject({ kind, count: 5 });
+    const output = JSON.parse(result.stdout.toString());
+    expect(output).toMatchObject({ kind, count: 5 });
+    expect(output.items).toHaveLength(5);
+    for (const item of output.items) expect(item).toMatchObject({ kind_twist: expect.any(String), industry: expect.any(String) });
   }
 });
