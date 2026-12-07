@@ -48,12 +48,15 @@ and stop that proposal.
 Run the selected skill's actual picker once per finding, before any draft:
 
 ```text
-bun run "<absolute-skill-directory>/scripts/roll-daily-pick.ts" --kind <layer> --count 1 --target <owner-slug> --mode <mode> --non-interactive
+bun run "<absolute-skill-directory>/scripts/roll-daily-pick.ts" --kind <layer> --count 1 --target <target-slug> --mode <mode> --non-interactive
 ```
 
 Use `tweak` for a known faulty artifact or `new` for missing capability. Use
 `mixed` only if either branch addresses the finding. For any possible tweak,
 require `--root <authorized-shelf>` scoped to candidates the runner may see.
+Use the shelf's picker slug as the target (for example, `pstack-department`),
+not its owner's role or name (such as `chief`). Keep the owner in the report.
+For a new draft, use the authorized bot, project, or Department label.
 Never discover candidates across bot workspaces. Omit `--history`, honor host
 tool approvals, and report any failure or fallback without simulating a draw.
 

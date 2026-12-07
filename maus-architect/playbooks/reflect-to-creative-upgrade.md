@@ -31,13 +31,16 @@ Resolve the corresponding skill's enabled path; do not open it if missing,
 disabled, or unverified. Run its actual picker once per finding before drafting:
 
 ```text
-bun run "<absolute-skill-directory>/scripts/roll-daily-pick.ts" --kind <layer> --count 1 --target <owner-slug> --mode <mode> --non-interactive
+bun run "<absolute-skill-directory>/scripts/roll-daily-pick.ts" --kind <layer> --count 1 --target <target-slug> --mode <mode> --non-interactive
 ```
 
 Use `tweak` for a known faulty artifact or `new` for missing capability. Use
 `mixed` only if either branch addresses the finding. For any possible tweak,
 limit discovery with `--root <authorized-shelf>` to a user-authorized or already
-configured candidate shelf. Do not guess a checkout or let the picker search
+configured candidate shelf. Use the shelf's picker slug as the target (for
+example, `maus-architect` for that package), not the name of the person or bot
+who owns the work. Keep the owner in the report. For a new draft, use the
+authorized bot or project label. Do not guess a checkout or let the picker search
 outside scope. Omit `--history` to keep the run read-only. Follow host approvals
 for the exact command. Report a missing prerequisite, denied command, or
 fallback; do not invent cards or revise an unrelated file.
