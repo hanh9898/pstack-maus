@@ -1,5 +1,27 @@
 {
   "_doc": "Total map from plugins/pstack/ source paths to dist/maus/ paths; see tools/maus-package.mjs. A file must be dropped (rules.json dropped or drop here), moved, bundled, or fit the default rule.",
+  "requires": {
+    "architect": ["arena"],
+    "arena": ["poteto-mode", "principle-prove-it-works", "principle-redesign-from-first-principles", "principle-separate-before-serializing-shared-state"],
+    "automate-me": ["poteto-mode", "unslop"],
+    "babysit": ["fix-ci", "fix-merge-conflicts", "get-pr-comments"],
+    "figure-it-out": ["architect", "poteto-mode", "principle-encode-lessons-in-structure", "principle-foundational-thinking", "principle-laziness-protocol", "principle-never-block-on-the-human", "principle-prove-it-works", "principle-separate-before-serializing-shared-state", "principle-sequence-verifiable-units", "show-me-your-work"],
+    "interrogate": ["arena", "in-your-own-words"],
+    "no-comments": ["poteto-mode"],
+    "poteto-mode": ["figure-it-out", "swarm", "why"],
+    "poteto-playbooks-code": ["architect", "arena", "benchmark-checklist", "figure-it-out", "principle-build-the-lever", "principle-encode-lessons-in-structure", "principle-exhaust-the-design-space", "principle-guard-the-context-window", "principle-laziness-protocol", "principle-prove-it-works", "principle-separate-before-serializing-shared-state", "principle-sequence-verifiable-units", "show-me-your-work", "tdd", "why"],
+    "poteto-playbooks-ops": ["arena", "principle-guard-the-context-window", "principle-sequence-verifiable-units", "show-me-your-work", "unslop", "why"],
+    "poteto-playbooks-pr": ["deslop", "ketchup", "show-me-your-work", "swarm"],
+    "principle-type-system-discipline": ["typescript-best-practices"],
+    "recall": ["poteto-mode", "unslop"],
+    "show-me-your-work": ["poteto-mode", "principle-encode-lessons-in-structure", "unslop"],
+    "swarm": ["poteto-mode"],
+    "teach": ["unslop"],
+    "technical-writing": ["unslop"],
+    "thermo-nuclear-code-quality-review": ["swarm"],
+    "thermos": ["poteto-mode"],
+    "typescript-best-practices": ["principle-boundary-discipline", "principle-type-system-discipline"]
+  },
   "moves": {
     "LICENSE": "LICENSE",
     "skills/poteto-mode/worker.md": "skills/poteto-mode/references/worker.md",
@@ -36,8 +58,8 @@
   "drop": {
     "skills/poteto-mode/references/dsh-tools.md": "Tool mapping for another runtime (DSH); OpenMausBot reads maus-tools.md.",
     "skills/setup-pstack/references/runtimes.md": "Sheet paths, loading, and setup-step changes for runtimes other than Claude Code; OpenMausBot has no row there and its setup-pstack note is in maus-tools.md. Its three links (setup-pstack, poteto-help) are rewritten by tools/maus/subst/tools.json.",
-    "hooks/session-start-context.md": "Session-start hook text. Only readers: hooks/session-start.sh, hooks/session-start.ps1, hooks/copilot-context.awk, omp/index.mjs, pi/prompt.ts, all dropped. OpenMausBot runs no plugin hooks and its importer keeps only SKILL.md plus references/*.md (PR0), so nothing can read it; PR7 routes through one SOUL.md line instead.",
-    "models.json": "Per-runtime model table. Only readers: tools/generate.mjs and tools/runtimes.mjs at build time, and pi/config.ts, pi/agent-tools.ts (Pi, dropped). Its values are already stamped into each skill's Models section; the dist mentions are 'stamped from' maintainer notes, not reads. OpenMausBot imports only SKILL.md plus references/*.md (PR0), so a root file cannot be read."
+    "hooks/session-start-context.md": "Session-start hook text. Only readers: hooks/session-start.sh, hooks/session-start.ps1, hooks/copilot-context.awk, omp/index.mjs, pi/prompt.ts, all dropped. OpenMausBot loads no pstack hook; SOUL.md provides the routing line instead.",
+    "models.json": "Per-runtime model table. Only readers: tools/generate.mjs and tools/runtimes.mjs at build time, and pi/config.ts, pi/agent-tools.ts (Pi, dropped). Its values are stamped into each skill's Models section; references to this source table in the bundle are maintainer notes, not runtime reads."
   },
   "playbookSkills": [
     {

@@ -1,0 +1,1 @@
+OpenMausBot bundles now include a reproducible manifest with file checksums, skill dependencies, and desired enabled states. Verify a bundle with `bun tools/maus-package.mjs --check`; the install layout is unchanged.

@@ -2,7 +2,9 @@
 
 OpenMausBot imports pstack as skills only. It runs no plugin hook, and the bot profile (`SOUL.md`) reads no `@` include. So three things that the Claude Code plugin does by itself are manual here: routing tasks to poteto-mode, loading the model sheet, and keeping the prompt small.
 
-The importer keeps only `SKILL.md` and at most 8 flat `references/*.md` files of 32 KB or less per skill, and drops other files without a warning. `dist/maus/` is built to that shape.
+The [OpenMausBot v0.1.198 desktop folder reader](https://github.com/milind-soni/OpenMausBot/blob/68e42e6e6138fa13affaf955be5907c447b95e39/electron/skill-folder-import.mjs) accepts supporting files, nested folders, and scripts inside a skill folder. It reports skipped files and limits each folder to 200 files, 16 MiB total, 2 MiB per file, and 8 path segments including the filename. These are local-folder limits, not a guarantee for GitHub or other import paths.
+
+pstack keeps its existing compatibility layout: `SKILL.md` and at most eight flat `references/*.md` files per skill, each file at most 32 KiB, with scripts installed separately.
 
 ## 1. Build the package
 
@@ -11,19 +13,22 @@ From the repository root:
 ```sh
 bun install
 bun tools/maus-package.mjs
+bun tools/maus-package.mjs --check
 bun tools/maus-scan.mjs --dist dist/maus
 ```
 
-`maus-package` writes `dist/maus/` and fails if a file does not fit the importer's shape. `maus-scan` exits 1 while a line still assumes Claude Code behavior that OpenMausBot does not have.
+`maus-package` writes `dist/maus/` and checks pstack's layout and references. `--check` reads the existing bundle without rebuilding it and fails if its inventory, checksums, or dependencies do not match. Both commands accept `--out <dir>` for a non-default bundle directory. `maus-scan` checks for remaining Claude Code assumptions.
+
+`manifest.json` records the format, source Git HEAD (or `null` for a source archive), and the verified desktop reader version. Its `skills` entries list paths relative to each skill folder, SHA-256 hashes, desired enabled state after setup, and direct skill dependencies. The packager collects relative Markdown links, named principle IDs, the poteto-mode principle index, and declarations in [the package layout](../tools/maus/layout.json) for required skills called by name instead of linked. Dependencies must be installed even if marked disabled; prose mentions alone do not add a dependency. Verify with the packager and layout from the source revision used to build the bundle. Separate `scripts` and `assets` entries list paths relative to the bundle root. The manifest checks consistency, not authenticity; build releases from a clean checkout and get the bundle from a trusted source.
 
 ## 2. Publish and import
 
-1. Push `dist/maus/` to a GitHub repository. The importer downloads without signing in, so a private repository returns 404. Get the owner's consent before you push.
-2. In the bot's skill settings, import each folder under `skills/` from that repository. Each folder is one skill.
+1. In the bot's skill settings, import each folder under `dist/maus/skills/` separately. Use the local folder picker or publish the bundle to a repository whose skill folders the app can access. Get the owner's consent before publishing.
+2. Check the import report and compare the skill list with `manifest.json`. The local importer leaves skills disabled until reviewed. After review, enable the intended skills and keep the disabled dependencies installed so they remain available by path.
 
 The bot keeps its skills in its own folder, `workspaces/<bot>/skills/`, inside the OpenMausBot data folder.
 
-Skill import does not copy scripts. How pstack's scripts reach the bot, in `workspaces/<bot>/pstack-scripts/`, is covered by setup-pstack's `maus-scripts.md` reference, in a separate change.
+pstack's scripts are outside the imported skill folders. Copy them separately to `workspaces/<bot>/pstack-scripts/` as described in the [script setup guide](../plugins/pstack/skills/setup-pstack/maus-scripts.md).
 
 ## 3. Add the routing line to the bot profile
 

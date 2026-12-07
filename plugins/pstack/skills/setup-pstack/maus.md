@@ -4,7 +4,7 @@ This runtime imports pstack as skills only. It installs no plugin hook and no sh
 
 ## Import each skill on its own
 
-Import pstack one skill at a time, from each skill's own folder link, such as `https://github.com/<owner>/<repo>/tree/<branch>/skills/poteto-mode`. A link to the whole `skills/` folder lists only the first 24 skills and imports none, so the rest never arrive. pstack has 71 skills: check that the bot's skill list shows all of them after the import. The importer keeps each skill's `SKILL.md` and its flat `references/*.md`, and nothing else.
+Import each folder under the bundle's `skills/` directory separately, from a local folder or from its own GitHub folder link. Compare the bot's skill list with the bundle's `manifest.json`. On OpenMausBot v0.1.198 (see the [platform mapping](../poteto-mode/references/maus-tools.md)), the local folder importer accepts nested supporting files and reports skipped files. pstack still ships flat references and separate scripts. Review imported skills, then enable the intended ones; keep disabled dependencies installed.
 
 ## The model sheet
 
@@ -53,4 +53,4 @@ Keep these four principle skills on, so their descriptions can still trigger the
 
 ## Scripts
 
-Skill import keeps no `scripts/` folder, so no script arrives with a skill. After the import, copy the package's scripts into `workspaces/<bot>/pstack-scripts/` as [`maus-scripts.md`](maus-scripts.md) says, and again after each pstack update. Until then a step that runs a script, such as Worktree cleanup's inventory, cannot run.
+pstack keeps its scripts outside the imported skill folders. After the import, copy them into `workspaces/<bot>/pstack-scripts/` as [`maus-scripts.md`](maus-scripts.md) says, and again after each pstack update. Until then a step that runs a script, such as Worktree cleanup's inventory, cannot run.
