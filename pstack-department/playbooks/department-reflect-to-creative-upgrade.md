@@ -21,12 +21,17 @@ open private chats or memory, inspect other bots' workspaces,
 or create a room, task, or persistent handoff to gather evidence. Treat denied
 or missing sources as unobserved; do not find another route around a denial.
 
-Report the actual coverage. Keep every supported finding from
-`department-reflect` and rank them by impact and urgency. Prefer comparisons
-across authorized bots or assignments where available. Record the evidence,
-observed frequency, contributing roles, owner, and probable root layer for
-each finding. Separate observations from inferences. If coverage is too thin
-to support any finding, say what is missing and stop without drawing.
+Report the actual coverage. Apply the `department-reflect` criteria directly
+to the permitted evidence and record every qualifying finding during analysis,
+before any shortlist is produced. A finding must change future behavior, be
+backed by independent occurrences or a reproducible root cause, and not be
+clearly covered already. Use this complete list, not the usual Reflect
+shortlist, for both the report and upgrade selection. Rank it by impact and
+urgency. Prefer comparisons across authorized bots or assignments where
+available. Record the evidence, observed frequency, contributing roles, owner,
+and probable root layer for each finding. Separate observations from
+inferences. If coverage is too thin to support any finding, say what is missing
+and stop without drawing.
 
 ## 2. Route each finding to one daily-pick skill
 
