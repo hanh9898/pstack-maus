@@ -1,12 +1,17 @@
 # pstack Department
 
-A native OpenMausBot v0.1.198 Department for a Chief and a specialist. This is a Department-oriented adaptation of pstack's workflows, not a copy of the upstream skill catalog and not a dependency on it.
+pstack Department adapts pstack's workflows for a Chief and a specialist in OpenMausBot v0.1.198. You do not need to install the upstream skills.
 
 ## Add a new Department
 
-1. On Desktop, use **+ → Import…** and select this folder, which contains [team.md](team.md). Confirm it offers a Department, a Chief and a specialist, with no connections or routines.
-2. **Add** creates a separate Department. In each bot's Skills list, review the roles' skills and enable those you want to use. The Chief has the full catalog; the specialist has scope, handoff and review. Confirm no files were skipped. Start with a permitted read-only handoff between the two bots and check the assignment result.
-3. Ask the Chief in plain language or mention one exact playbook key. Inline playbooks are attached to the Chief: OpenMausBot can inject their routing guidance while skills are off. These entries only send the bot to the enabled router; they are not permission controls. The router stops if any required skill is disabled, missing or unknown. Host permissions still govern requests, reads and writes.
+1. In OpenMausBot Desktop, select **+ → Import…** and choose this folder, which contains [team.md](team.md). Check that the preview shows a Department with a Chief and a specialist, with no connectors or routines.
+2. Select **Add** to create a separate Department. Confirm that the import did not skip any files.
+3. In each bot's **Skills** list, review and enable the skills you want to use. The Chief has all Department skills. The specialist has scope, handoff, and review.
+4. Start with a permitted read-only handoff between the bots. Check the assignment result.
+
+## Choose a playbook
+
+Ask the Chief in plain language or use the exact playbook key. OpenMausBot can pass an inline playbook to the Chief even when skills are disabled. This does not grant permission to use a skill. The Chief uses the router only when it is enabled. The router stops if it cannot verify that a required skill is enabled. Host permissions still govern requests, reads, and writes.
 
 | Work | Key |
 |---|---|
@@ -14,21 +19,24 @@ A native OpenMausBot v0.1.198 Department for a Chief and a specialist. This is a
 | Choose the owner | `dept-intake` |
 | Transfer or resume one job | `dept-handoff` |
 | Split independent work | `dept-room-split` |
-| Ask for independent evidence | `dept-review` |
+| Request an independent review | `dept-review` |
 | Find repeated problems | `dept-reflect` |
 | Fix an approved root cause | `dept-correct` |
 | Make a scoped request across Departments | `dept-cross-team` |
 | Prepare a routine before enabling | `dept-routine-rollout` |
 | Update parts of an existing install | `dept-upgrade` |
 
-The router holds the [skill and workflow index](skills/department-mode/SKILL.md). The Board is only used where the host offers it; otherwise keep status in one existing thread. The template installs no routines or connectors.
+See the [skill and workflow index](skills/department-mode/SKILL.md) for each playbook's instructions. Use the Board only where the host offers it. Otherwise, keep status updates in one existing thread.
 
-## Existing Department, update and rollback
+## Update or roll back an existing Department
 
-Do not use **Add** to update an existing Department. Ask the owner for its ID and the target bot IDs. Compare the installed release, owner roles, SOUL, playbooks, enabled skills and local edits against a pinned source commit. Before acting, keep a permitted preimage or workspace backup and agree the exact change and undo path.
+Do not use **Add** to update an existing Department.
 
-Change only parts supported in place by the host. A same-name skill import on the same bot is not an update; do not delete it merely to bypass that refusal. Do not promise inline playbook replacement where the host does not support it. Leave unsupported parts in place, or agree on a separate migration to a new identity. Verify the affected IDs, settings and a matching task; restore the agreed preimage or use native Undo when available. Do not delete chats, memory or the original Department.
+1. Ask the owner for the Department ID and target bot IDs. Compare the installed release, owner roles, SOUL, playbooks, enabled skills, and local edits with a pinned source commit.
+2. Save an authorized copy of the current state or a workspace backup. Agree on exactly what to change and how to undo it.
+3. Change only what the host supports in place. Importing a skill with the same name does not update it on that bot. Do not delete the skill to bypass that restriction. If the host cannot replace an inline playbook or change another part in place, leave it alone or agree on a separate migration to a new identity.
+4. Check the affected IDs and settings, then run a task that uses the changed parts. To roll back, restore the agreed copy or use native **Undo** when available. Do not delete chats, memory, or the original Department.
 
 ## Source
 
-Adapted from [backnotprop/pstack](https://github.com/backnotprop/pstack/tree/f9979ee91521d0aaeadf7354f0b15c08f8a231fe) and [the preceding pstack-maus port](https://github.com/hanh9898/pstack-maus/tree/830938fa4457591435123ea6b84a12626af069a6). Scope, ownership, Board routing, evidence, reflection/correction and automation gates here target OpenMausBot's native surfaces. See [MIT license](LICENSE.md).
+Adapted from [backnotprop/pstack](https://github.com/backnotprop/pstack/tree/f9979ee91521d0aaeadf7354f0b15c08f8a231fe) and [the preceding pstack-maus port](https://github.com/hanh9898/pstack-maus/tree/830938fa4457591435123ea6b84a12626af069a6). See the [MIT license](LICENSE.md).

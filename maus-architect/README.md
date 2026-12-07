@@ -1,14 +1,23 @@
 # Maus Architect
 
-A standalone OpenMausBot v0.1.198 adviser, adapted from [dr-eggbot](https://github.com/wiirhan/dr-eggbot/tree/9978716ff2ee47ea7a144b27c9b8b74df6f85832). It does not need the Department pack or claim access to another Department's private conversations, private memory or write controls.
+Maus Architect helps you design a bot or Department in OpenMausBot v0.1.198. It runs without pstack Department and does not assume it can read another Department's private conversations or memory, or make changes there. The design process comes from [dr-eggbot](https://github.com/wiirhan/dr-eggbot/tree/9978716ff2ee47ea7a144b27c9b8b74df6f85832).
 
-## Add and use
+## Add a standalone Architect
 
-1. On Desktop, use **+ → Import…** and select this folder, which contains [bot.md](bot.md). Confirm one bot, no Department creation, no connectors and two healthchecks.
-2. **Add** creates a standalone copy, not an update to an existing bot. File import uses the host's default approval mode; check the bot's approval settings and select Ask if you want explicit tool approvals. Review and enable just the skills you want. Both healthchecks arrive paused. Review each owner, timezone, cadence and audience before enabling; keep paused if the required healthcheck skill is off.
-3. Ask for a specific outcome. For one bot, ask for [a scoped profile or bot template](skills/design-a-maus-bot/SKILL.md). For a Department, ask for [a template or exact diff to an existing Department](skills/design-a-maus-department/SKILL.md). The operator or authorized Chief in the target scope applies changes, not the standalone Architect. Apply and read back the smallest approved change to an existing target; do not Add it again to update.
+1. In OpenMausBot Desktop, select **+ → Import…** and choose this folder, which contains [bot.md](bot.md). Check that the preview shows one bot and two healthchecks, with no Department or connectors.
+2. Select **Add** to create a standalone bot. The import uses the host's default approval mode. In the bot's approval settings, select **Ask** if you want to approve tool calls explicitly.
+3. Review the skills and enable only the ones you want to use.
+4. Both healthchecks start paused. Before enabling either, review its owner, timezone, schedule, and audience. Leave it paused if its skill is disabled.
 
-For memory, ask for a [concept review](skills/memory-curation/SKILL.md): audit what is visible, consolidate a true reusable term or decision, and retire or reroute sources only after the approved destination is verified. Dry runs do not create proposals. Healthchecks report only; a quiet scheduled result ends with `NOTHING NEW` and no attachments. Quiet does not skip the engine call, hide host faults, or imply the bot could see all conversations or automations.
+## Ask for a design or memory review
+
+- To design one bot, ask for a [profile or bot template](skills/design-a-maus-bot/SKILL.md).
+- To design or change a Department, ask for a [template or exact diff](skills/design-a-maus-department/SKILL.md).
+- To review shared memory, ask for a [concept review](skills/memory-curation/SKILL.md). Check the approved destination before you retire or reroute a source. Do not create proposals during a dry run.
+
+To update an existing bot or Department, do not import the template again. The operator or authorized Chief applies the smallest approved change in the target scope and checks the result there. The standalone Architect does not apply it.
+
+Healthchecks report findings without making changes. When there is nothing to report, a scheduled result ends with `NOTHING NEW` and includes no attachments. The engine still runs, and the quiet result does not hide host faults. Each report covers only sources the bot can see.
 
 ## File disposition from dr-eggbot
 
