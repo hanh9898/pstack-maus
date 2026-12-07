@@ -12,9 +12,9 @@ description: "Propose a creative skill or a focused skill change; use when asked
   - Mode: `mixed` randomly chooses between a new draft and a tweak, `new` proposes a new draft, and `tweak` proposes a targeted edit.
   - Target: a random target or a named bot or project such as `dr-eggbot`.
   - Spice: `1` practical, `2` unconventional, `3` wild, or `random`.
-- A standalone “random” or “surprise” (or its equivalent in the user's language), or `--surprise`, means roll without asking. Pass `--surprise` to randomize unset settings, including a count of 1–3. An explicit `--count` still allows up to 5. “Spice random” randomizes only spice.
+- Roll without asking if the user supplies `--surprise` or says only "random" or "surprise", including an equivalent in their language. Pass `--surprise` to choose values for unset options at random, including a count from 1 to 3. An explicit `--count` still allows up to 5. "Spice random" randomizes only spice.
 - If the user supplies any setting, skip the question and keep their explicit values. With `--non-interactive`, use the routine's arguments without asking. Never guess or override an invalid explicit choice.
-- Resolve the script's absolute path from this skill's enabled path. Run it in the current working directory with literal arguments. Use the [picker's discovery results](references/creative-decks.md#shelf-and-history); don't run `find` across repos, run Git, or guess a different checkout to supply `--root`. Pass `--root` only if requested or already configured for an authorized directory. When targeting this native bot by its known name, also pass its verified slug as `--workspace-target` (for example, `dr-eggbot` for Dr. Eggbot). Do not use this flag for another bot or with `--root`. Report errors and fallbacks; never substitute a model-generated roll.
+- Resolve the script's absolute path from this skill's enabled path. Run it in the current working directory with literal arguments. Use the [picker's discovery results](references/creative-decks.md#shelf-and-history). Do not run `find` across repos, run Git, or guess a different checkout to supply `--root`. Pass `--root` only if requested or already configured for an authorized directory. When targeting this native bot by its known name, also pass its verified slug as `--workspace-target` (for example, `dr-eggbot` for Dr. Eggbot). Do not use this flag for another bot or with `--root`. Report errors and fallbacks. Never substitute a model-generated roll.
 
 ```text
 bun run "<absolute-skill-directory>/scripts/roll-daily-pick.ts" --kind skill [--count 1-5] [--mode mixed|new|tweak] [--target <slug>] [--workspace-target <slug>] [--spice 1|2|3|random] [--surprise] [--non-interactive] [--root <dir>] [--history <file>]
@@ -29,8 +29,8 @@ Roll first. Keep each item's returned mode, target, spice, and cards fixed while
 
 ## Present each proposal
 
-Use the stress trigger as a test case; apply the operator and `kind_twist` to the draft itself. If the roll includes an `industry` lens, adapt one concrete mechanism from it. Honor the taboo without removing required safeguards or approvals.
+Use the stress trigger as a test case. Apply the operator and `kind_twist` to the draft. If the roll includes an `industry` lens, adapt one concrete mechanism from it. Honor the taboo without removing required safeguards or approvals.
 
 Give the skill name, target, branch, spice, and exact drawn cards. Say when the skill activates and when it stays inactive. Briefly describe what it takes as input, what it does, and what it returns. Explain how the proposal obeys its taboo. Give one example trigger and its expected result. For a tweak, name the chosen file and the change to test.
 
-End a manual run by asking which proposal, if any, the user wants to approve for a separate edit. A scheduled run can state that approval is required; it never waits for an answer. Never modify SOUL, skills, routines, or team memory in this run. Do not assume access to another Department's private chats or memory.
+End a manual run by asking which proposal, if any, the user wants to approve for a separate edit. In a scheduled run, you can state that approval is required. Do not wait for an answer. Never modify SOUL, skills, routines, or team memory in this run. Do not assume access to another Department's private chats or memory.
