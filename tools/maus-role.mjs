@@ -193,24 +193,26 @@ export async function manageRole(command, options, connect = openMaus) {
 
 const usage = `Usage:
   bun tools/maus-role.mjs template --role lead|reviewer
-  bun tools/maus-role.mjs diff|install --url ORIGIN --data-dir DIR --bot ID --state FILE --bundle DIR --role ROLE [--apply]
-  bun tools/maus-role.mjs rollback|recover --url ORIGIN --data-dir DIR --bot ID --state FILE [--apply]`;
+  bun tools/maus-role.mjs diff|install --url ORIGIN --data-dir DIR --bot ID --state FILE --bundle DIR --role ROLE [--token-file FILE] [--apply]
+  bun tools/maus-role.mjs rollback|recover --url ORIGIN --data-dir DIR --bot ID --state FILE [--token-file FILE] [--apply]`;
 
 function parse(argv) {
   const [command, ...args] = argv;
   if (!["template", "diff", "install", "rollback", "recover"].includes(command)) throw new Error(usage);
   const keys = command === "template" ? ["role"] : ["url", "data-dir", "bot", "state", ...(["install", "diff"].includes(command) ? ["bundle", "role"] : [])];
+  const flags = command === "template" ? keys : [...keys, "token-file"];
   const options = {};
   while (args.length) {
     const flag = args.shift();
     if (!flag.startsWith("--")) throw new Error(usage);
     const key = flag.slice(2);
     if (key === "apply" && !["diff", "template"].includes(command) && !options.apply) options.apply = true;
-    else if (keys.includes(key) && !options[key] && args[0] && !args[0].startsWith("--")) options[key] = args.shift();
+    else if (flags.includes(key) && !options[key] && args[0] && !args[0].startsWith("--")) options[key] = args.shift();
     else throw new Error(usage);
   }
   if (keys.some((key) => !options[key])) throw new Error(usage);
   options.dataDir = options["data-dir"];
+  options.tokenFile = options["token-file"];
   return [command, options];
 }
 

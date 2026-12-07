@@ -28,7 +28,7 @@ role_cli install --bundle /path/to/release-a --role lead --apply
 
 Review the skill names, file hashes, and switches in the preview. `install` and `rollback` don't write without `--apply`. The profile diff shows the current title and working folder, and suggests a routing line only if it's missing. Copy the routing line into the bot's existing standing instructions in **Bot Settings** if you want it; keep the bot's personal instructions and any custom title. `bun tools/maus-role.mjs template --role reviewer` prints the Reviewer template without connecting to a server.
 
-The automated commands require the local skill API to permit owner writes. They don't work around authentication on a locked-down desktop or shared/Cloud server. For desktop-only environments, use the native skill folder picker and compare the installed skills to the preview; don't use an automated mutation if the app refuses it.
+On an app that requires sign-in, make a pairing code in **Settings → Devices** and use the [native OpenMausBot CLI](https://github.com/milind-soni/OpenMausBot/blob/68e42e6e6138fa13affaf955be5907c447b95e39/docs/headless-cli.md#which-workspace-and-as-whom) to save the approved operator token: `openmausbot connect "$OMB_URL" --code "$PAIR_CODE" --out "$TOKEN_FILE"`. Then pass `--token-file "$TOKEN_FILE"` to the role command. A chat-only token cannot change skills. Keep the token private; the role installer never writes it to its journal or sends it to another origin. Shared/Cloud servers are not in scope.
 
 ## Upgrade, verify, and roll back
 
