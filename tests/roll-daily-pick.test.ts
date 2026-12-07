@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { options, roll } from "../maus-architect/skills/principle-of-the-day/scripts/roll-daily-pick.ts";
 
 let root: string;
-beforeEach(() => { root = mkdtempSync(join(tmpdir(), "maus-daily-picks-")); });
+beforeEach(() => { root = realpathSync(mkdtempSync(join(tmpdir(), "maus-daily-picks-"))); });
 afterEach(() => { rmSync(root, { recursive: true, force: true }); });
 
 const first = () => 0;
@@ -26,7 +26,7 @@ test("defaults and explicit settings are distinct from surprise", () => {
   expect(options(["--kind", "skill", "--surprise"], last)).toMatchObject({ count: 5, mode: "tweak", spice: 3 });
   expect(options(["--kind", "prompt", "--surprise", "--count", "2", "--mode", "new", "--target", "Demo Bot", "--spice", "1"], last))
     .toMatchObject({ count: 2, mode: "new", target: "Demo Bot", spice: 1, surprise: true });
-  const result = roll(options(["--kind", "skill", "--surprise"], last), last);
+  const result = roll(options(["--kind", "skill", "--surprise"], last), last, () => ({}));
   expect(result.items).toHaveLength(5);
   expect(result.items.every((item) => item.mode === "new")).toBe(true);
   expect(result.warnings).toHaveLength(5);
@@ -43,8 +43,10 @@ test("rejects invalid and ambiguous CLI arguments", () => {
   expect(() => parse("--target", "../other-bot")).toThrow("--target");
 });
 
-test("new mode never needs a shelf and returns no file fields", () => {
-  const result = roll(parse("--mode", "new", "--root", join(root, "does-not-exist"), "--spice", "3", "--count", "5"), first);
+test("new mode never checks default locations or a shelf and returns no file fields", () => {
+  const lookup = () => { throw new Error("Candidate discovery leaked into new mode."); };
+  expect(roll(parse("--mode", "new"), first, lookup).items).toHaveLength(1);
+  const result = roll(parse("--mode", "new", "--root", join(root, "does-not-exist"), "--spice", "3", "--count", "5"), first, lookup);
   expect(result.items).toHaveLength(5);
   expect(new Set(result.items.slice(0, 3).map((item) => item.target)).size).toBe(3);
   for (const key of ["taboo", "stress_trigger", "creative_operator"] as const) {
@@ -128,10 +130,87 @@ test("history prefers fresh cards, keeps 14 runs and never stores source paths",
   expect(readFileSync(history, "utf8")).toBe('{"other":"state"}');
 });
 
-test("all three standalone imports have identical side files and runnable CLI entry points", () => {
+test("tweak discovers installed siblings, the current project, Devin cache and user skill folders", () => {
+  const locations = () => ({
+    cwd: join(root, "project"), moduleRoot: join(root, "installed-bot"),
+    home: join(root, "home"), cache: join(root, "cache"),
+  });
+  const sources = [
+    ["maus-architect", "installed-bot/skills/principle-sibling/SKILL.md"],
+    ["project", "project/principles/proposal.md"],
+    ["pstack", "cache/github.com_owner_pstack-ab12cd34/" + "a".repeat(40) + "/skills/principle-cache/SKILL.md"],
+    ["cursor", "home/.cursor/skills/principle-cursor/SKILL.md"],
+    ["claude", "home/.claude/skills/principle-claude/SKILL.md"],
+    ["codex", "home/.agents/skills/principle-codex/SKILL.md"],
+  ];
+  for (const [target, relative] of sources) {
+    const path = fixture(relative!);
+    const config = parse("--mode", "tweak", "--target", target!);
+    expect(roll(config, first, locations).items[0]).toMatchObject({ target, primary_file: path });
+  }
+  fixture("cache/github.com_owner_pstack-ab12cd34/" + "b".repeat(40) + "/skills/principle-cache/SKILL.md");
+  fixture("cache/github.com_owner_pstack-ab12cd34/not-a-revision/skills/principle-ignore/SKILL.md");
+  expect(() => roll(parse("--mode", "tweak", "--target", "pstack", "--count", "2"), first, locations)).toThrow("Only 1 eligible");
+  const manifest = fixture("installed-bot/bot.md");
+  const team = fixture("installed-bot/team.md");
+  const prompt = options(["--kind", "prompt", "--mode", "tweak", "--target", "maus-architect"]);
+  expect(roll(prompt, first, locations).items[0]).toMatchObject({ primary_file: manifest });
+  expect(roll(prompt, last, locations).items[0]).toMatchObject({ primary_file: team });
+});
+
+test("a root override never consults automatic locations", () => {
+  const override = fixture("manual/principles/override.md");
+  const config = parse("--mode", "tweak", "--root", join(root, "manual"));
+  expect(roll(config, first, () => { throw new Error("Override escaped its root."); }).items[0])
+    .toMatchObject({ target: "manual", primary_file: override });
+});
+
+test.skipIf(process.platform === "win32")("automatic discovery skips symlinked ancestors and unrelated home folders", () => {
+  fixture("outside/skills/principle-not-allowed/SKILL.md");
+  fixture("home/unrelated-project/principles/hidden.md");
+  symlinkSync(join(root, "outside"), join(root, "home/.cursor"));
+  const locate = () => ({ home: join(root, "home"), cwd: join(root, "home") });
+  expect(() => roll(parse("--mode", "tweak"), first, locate)).toThrow("Only 0 eligible");
+  expect(() => roll(parse("--mode", "tweak", "--root", join(root, "home/.cursor/skills")), first)).toThrow("non-symlink");
+});
+
+test("playbook tweaks select standalone and skill-side playbooks without reading their contents", () => {
+  const one = fixture("project/playbooks/triage.md");
+  const two = fixture("project/skills/triage/playbooks/escalate.md");
+  fixture("project/skills/triage/references/notes.md");
+  fixture("project/prompts/question.md");
+  const config = options(["--kind", "playbook", "--mode", "tweak", "--count", "2"]);
+  const result = roll(config, first, () => ({ cwd: join(root, "project") }));
+  expect(new Set(result.items.map((item) => item.primary_file))).toEqual(new Set([one, two]));
+  expect(JSON.stringify(result)).not.toContain("This content");
+});
+
+test("standalone CLI discovers its package manifest when run outside the package without a root", () => {
+  const script = join(architect, "skills/prompt-of-the-day/scripts/roll-daily-pick.ts");
+  const result = Bun.spawnSync([process.execPath, "run", script, "--kind", "prompt",
+    "--mode", "tweak", "--target", "maus-architect"], { cwd: root });
+  expect(result.stderr.toString()).toBe("");
+  expect(result.exitCode).toBe(0);
+  expect(JSON.parse(result.stdout.toString()).items[0]).toMatchObject({
+    target: "maus-architect",
+    primary_file: join(architect, "bot.md").replaceAll(process.platform === "win32" ? "\\" : "/", "/"),
+  });
+});
+
+test("an absolute script path preserves discovery in the current project", () => {
+  const playbook = fixture("my-project/playbooks/handoff.md");
+  const script = join(architect, "skills/playbook-of-the-day/scripts/roll-daily-pick.ts");
+  const result = Bun.spawnSync([process.execPath, "run", script, "--kind", "playbook",
+    "--mode", "tweak", "--target", "my-project"], { cwd: join(root, "my-project") });
+  expect(result.stderr.toString()).toBe("");
+  expect(result.exitCode).toBe(0);
+  expect(JSON.parse(result.stdout.toString()).items[0]).toMatchObject({ primary_file: playbook });
+});
+
+test("all four standalone imports have identical side files and runnable CLI entry points", () => {
   const read = (kind: string, file: string) =>
     readFileSync(new URL("../maus-architect/skills/" + kind + "-of-the-day/" + file, import.meta.url), "utf8");
-  const names = ["principle", "prompt", "skill"];
+  const names = ["principle", "prompt", "skill", "playbook"];
   const script = "scripts/roll-daily-pick.ts";
   for (const kind of names) {
     expect(read(kind, script)).toBe(read("principle", script));
