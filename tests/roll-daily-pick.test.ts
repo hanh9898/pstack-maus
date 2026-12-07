@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { options, roll } from "../maus-architect/skills/principle-of-the-day/scripts/roll-daily-pick.ts";
+import { options, roll } from "../pstack-openmaus/skills/principle-of-the-day/scripts/roll-daily-pick.ts";
 
 let root: string;
 beforeEach(() => { root = realpathSync(mkdtempSync(join(tmpdir(), "maus-daily-picks-"))); });
@@ -13,7 +13,8 @@ afterEach(() => { rmSync(root, { recursive: true, force: true }); });
 const first = () => 0;
 const last = (length: number) => length - 1;
 const parse = (...args: string[]) => options(["--kind", "principle", ...args], first);
-const architect = fileURLToPath(new URL("../maus-architect", import.meta.url));
+const eggbot = fileURLToPath(new URL("../dr-eggbot", import.meta.url));
+const addon = fileURLToPath(new URL("../pstack-openmaus", import.meta.url));
 const kinds = ["principle", "prompt", "skill", "playbook"] as const;
 const cardFields = ["stress_trigger", "creative_operator", "taboo", "kind_twist", "industry"] as const;
 function fixture(path: string) {
@@ -65,7 +66,7 @@ test("new mode with a pinned target does not consult discovery locations and ret
 });
 
 test("all eight decks contain the requested number of unique cards and each kind draws its own twist", () => {
-  const markdown = readFileSync(join(architect, "skills/principle-of-the-day/references/creative-decks.md"), "utf8");
+  const markdown = readFileSync(join(addon, "skills/principle-of-the-day/references/creative-decks.md"), "utf8");
   const cardsUnder = (heading: string, level: number) =>
     markdown.split(`${"#".repeat(level)} ${heading}\n`)[1]?.split(new RegExp(`^#{1,${level}} `, "m"))[0]
       ?.split("\n").filter((line) => line.startsWith("- ")).map((line) => line.slice(2));
@@ -148,14 +149,14 @@ test("an unpinned custom shelf with its own candidates is a target", () => {
   expect(roll(config, first).items[0]).toMatchObject({ target: "custom-project", primary_file: own });
 });
 
-test("prompt tweaks in Maus Architect select the runnable manifest, not routine guides", () => {
-  const config = options(["--kind", "prompt", "--mode", "tweak", "--root", architect]);
-  expect(roll(config, last).items[0]!.primary_file?.endsWith("/maus-architect/bot.md")).toBe(true);
+test("prompt tweaks in Dr. Eggbot select the runnable manifest, not routine guides", () => {
+  const config = options(["--kind", "prompt", "--mode", "tweak", "--root", eggbot]);
+  expect(roll(config, last).items[0]!.primary_file?.endsWith("/dr-eggbot/bot.md")).toBe(true);
 });
 
 test("principle tweaks draw operating principles rather than the principle proposal generator", () => {
-  expect(() => roll(parse("--mode", "tweak", "--root", architect), first)).toThrow("Only 0 eligible");
-  const config = parse("--mode", "tweak", "--target", "pstack-department", "--root", dirname(architect));
+  expect(() => roll(parse("--mode", "tweak", "--root", eggbot), first)).toThrow("Only 0 eligible");
+  const config = parse("--mode", "tweak", "--target", "pstack-openmaus", "--root", dirname(eggbot));
   const [item] = roll(config, first).items;
   expect(item?.primary_file?.endsWith("/skills/principle-guard-the-context-window/SKILL.md")).toBe(true);
 });
@@ -180,13 +181,13 @@ test("history prefers fresh cards, keeps 14 runs and never stores source paths",
 
 test("tweak discovers installed siblings, the current project, Devin cache and user skill folders", () => {
   const locations = () => ({
-    cwd: join(root, "project"), moduleRoot: join(root, "maus-architect"),
+    cwd: join(root, "project"), moduleRoot: join(root, "dr-eggbot"),
     home: join(root, "home"), cache: join(root, "cache"),
   });
-  const manifest = fixture("maus-architect/bot.md");
-  const team = fixture("maus-architect/team.md");
+  const manifest = fixture("dr-eggbot/bot.md");
+  const team = fixture("dr-eggbot/team.md");
   const sources = [
-    ["maus-architect", "maus-architect/skills/principle-sibling/SKILL.md"],
+    ["dr-eggbot", "dr-eggbot/skills/principle-sibling/SKILL.md"],
     ["project", "project/principles/proposal.md"],
     ["pstack", "cache/github.com_owner_pstack-ab12cd34/" + "a".repeat(40) + "/skills/principle-cache/SKILL.md"],
     ["cursor", "home/.cursor/skills/principle-cursor/SKILL.md"],
@@ -198,7 +199,7 @@ test("tweak discovers installed siblings, the current project, Devin cache and u
     const config = parse("--mode", "tweak", "--target", target!);
     expect(roll(config, first, locations).items[0]).toMatchObject({ target, primary_file: path });
   }
-  const prompt = options(["--kind", "prompt", "--mode", "tweak", "--target", "maus-architect"]);
+  const prompt = options(["--kind", "prompt", "--mode", "tweak", "--target", "dr-eggbot"]);
   expect(roll(prompt, first, locations).items[0]).toMatchObject({ primary_file: manifest });
   expect(roll(prompt, last, locations).items[0]).toMatchObject({ primary_file: team });
 });
@@ -209,7 +210,7 @@ test("new targets come from the current project or a generic fallback, not an un
   const config = parse("--mode", "new", "--count", "5");
   expect(roll(config, first, () => ({ cwd: join(root, "my-project") })).items.map(({ target }) => target)).toEqual(Array(5).fill("my-project"));
   expect(roll(config, first, () => ({ moduleRoot: join(root, "standalone") })).items[0]).toMatchObject({ target: "current-project" });
-  expect(() => roll(parse("--mode", "tweak", "--target", "maus-architect"), first,
+  expect(() => roll(parse("--mode", "tweak", "--target", "dr-eggbot"), first,
     () => ({ moduleRoot: join(root, "standalone") }))).toThrow("Only 0 eligible");
 });
 
@@ -226,8 +227,8 @@ test("discovered project targets are valid CLI names for later tweaks", () => {
 });
 
 test("Maus checkouts, bot packages and native installations preserve the default targets", () => {
-  fixture("checkout/maus-architect/bot.md");
-  fixture("checkout/pstack-department/team.md");
+  fixture("checkout/dr-eggbot/bot.md");
+  fixture("checkout/pstack-openmaus/playbooks/example.md");
   fixture("custom-bot/bot.md");
   fixture("native/data/workspaces/bot-123/skills/principle-local/SKILL.md");
   const config = parse("--mode", "new", "--count", "4");
@@ -236,23 +237,23 @@ test("Maus checkouts, bot packages and native installations preserve the default
     const { items } = roll(config, first, () => ({
       cwd: dir, moduleRoot: dir, mausData: join(root, "native/data"),
     }));
-    const expected = ["maus-architect", "pstack-department", "pstack"];
-    if (!cwd.startsWith("native/")) expected.push(cwd);
+    const expected = ["dr-eggbot", "pstack-openmaus", "pstack"];
+    expected.push(cwd.startsWith("native/") ? "bot-123" : cwd);
     expect(new Set(items.map(({ target }) => target))).toEqual(new Set(expected));
   }
   expect(roll({ ...config, root: join(root, "custom-bot") }, first, () => ({})).items.map(({ target }) => target))
-    .toContain("pstack-department");
+    .toContain("pstack-openmaus");
 });
 
-test("a native import without a manifest can tweak its installed skills under the Maus Architect target", () => {
+test("a native import without a manifest uses the actual workspace target", () => {
   const primary = fixture("native/data/workspaces/bot-123/skills/memory-curation/SKILL.md");
   mkdirSync(join(root, "work"), { recursive: true });
   const moduleRoot = join(root, "native/data/workspaces/bot-123");
   const mausData = join(root, "native/data");
-  const config = options(["--kind", "skill", "--mode", "tweak", "--target", "maus-architect"]);
+  const config = options(["--kind", "skill", "--mode", "tweak", "--target", "bot-123"]);
   for (const cwd of [moduleRoot, join(root, "work")]) {
     expect(roll(config, first, () => ({ cwd, moduleRoot, mausData })).items[0])
-      .toMatchObject({ target: "maus-architect", primary_file: primary });
+      .toMatchObject({ target: "bot-123", primary_file: primary });
   }
 });
 
@@ -344,21 +345,21 @@ test("playbook tweaks select standalone and skill-side playbooks without reading
   expect(JSON.stringify(result)).not.toContain("This content");
 });
 
-test("standalone CLI discovers its package manifest when run outside the package without a root", () => {
-  const script = join(architect, "skills/prompt-of-the-day/scripts/roll-daily-pick.ts");
-  const result = Bun.spawnSync([process.execPath, "run", script, "--kind", "prompt",
-    "--mode", "tweak", "--target", "maus-architect"], { cwd: root });
+test("standalone CLI discovers the manifest-free add-on when run outside its directory", () => {
+  const script = join(addon, "skills/playbook-of-the-day/scripts/roll-daily-pick.ts");
+  const result = Bun.spawnSync([process.execPath, "run", script, "--kind", "playbook",
+    "--mode", "tweak", "--target", "pstack-openmaus"], { cwd: root });
   expect(result.stderr.toString()).toBe("");
   expect(result.exitCode).toBe(0);
   expect(JSON.parse(result.stdout.toString()).items[0]).toMatchObject({
-    target: "maus-architect",
-    primary_file: join(architect, "bot.md").replaceAll(process.platform === "win32" ? "\\" : "/", "/"),
+    target: "pstack-openmaus",
+    primary_file: expect.stringMatching(/\/pstack-openmaus\/playbooks\/[^/]+\.md$/),
   });
 });
 
 test("an absolute script path preserves discovery in the current project", () => {
   const playbook = fixture("my-project/playbooks/handoff.md");
-  const script = join(architect, "skills/playbook-of-the-day/scripts/roll-daily-pick.ts");
+  const script = join(addon, "skills/playbook-of-the-day/scripts/roll-daily-pick.ts");
   const result = Bun.spawnSync([process.execPath, "run", script, "--kind", "playbook",
     "--mode", "tweak", "--target", "my-project"], { cwd: join(root, "my-project") });
   expect(result.stderr.toString()).toBe("");
@@ -368,13 +369,13 @@ test("an absolute script path preserves discovery in the current project", () =>
 
 test("all four standalone imports have identical side files and runnable CLI entry points", () => {
   const read = (kind: string, file: string) =>
-    readFileSync(new URL("../maus-architect/skills/" + kind + "-of-the-day/" + file, import.meta.url), "utf8");
+    readFileSync(new URL("../pstack-openmaus/skills/" + kind + "-of-the-day/" + file, import.meta.url), "utf8");
   const script = "scripts/roll-daily-pick.ts";
   for (const kind of kinds) {
     expect(read(kind, script)).toBe(read("principle", script));
     const decks = "references/creative-decks.md";
     expect(read(kind, decks)).toBe(read("principle", decks));
-    const url = new URL("../maus-architect/skills/" + kind + "-of-the-day/" + script, import.meta.url);
+    const url = new URL("../pstack-openmaus/skills/" + kind + "-of-the-day/" + script, import.meta.url);
     const result = Bun.spawnSync([process.execPath, "run", fileURLToPath(url), "--kind", kind,
       "--mode", "new", "--count", "5", "--spice", "2", "--non-interactive"], { cwd: root });
     expect(result.stderr.toString()).toBe("");

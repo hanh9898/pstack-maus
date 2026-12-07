@@ -1,0 +1,18 @@
+# Run pstack on OpenMausBot
+
+Applies to [OpenMausBot v0.1.198](https://github.com/milind-soni/OpenMausBot/tree/v0.1.198). Load upstream [pstack](https://github.com/backnotprop/pstack)'s `poteto-mode` and the [OpenMausBot harness skill](../../skills/openmausbot-harness/SKILL.md) on the bot doing the work. Keep the upstream playbook's order, evidence, and approval gates.
+
+| In pstack | Native equivalent or fallback |
+|---|---|
+| Select a playbook and track steps | Open one `playbooks/<title>.md` in the authorized upstream or add-on checkout. Copy the steps into the current task or thread checklist. Standalone add-on playbooks do not become native triggers when skills are imported. |
+| Locate and launch a worker | Use `list_bots` for eligibility and `list_room_targets` when targeting another room. Assign via `coordinate_bots` with one brief, exact deliverable and permitted write target. A consultation is advice only. `post_to_room` is for notices, not assignments. |
+| Background results and resume | Keep the assignment receipt. End the turn once assigned; the result resumes it. Use `assignment_status` to answer later status questions, not to wait within a turn. Request focused rework only after the previous attempt settles. Verify outcomes separately from delivery receipts. |
+| Team Cloud Board | Use `board_list` to find existing items and their state. In an eligible room, use `board_add` only when the person requests a split; give each item a stable key, brief, named `for` bot, and `needs` referring to batch keys or existing item IDs. `board_update` settles the item you hold or records a question. A Board item cannot create children; failed or cancelled prerequisites do not count as complete. Do not assign the same task through `coordinate_bots`. Without Board tools, use one checklist in the existing thread, with authorized handoffs or sequential work. |
+| Worktrees and independent review | Handoffs do not provision Git worktrees or change permissions. Provide separate writable paths first, or serialize edits. Use a distinct authorized reviewer for independent verification. Mark missing review as unverified. |
+| Roles, models and questions | Use the target bot's native model selection and available engine capabilities. Do not assume Cursor flags. Ask a focused question in chat if no structured question tool is offered. |
+| Transcript and scope | Use supplied context or `session_search` within the visible session and authorized sources. State inaccessible coverage. Never search another bot's private files to complete a reflection. |
+| Skills, memory, and SOUL | Resolve enabled names with `skills_list` (or Bot Settings → Skills). Read the returned skill path, including for side files. Use [Department knowledge routing](../../skills/department-knowledge-routing/SKILL.md) for shared findings. Owners review exact changes to target skills, memory, or profiles. A tool named “propose” can write; do not call it in a dry run. |
+| Recurrence | Use Automations or authorized `trigger_info` to inspect before any reviewed change. See [Routine rollout](../../playbooks/routine-rollout.md) for the activation gate. |
+| Template installation | **Add** creates a new copy on each template import, including the same ID or a new release. To update a target, use authorized settings or an approved exact change. |
+
+When a native equivalent is missing, do permitted work locally and state what cannot be delegated or verified. A denial is not a reason to reach around the host.

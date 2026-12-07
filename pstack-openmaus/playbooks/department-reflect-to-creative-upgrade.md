@@ -1,0 +1,8 @@
+# Department reflect to creative upgrade
+
+Use this to improve shared work after recurring issues in a Department. Requires `department-scope`, `department-reflect`, `department-knowledge-routing`, and whichever daily-pick skills the findings call for.
+
+1. Check the requester's authority and the report's audience with `department-scope`. Select a time window and list authorized rooms and assignment outcomes. Request approved summaries when needed; do not search private transcripts or copy them into the report.
+2. Run `department-reflect`. For each verified finding, record comparable evidence, behavior to change, accountable owner, and remaining uncertainty. Use `department-knowledge-routing` to separate durable shared concepts, work state, and private material from procedure. Do not send those other categories to creative drafting.
+3. For every eligible procedure finding, choose the matching enabled picker (`principle-of-the-day`, `prompt-of-the-day`, `skill-of-the-day`, or `playbook-of-the-day`) and run it non-interactively for an authorized target. Use a tweak for an existing eligible artifact or a new draft for a real gap. Lock the draw before loading context. Read only its relevant permitted files; if the target does not fit or the picker or files are unavailable, keep the original finding without a creative draft. Continue through all findings.
+4. Return one scoped review with coverage, proposals, destinations, owners, and an acceptance check for each proposed change. Include what could not be verified. Leave policy, skills, memory and routines unchanged; send only approved summaries to any other audience.
