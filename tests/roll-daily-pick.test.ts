@@ -104,6 +104,13 @@ test("prompt tweaks in Maus Architect select the runnable manifest, not routine 
   expect(roll(config, last).items[0]!.primary_file?.endsWith("/maus-architect/bot.md")).toBe(true);
 });
 
+test("principle tweaks draw operating principles rather than the principle proposal generator", () => {
+  expect(() => roll(parse("--mode", "tweak", "--root", architect), first)).toThrow("Only 0 eligible");
+  const config = parse("--mode", "tweak", "--target", "pstack-department", "--root", dirname(architect));
+  const [item] = roll(config, first).items;
+  expect(item?.primary_file?.endsWith("/skills/principle-guard-the-context-window/SKILL.md")).toBe(true);
+});
+
 test("history prefers fresh cards, keeps 14 runs and never stores source paths", () => {
   const history = join(root, "daily-history.json");
   const config = parse("--mode", "new", "--history", history);

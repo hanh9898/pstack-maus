@@ -92,8 +92,9 @@ function entries(dir: string) {
 function candidatePaths(dir: string, kind: Kind): string[] {
   const markdown = (folder: string) => entries(`${dir}/${folder}`)
     .filter((entry) => entry.isFile() && entry.name.endsWith(".md")).map((entry) => `${folder}/${entry.name}`);
+  const isPrinciple = (name: string) => name.startsWith("principle-") && name !== "principle-of-the-day";
   const skills = (principle: boolean) => entries(`${dir}/skills`).filter((entry) => entry.isDirectory()
-    && entry.name.startsWith("principle-") === principle).map((entry) => `skills/${entry.name}/SKILL.md`)
+    && isPrinciple(entry.name) === principle).map((entry) => `skills/${entry.name}/SKILL.md`)
     .filter((path) => stat(`${dir}/${path}`)?.isFile());
   if (kind === "principle") return [...markdown("principles"), ...skills(true)];
   if (kind === "skill") return skills(false);

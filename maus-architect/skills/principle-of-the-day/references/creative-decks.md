@@ -57,7 +57,7 @@ enumerates matching file names:
 
 | Kind | Candidate paths inside a target |
 |---|---|
-| Principle | `principles/*.md`, `skills/principle-*/SKILL.md` |
+| Principle | `principles/*.md`, `skills/principle-*/SKILL.md` (not the `principle-of-the-day` generator) |
 | Prompt | `SOUL.md`, `bot/SOUL.md`, `prompts/*.md`, `handoffs/*.md`, `bot.md` / `team.md` (or `routines/*.md` when there is no manifest) |
 | Skill | `skills/*/SKILL.md`, excluding principle skills |
 
