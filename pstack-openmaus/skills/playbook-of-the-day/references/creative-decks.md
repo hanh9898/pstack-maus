@@ -173,8 +173,12 @@ and keep all existing safety and approval requirements.
 ## Shelf and history
 
 Only tweak draws discover candidate file names. The picker prefers the
-current project and checks sibling skills beside a local `bot.md` or `team.md`
-or in a native OpenMausBot bot workspace. It uses only the newest cached
+current project and checks sibling skills in its own add-on folder, beside a
+local `bot.md` or `team.md`, or in the running bot's native OpenMausBot
+workspace. A native workspace uses its ID as a label. If you know the running
+bot's slug, pass `--workspace-target <slug>` alongside `--target <slug>` for a
+named tweak. This only labels the current workspace; it does not open another
+bot's files. It uses only the newest cached
 revision of each Devin plugin on Linux.
 It also checks `~/.cursor/skills`, `~/.claude/skills`, and `~/.agents/skills`
 as `cursor`, `claude`, and `codex`. Missing locations are ignored.

@@ -47,7 +47,9 @@ test("rejects invalid and ambiguous CLI arguments", () => {
   expect(() => parse("--count", "1", "--count", "2")).toThrow("Duplicate");
   for (const path of ["../other-bot", "project/other", "..\\other-bot", "."]) {
     expect(() => parse("--target", path)).toThrow("--target");
+    expect(() => parse("--workspace-target", path)).toThrow("--workspace-target");
   }
+  expect(() => parse("--root", root, "--workspace-target", "dr-eggbot")).toThrow("cannot be used with --root");
 });
 
 test("new mode with a pinned target does not consult discovery locations and returns no file fields", () => {
@@ -255,6 +257,20 @@ test("a native import without a manifest uses the actual workspace target", () =
     expect(roll(config, first, () => ({ cwd, moduleRoot, mausData })).items[0])
       .toMatchObject({ target: "bot-123", primary_file: primary });
   }
+});
+
+test("an explicit native workspace label scopes a named tweak to the running bot", () => {
+  const moduleRoot = join(root, "native/data/workspaces/bot-123");
+  const mausData = join(root, "native/data");
+  const primary = fixture("native/data/workspaces/bot-123/skills/memory-curation/SKILL.md");
+  fixture("native/data/workspaces/bot-456/skills/other-skill/SKILL.md");
+  const config = options(["--kind", "skill", "--mode", "tweak", "--target", "dr-eggbot"]);
+  const locate = () => ({ cwd: moduleRoot, moduleRoot, mausData });
+  expect(() => roll(config, first, locate)).toThrow("Only 0 eligible");
+  const named = { ...config, workspaceTarget: "dr-eggbot" };
+  expect(roll(named, first, locate).items[0]).toMatchObject({ target: "dr-eggbot", primary_file: primary });
+  expect(() => roll({ ...named, target: "bot-456" }, first, locate)).toThrow("Only 0 eligible");
+  expect(() => roll(named, first, () => ({ cwd: moduleRoot, moduleRoot }))).toThrow("Only 0 eligible");
 });
 
 test("home discovers Git checkout labels but never searches those repos for files", () => {

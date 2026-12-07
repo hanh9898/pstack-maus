@@ -10,10 +10,10 @@ description: "Propose a creative playbook or testable change to one; use when as
 - Manual call with no settings: ask once for count (`1–5`, default `1`), mode (`mixed` = random add/edit, `new` = new draft, `tweak` = targeted edit proposal), target (random or a named bot/project), and spice (`1` practical, `2` unconventional, `3` wild, or `random`). Offer `--surprise` as a one-word shortcut.
 - A standalone “random” or “surprise” (or its equivalent in the user's language), or `--surprise`, means roll without asking. Pass `--surprise` to randomize unset settings, including a count of 1–3. An explicit `--count` still allows up to 5. “Spice random” randomizes only spice.
 - If any setting was supplied, skip the question and honor explicit values. For `--non-interactive`, use the routine's arguments without asking. Never guess or override an invalid explicit choice.
-- Resolve the script's absolute path from this skill's enabled path. Run it in the current working directory with literal arguments. Use the [picker's discovery results](references/creative-decks.md#shelf-and-history); don't run `find` across repos, run Git, or guess a different checkout to supply `--root`. Pass `--root` only if requested or already configured for an authorized directory. Report errors and fallbacks; never substitute a model-generated roll.
+- Resolve the script's absolute path from this skill's enabled path. Run it in the current working directory with literal arguments. Use the [picker's discovery results](references/creative-decks.md#shelf-and-history); don't run `find` across repos, run Git, or guess a different checkout to supply `--root`. Pass `--root` only if requested or already configured for an authorized directory. When targeting this native bot by its known name, also pass its verified slug as `--workspace-target` (for example, `dr-eggbot` for Dr. Eggbot). Do not use this flag for another bot or with `--root`. Report errors and fallbacks; never substitute a model-generated roll.
 
 ```text
-bun run "<absolute-skill-directory>/scripts/roll-daily-pick.ts" --kind playbook [--count 1-5] [--mode mixed|new|tweak] [--target <slug>] [--spice 1|2|3|random] [--surprise] [--non-interactive] [--root <dir>] [--history <file>]
+bun run "<absolute-skill-directory>/scripts/roll-daily-pick.ts" --kind playbook [--count 1-5] [--mode mixed|new|tweak] [--target <slug>] [--workspace-target <slug>] [--spice 1|2|3|random] [--surprise] [--non-interactive] [--root <dir>] [--history <file>]
 ```
 
 ## Use selective context after rolling

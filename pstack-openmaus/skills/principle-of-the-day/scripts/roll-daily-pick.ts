@@ -47,7 +47,7 @@ function sourceSlug(name: string) {
 
 export function options(args: string[], draw: Draw = randomInt) {
   const switches = ["--surprise", "--non-interactive"];
-  const flags = ["--kind", "--count", "--mode", "--target", "--spice", "--history", "--root"];
+  const flags = ["--kind", "--count", "--mode", "--target", "--workspace-target", "--spice", "--history", "--root"];
   const values = new Map<string, string>();
   for (let i = 0; i < args.length; i++) {
     const flag = args[i]!;
@@ -69,11 +69,14 @@ export function options(args: string[], draw: Draw = randomInt) {
   const rawSpice = values.get("--spice");
   const spice = rawSpice === undefined ? (surprise ? choose(spices, draw) : "random")
     : rawSpice === "random" ? rawSpice : Number(oneOf("--spice", rawSpice, ["1", "2", "3"] as const));
-  const target = values.get("--target");
-  if (target && !/^[\p{L}\p{N}][\p{L}\p{N}_.-]{0,79}$/u.test(slug(target))) {
-    throw new Error("--target must be a name or slug, not a path.");
+  const target = values.get("--target"), workspaceTarget = values.get("--workspace-target"), root = values.get("--root");
+  for (const [flag, value] of [["--target", target], ["--workspace-target", workspaceTarget]] as const) {
+    if (value && !/^[\p{L}\p{N}][\p{L}\p{N}_.-]{0,79}$/u.test(slug(value))) {
+      throw new Error(`${flag} must be a name or slug, not a path.`);
+    }
   }
-  return { kind, count, mode, explicitMode, spice, target, surprise, root: values.get("--root"), history: values.get("--history") };
+  if (root && workspaceTarget) throw new Error("--workspace-target cannot be used with --root.");
+  return { kind, count, mode, explicitMode, spice, target, workspaceTarget, surprise, root, history: values.get("--history") };
 }
 
 function loadDecks() {
@@ -239,14 +242,14 @@ function distinctCandidates(found: Candidate[], target: string | undefined) {
   });
 }
 
-function context(locations: Locations, root: string | undefined, target: string | undefined) {
+function context(locations: Locations, { root, target, workspaceTarget }: Pick<ReturnType<typeof options>, "root" | "target" | "workspaceTarget">) {
   const { cwd, home, cache, moduleRoot, mausData } = locations;
   const cacheRoot = cache ? slash(resolve(cache)) : undefined;
   const inCache = (dir: string) => cacheRoot && (dir === cacheRoot || dir.startsWith(cacheRoot + "/"));
   // OpenMausBot v0.1.198 installs skills into the workspace without copying the package manifest.
   const native = !root && mausData ? inspect(moduleRoot, (dir) =>
     !inCache(dir) && slash(dirname(dir)) === slash(resolve(mausData, "workspaces"))
-      ? [{ dir, name: basename(dir) }] : [])[0] : undefined;
+      ? [{ dir, name: workspaceTarget ?? basename(dir) }] : [])[0] : undefined;
   const projects = inspect(root ?? cwd, (dir) => {
     if (!root && (!basename(dir) || (home && dir === slash(resolve(home))) || inCache(dir))) return [];
     return dir === native?.dir ? [native] : projectSources(dir);
@@ -318,7 +321,7 @@ export function roll(config: ReturnType<typeof options>, draw: Draw = randomInt,
   const branches = Array.from({ length: count }, () =>
     mode === "mixed" ? (draw(2) === 0 ? "new" : "tweak") : mode);
   const hasTweaks = branches.includes("tweak");
-  const runtime = hasTweaks || !target ? context(root ? {} : locate(), root, target) : undefined;
+  const runtime = hasTweaks || !target ? context(root ? {} : locate(), config) : undefined;
   const { files: shelfFiles, local } = hasTweaks ? runtime!.candidates(kind)
     : { files: [], local: new Set<string>() };
   let defaultTargets: string[] | undefined;
