@@ -1,11 +1,11 @@
 # pstack OpenMausBot add-on
 
-Use [backnotprop/pstack](https://github.com/backnotprop/pstack) for `poteto-mode`, its principles, and skills such as `reflect` and `correct`. This add-on maps those workflows to OpenMausBot v0.1.198 and adds native coordination and creative proposals. It does not create bots, add rooms, or change access.
+Use [backnotprop/pstack](https://github.com/backnotprop/pstack) for `poteto-mode`, its principles, and skills such as `reflect` and `correct`. This add-on shows an existing bot which OpenMausBot v0.1.198 tools to use for those workflows. It adds skills and playbooks for coordinating work and drafting proposals. It does not create bots, add rooms, or change access.
 
 ## Set up an existing bot
 
-1. Install upstream pstack in the target bot's engine using that engine's installation instructions, or import the upstream skill folders you need. Keep upstream side files with their skills. Check that the target bot can load `poteto-mode` and the selected upstream skills.
-2. In OpenMausBot Desktop, open the target **Bot Settings → Skills → Choose folder** and select one directory under [skills/](skills/) at a time. When folder import is unavailable, use the bot's skill import from a pinned GitHub skill-folder URL if offered. Review each skill and verify its files before enabling it. The daily-pick skills need Bun, `scripts/roll-daily-pick.ts`, and `references/creative-decks.md`; importing only `SKILL.md` is not enough.
+1. Follow the target bot's engine instructions to install upstream pstack, or import the upstream skill folders you need. Keep supporting files with their skills. Check that the target bot can load `poteto-mode` and the selected upstream skills.
+2. In OpenMausBot Desktop, open **Bot Settings → Skills → Choose folder** for the target bot. Select one directory at a time from the [add-on skills](skills/). If folder import is unavailable and the bot offers URL import, use a pinned GitHub URL for the skill folder. Before enabling a skill, review it and verify that its files are present. For each daily-pick skill, you need Bun, `SKILL.md`, `scripts/roll-daily-pick.ts`, and `references/creative-decks.md`.
 3. Enable `openmausbot-harness` on bots using `poteto-mode`. Tell the bot to use `poteto-mode` with `openmausbot-harness` and the named playbook. Supply the file or its exact path in an authorized checkout. OpenMausBot v0.1.198 does not auto-register these standalone playbooks. Do not use **+ → Import… → Add** for the add-on folder.
 
 Use [the harness guide](docs/harness/openmausbot.md) to choose the matching native tool. Installing a skill or opening a playbook grants no extra permissions.
@@ -20,7 +20,7 @@ Use [the harness guide](docs/harness/openmausbot.md) to choose the matching nati
 | Gate an automation rollout | [department-routine-gate](skills/department-routine-gate/SKILL.md) |
 | Draft a creative proposal | [principle-of-the-day](skills/principle-of-the-day/SKILL.md), [prompt-of-the-day](skills/prompt-of-the-day/SKILL.md), [skill-of-the-day](skills/skill-of-the-day/SKILL.md), [playbook-of-the-day](skills/playbook-of-the-day/SKILL.md) |
 
-Ask for a daily pick with no settings to see the choices, give settings such as “skill of the day, 3 mixed for dr-eggbot, spice 3”, or say “playbook of the day, surprise”. The pickers draw from 112 cards and then load only the context needed for the selected proposal. They do not apply changes. No scheduled daily-pick routines ship with the add-on.
+Ask for a daily pick without settings to see the available choices. To set the options yourself, say "skill of the day, 3 mixed for dr-eggbot, spice 3". To let the picker choose, say "playbook of the day, surprise". The pickers draw from 112 cards and load only the context each proposal needs. They do not apply changes. The add-on includes no scheduled daily-pick routines.
 
 ## Playbooks
 
