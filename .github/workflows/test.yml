@@ -13,7 +13,12 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
       - name: Verify upstream-lock + overrides parity
         run: bun scripts/sync-pstack.ts --check
       - name: Run test suite
         run: bun test
+      - name: Verify local SQLite reflect collector
+        run: node --test tests/department-reflect-node.mjs

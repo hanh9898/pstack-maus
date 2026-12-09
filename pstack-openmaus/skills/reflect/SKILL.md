@@ -9,7 +9,7 @@ Mine this conversation for durable learnings and route each to a concrete edit o
 
 ## Scope & evidence
 
-Read the active conversation and any explicitly referenced run artifacts (decision logs, git history, scoped `session_search` results for this topic). Never read external IDE transcript folders (such as Cursor/Claude/Codex directories) or another bot's private workspace. If you are reflecting across a multi-bot department's shared work, pair this with `department-reflect` and `department-knowledge-routing`.
+Read the whole active conversation and any explicitly referenced run artifacts (decision logs, git history, scoped `session_search` results for this topic) before choosing findings. Never read external IDE transcript folders (such as Cursor/Claude/Codex directories) or another bot's private workspace. For a multi-bot Department, use `department-reflect` to read the whole authorized transcript inventory and account for coverage, then use `department-knowledge-routing` for the proper destination of each lesson.
 
 Look for:
 - Corrections the user gave.
