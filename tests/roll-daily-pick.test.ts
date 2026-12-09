@@ -160,7 +160,7 @@ test("principle tweaks draw operating principles rather than the principle propo
   expect(() => roll(parse("--mode", "tweak", "--root", eggbot), first)).toThrow("Only 0 eligible");
   const config = parse("--mode", "tweak", "--target", "pstack-openmaus", "--root", dirname(eggbot));
   const [item] = roll(config, first).items;
-  expect(item?.primary_file?.endsWith("/skills/principle-guard-the-context-window/SKILL.md")).toBe(true);
+  expect(item?.primary_file).toMatch(/\/skills\/principle-(?!of-the-day\/)[^/]+\/SKILL\.md$/);
 });
 
 test("history prefers fresh cards, keeps 14 runs and never stores source paths", () => {

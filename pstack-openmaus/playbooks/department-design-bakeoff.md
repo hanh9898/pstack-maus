@@ -1,0 +1,9 @@
+# Department design bakeoff
+
+Use this playbook for high-stakes, one-way-door architecture or design decisions where exploring 2–3 competing approaches across Department specialists or models beats locking into the first draft. You need `department-arena`, `department-independent-review`, `department-shared-resources`, `department-approval-packet`, and `arena`.
+
+1. **Frame and lock the rubric.** The coordinator defines the target artifact, shared grounding inputs, and a private 3–6 criterion rubric (held back from candidates so they optimize for the real problem, not the grading sheet). Verify write boundaries with `department-scope`.
+2. **Isolate and fan out.** Create one separate output directory or git worktree per candidate (`department-shared-resources`). Dispatch identical briefs via `coordinate_bots` (`thread: "new"`) or `start_thread` to 2–3 distinct bots/models. Require each candidate to deliver its artifact plus a short rationale naming rejected alternatives.
+3. **Blind independent cross-judge.** Once candidates settle, assign one read-only reviewer bot that authored no candidate (`department-independent-review`) to score each candidate by neutral path labels (`option-1`, `option-2`, …) on every rubric criterion and recommend a base.
+4. **Synthesize and graft.** The coordinator reads every candidate end to end, compares its scores with the judge's, selects the cleanest maintainable base, and manually folds in 1–2 strongest ideas from losing candidates under one coherent design (or adopts consensus directly if candidates converged).
+5. **Verify or seek approval.** Verify the synthesized design against the real repo/prototype, then present a concise `department-approval-packet` (options table, chosen base, grafts, rejected ideas, and verification result) for human sign-off before implementation.
