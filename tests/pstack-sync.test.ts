@@ -1,0 +1,215 @@
+import { describe, expect, test } from "bun:test";
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import {
+  HARNESS_BANNER,
+  syncPstack,
+  transformUpstreamMarkdown,
+  type UpstreamLock,
+} from "../scripts/sync-pstack.ts";
+
+const repoRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
+const addonDir = join(repoRoot, "pstack-openmaus");
+const eggbotDir = join(repoRoot, "dr-eggbot");
+
+function parseFrontmatter(text: string): Record<string, string> | null {
+  const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+  if (!m) return null;
+  const out: Record<string, string> = {};
+  let curKey: string | null = null;
+  let curVal: string[] = [];
+  for (const line of m[1]!.split(/\r?\n/)) {
+    const km = line.match(/^([A-Za-z0-9_-]+):\s*(.*)$/);
+    if (km && !line.startsWith(" ")) {
+      if (curKey) out[curKey] = curVal.join(" ").trim();
+      curKey = km[1]!;
+      const raw = km[2]!.trim();
+      curVal = [">", ">-", "|", "|-"].includes(raw) ? [] : [raw.replace(/^['"]|['"]$/g, "")];
+    } else if (curKey && /^\s+/.test(line)) {
+      curVal.push(line.trim());
+    }
+  }
+  if (curKey) out[curKey] = curVal.join(" ").trim();
+  return out;
+}
+
+describe("pstack-openmaus 3-layer integrity", () => {
+  test("upstream-lock.json is valid and all override skills exist", () => {
+    const lock: UpstreamLock = JSON.parse(readFileSync(join(addonDir, "upstream-lock.json"), "utf8"));
+    expect(lock.repo).toContain("backnotprop/pstack");
+    expect(lock.commit).toMatch(/^[a-f0-9]{40}$/);
+    expect(lock.overrides.length).toBeGreaterThanOrEqual(8);
+    for (const skill of lock.overrides) {
+      expect(existsSync(join(addonDir, "overrides", skill))).toBe(true);
+      expect(existsSync(join(addonDir, "skills", skill, "SKILL.md"))).toBe(true);
+    }
+  });
+
+  test("every skill in pstack-openmaus and dr-eggbot has valid frontmatter and no disable-model-invocation", () => {
+    for (const dir of [join(addonDir, "skills"), join(eggbotDir, "skills")]) {
+      const skills = readdirSync(dir).filter((d) => lstatSync(join(dir, d)).isDirectory());
+      expect(skills.length).toBeGreaterThan(0);
+      for (const skill of skills) {
+        const mdPath = join(dir, skill, "SKILL.md");
+        expect(existsSync(mdPath)).toBe(true);
+        const text = readFileSync(mdPath, "utf8");
+        const fm = parseFrontmatter(text);
+        expect(fm?.name).toBe(skill);
+        expect(Boolean(fm?.description)).toBe(true);
+        expect(fm?.["disable-model-invocation"]).toBeUndefined();
+      }
+    }
+  });
+
+  test("all department-* skills and Department playbooks are wired into README, openmausbot-harness, and poteto-help", () => {
+    const deptSkills = readdirSync(join(addonDir, "skills"))
+      .filter((s) => s.startsWith("department-"))
+      .sort();
+    const playbooks = readdirSync(join(addonDir, "playbooks"))
+      .filter((f) => f.endsWith(".md"))
+      .sort();
+
+    expect(deptSkills.length).toBeGreaterThanOrEqual(14);
+    expect(playbooks.length).toBeGreaterThanOrEqual(13);
+
+    const readme = readFileSync(join(addonDir, "README.md"), "utf8");
+    const harness = readFileSync(join(addonDir, "skills", "openmausbot-harness", "SKILL.md"), "utf8");
+    const help = readFileSync(join(addonDir, "skills", "poteto-help", "SKILL.md"), "utf8");
+
+    for (const s of deptSkills) {
+      expect(readme).toContain(s);
+      expect(harness).toContain(s);
+      expect(help).toContain(s);
+    }
+    for (const pb of playbooks) {
+      expect(readme).toContain(pb);
+      expect(harness).toContain(pb);
+      expect(help).toContain(pb);
+    }
+  });
+
+  test("no broken relative Markdown links in README files and dr-eggbot/bot.md matches disk", () => {
+    for (const base of [addonDir, eggbotDir]) {
+      const readme = readFileSync(join(base, "README.md"), "utf8");
+      for (const m of readme.matchAll(/\]\(([^)#]+)\)/g)) {
+        const target = m[1]!;
+        if (target.startsWith("http")) continue;
+        expect(existsSync(resolve(base, target))).toBe(true);
+      }
+    }
+    const botMd = readFileSync(join(eggbotDir, "bot.md"), "utf8");
+    const listed = botMd
+      .match(/^\s*skills:\s*\[([^\]]+)\]/m)![1]!
+      .split(",")
+      .map((s) => s.trim())
+      .sort();
+    const onDisk = readdirSync(join(eggbotDir, "skills")).sort();
+    expect(listed).toEqual(onDisk);
+  });
+
+  test("zero personal paths, single-project leaks, or secret patterns", () => {
+    const leakRe = /hanhnt2|HBU-1976|hblab|conglb1|thuypt|DungTTT|kiennt3|\/Users\/|ghp_[A-Za-z0-9]{20,}|glpat-[A-Za-z0-9_-]{10,}/i;
+    const walk = (dir: string): string[] => {
+      const out: string[] = [];
+      for (const e of readdirSync(dir)) {
+        if (e === ".git" || e === "node_modules") continue;
+        const p = join(dir, e);
+        const st = lstatSync(p);
+        if (st.isDirectory()) out.push(...walk(p));
+        else if (st.isFile() && /\.(md|ts|sh|json|tsv)$/.test(e)) out.push(p);
+      }
+      return out;
+    };
+    for (const base of [addonDir, eggbotDir]) {
+      for (const file of walk(base)) {
+        const content = readFileSync(file, "utf8");
+        expect(leakRe.test(content)).toBe(false);
+      }
+    }
+  });
+});
+
+describe("sync-pstack deterministic transforms and overlay", () => {
+  test("strips disable-model-invocation, rewrites sibling links, and injects harness banner idempotently", () => {
+    const sample = `---
+name: demo
+description: "Demo skill"
+disable-model-invocation: true
+---
+
+# Demo
+
+Read [bro](../bro/SKILL.md) and spawn a Cursor generalPurpose subagent.
+`;
+    const once = transformUpstreamMarkdown(sample, true);
+    expect(once).not.toContain("disable-model-invocation");
+    expect(once).toContain("**bro**");
+    expect(once).toContain(HARNESS_BANNER);
+
+    const twice = transformUpstreamMarkdown(once, true);
+    expect(twice).toBe(once);
+  });
+
+  test("syncPstack applies file-level overrides, excludes unwanted subpaths, and passes --check", () => {
+    const tmp = mkdtempSync(join(tmpdir(), "pstack-sync-test-"));
+    try {
+      const fakeUpstream = join(tmp, "upstream");
+      const fakeAddon = join(tmp, "addon");
+      mkdirSync(join(fakeUpstream, "skills", "alpha", "agents"), { recursive: true });
+      mkdirSync(join(fakeUpstream, "skills", "alpha", "references"), { recursive: true });
+      mkdirSync(join(fakeUpstream, "skills", "beta"), { recursive: true });
+      mkdirSync(join(fakeAddon, "overrides", "alpha"), { recursive: true });
+      mkdirSync(join(fakeAddon, "skills", "department-scope"), { recursive: true });
+
+      writeFileSync(
+        join(fakeUpstream, "skills", "alpha", "SKILL.md"),
+        "---\nname: alpha\ndescription: Upstream alpha\ndisable-model-invocation: true\n---\n# Alpha\n",
+      );
+      writeFileSync(join(fakeUpstream, "skills", "alpha", "agents", "openai.yaml"), "policy: {}\n");
+      writeFileSync(join(fakeUpstream, "skills", "alpha", "references", "keep.md"), "# Keep\n");
+      writeFileSync(
+        join(fakeUpstream, "skills", "beta", "SKILL.md"),
+        "---\nname: beta\ndescription: Beta\ndisable-model-invocation: true\n---\n# Beta\nUses Cursor subagent.\n",
+      );
+      writeFileSync(
+        join(fakeAddon, "overrides", "alpha", "SKILL.md"),
+        "---\nname: alpha\ndescription: OpenMausBot alpha override\n---\n# Alpha (OpenMausBot)\n",
+      );
+      writeFileSync(
+        join(fakeAddon, "skills", "department-scope", "SKILL.md"),
+        "---\nname: department-scope\ndescription: Dept\n---\n# Scope\n",
+      );
+      writeFileSync(
+        join(fakeAddon, "upstream-lock.json"),
+        JSON.stringify(
+          {
+            repo: "https://github.com/backnotprop/pstack.git",
+            commit: "0000000000000000000000000000000000000000",
+            syncedAt: "2026-12-09T00:00:00.000Z",
+            overrides: ["alpha"],
+            excludedSubpaths: ["*/agents"],
+          },
+          null,
+          2,
+        ),
+      );
+
+      const res = syncPstack({ addonDir: fakeAddon, sourceDir: fakeUpstream });
+      expect(res.upstreamSkills).toBe(2);
+      expect(res.overriddenFiles).toBe(1);
+      expect(readFileSync(join(fakeAddon, "skills", "alpha", "SKILL.md"), "utf8")).toContain("OpenMausBot alpha override");
+      expect(existsSync(join(fakeAddon, "skills", "alpha", "references", "keep.md"))).toBe(true);
+      expect(existsSync(join(fakeAddon, "skills", "alpha", "agents"))).toBe(false);
+      expect(readFileSync(join(fakeAddon, "skills", "beta", "SKILL.md"), "utf8")).toContain(HARNESS_BANNER);
+      expect(existsSync(join(fakeAddon, "skills", "department-scope", "SKILL.md"))).toBe(true);
+
+      const checkRes = syncPstack({ addonDir: fakeAddon, sourceDir: fakeUpstream, check: true });
+      expect(checkRes.checkDiffs).toEqual([]);
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+});

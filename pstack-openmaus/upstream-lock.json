@@ -1,0 +1,22 @@
+{
+  "repo": "https://github.com/backnotprop/pstack.git",
+  "commit": "16c0dd4f8ba0b3a56e73216298948df6950f2d55",
+  "syncedAt": "2026-12-09T05:43:03.248Z",
+  "overrides": [
+    "automate-me",
+    "ketchup",
+    "make-bot-ui",
+    "no-comments",
+    "poteto-help",
+    "poteto-mode",
+    "recall",
+    "reflect",
+    "setup-pstack",
+    "show-me-your-work"
+  ],
+  "excludedSubpaths": [
+    "*/agents",
+    "poteto-mode/scripts/watch-pr",
+    "statechart/scripts/test"
+  ]
+}

@@ -1,13 +1,41 @@
 ---
 name: automate-anything
-description: "Turn a repeated task into an approved OpenMausBot skill, bot or routine, starting with a real example."
+description: "Turn a repeated task into an approved OpenMausBot skill, bot, Department, or routine in four phases: define the outcome, capture judgment from real examples, design observable feedback, and draft one native change."
 ---
 
 # Automate anything
 
-1. **Define the outcome.** Use the `find-the-goal` skill and obtain a concrete example.
-2. **Capture judgment.** Use the `capture-the-process` skill to separate decisions from clerical steps.
-3. **Design feedback.** Use the `close-the-loop` skill to define the observed output, stopping case and review.
-4. **Choose and review one native change.** Use a skill for reusable judgment, one bot for one owner, or a Department for genuinely distinct ownership boundaries. Add a routine only for a real trigger that needs one. Show the exact diff and enabled state. Wait for the authorized operator before any write.
+Run the first three phases strictly read-only (including no automation, profile, or memory write/propose calls). Start from a real recent example rather than abstract requirements.
 
-The first three phases are read-only, including for automation, profile and memory proposals. Use `skills_list` to resolve each skill by its enabled name rather than guessing sibling paths. If a skill is disabled, missing, or unknown, ask the operator to review it. If no approved way to apply the change is available, deliver only the Markdown design.
+## 1. Define the outcome
+
+Ask: *"What should exist at the end that does not exist now?"* Identify:
+- The recipient and visible proof of completion.
+- The latest representative example and what must not happen.
+- If the operator named a tool instead of an outcome, ask what artifact that tool is meant to produce.
+
+Restate the desired outcome in their words and clarify only what is ambiguous. Keep one owner unless distinct permission boundaries or independent review justify multiple roles.
+
+## 2. Capture judgment and recovery
+
+Review one representative completed run and one exception/failure case. For each judgment call, record:
+- The signal, the decision it changed, who owns that decision, and when to stop and ask the human.
+- Which inputs each actor is permitted to see and which outputs may be shared.
+- Unwritten shortcuts, retry rules, and undo/rollback steps (omit click-by-click transcripts; never include credentials or raw private material).
+
+## 3. Close the loop
+
+Define how the workflow proves it worked and stays safe on repeat runs:
+- Recipient, observable proof at the destination (an acknowledgement is not proof of completion), failure signal, and who owns procedure changes.
+- Before proposing any scheduled or event routine, inspect accessible routines for duplicate ownership. Prefer an event trigger over polling. Record one owner, timezone if scheduled, end condition, pause/rollback path, and quiet no-change output (`NOTHING NEW` with no attachment).
+- For external writes, verify the result at the destination and reconcile uncertain writes before retrying.
+
+## 4. Choose and review one native change
+
+Pick the smallest native OpenMausBot unit that fits:
+- **Skill** for reusable judgment on an existing bot (`writing-for-agents` + `bot-skill-assignment`).
+- **One bot** for one accountable owner (`design-a-maus-bot`).
+- **Department** for genuinely distinct scopes or independent verification (`design-a-maus-department`).
+- **Routine** only when a real trigger needs unattended runs (hand off paused for [Routine rollout](https://github.com/hanh9898/pstack-maus/blob/main/pstack-openmaus/playbooks/routine-rollout.md)).
+
+Show the exact diff and enabled state, and wait for the authorized operator before any write. If no approved write path is available, deliver only the Markdown design.

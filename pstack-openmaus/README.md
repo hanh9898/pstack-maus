@@ -1,10 +1,29 @@
 # pstack OpenMausBot add-on
 
-OpenMausBot-native port of [backnotprop/pstack](https://github.com/backnotprop/pstack) (`poteto-mode`, its playbooks, principles, and skills) plus multi-bot **Department** skills and playbooks for coordinating scoped teams on OpenMausBot. It does not create bots, add rooms, or change access.
+OpenMausBot-native distribution of [backnotprop/pstack](https://github.com/backnotprop/pstack) (`poteto-mode`, its playbooks, principles, and skills) plus multi-bot **Department** skills and playbooks for coordinating scoped teams on OpenMausBot. It does not create bots, add rooms, or change access.
+
+## 3-layer architecture (staying in sync with upstream pstack)
+
+To track upstream `backnotprop/pstack` cleanly over time without merge conflicts:
+
+1. **Upstream passthrough + mechanical transforms (~50 skills + 22 playbooks):** synced automatically from the pinned commit in [upstream-lock.json](upstream-lock.json) via `bun scripts/sync-pstack.ts` (strips `disable-model-invocation`, drops IDE-only/heavy test folders, rewrites sibling links, and adds a 1-line `openmausbot-harness` pointer where needed).
+2. **Minimal file-level overrides (`overrides/`, 10 skills / 14 files):** only skills whose core runtime contract differs fundamentally from an IDE (`poteto-mode`, `poteto-help`, `setup-pstack`, `make-bot-ui`, `reflect`, `recall`, `automate-me`, `show-me-your-work`, `no-comments`, `ketchup`). Upgrading upstream automatically prints an **Override Drift Report** showing if upstream touched any of those 10 skills.
+3. **OpenMausBot-only extensions (zero upstream overlap):** `openmausbot-harness`, 14 `department-*` skills, 13 standalone Department playbooks, and 4 daily-pick skills.
+
+```sh
+# Pull latest upstream backnotprop/pstack, apply overrides, and report any override drift
+bun scripts/sync-pstack.ts --ref main
+
+# Verify skills/ matches upstream-lock.json + overrides/ and run all integrity tests
+bun scripts/sync-pstack.ts --check && bun test
+
+# Sync into local ~/.openmausbot/skills-library/ (rehashes index.json; never enables on bots)
+bun scripts/install-local.ts
+```
 
 ## Set up an existing bot or Department
 
-1. In OpenMausBot Desktop, open **Bot Settings → Skills → Choose folder** for the target bot (or import into `~/.openmausbot/skills-library/skills/`). Select only the skill folders each role needs from [skills/](skills/). Keep supporting files (`playbooks/`, `references/`, `scripts/`, `worker.md`) with their skill. For each daily-pick skill, you need Bun, `SKILL.md`, `scripts/roll-daily-pick.ts`, and `references/creative-decks.md`.
+1. Run `bun scripts/install-local.ts` (or in OpenMausBot Desktop, open **Bot Settings → Skills → Choose folder**). Assign only the skill folders each role needs from [skills/](skills/) (`bot-skill-assignment`). Keep supporting files (`playbooks/`, `references/`, `scripts/`, `worker.md`) with their skill.
 2. Enable `openmausbot-harness` on bots using `poteto-mode` or multi-bot coordination. Run `setup-pstack` once so `~/.agents/pstack-models.md` uses `inherit-parent` (respecting each bot's native OpenMausBot model).
 3. Tell the bot to use `poteto-mode` with `openmausbot-harness` and the named playbook from [playbooks/](playbooks/) when running a Department workflow. OpenMausBot does not auto-register standalone playbooks. Do not use **+ → Import… → Add** for the add-on folder.
 
@@ -14,8 +33,8 @@ Use [the harness guide](docs/harness/openmausbot.md) to choose the matching nati
 
 | Use | Skills |
 |---|---|
-| Translate pstack to native tools | [openmausbot-harness](skills/openmausbot-harness/SKILL.md) |
-| Core workflow & engineering (OpenMausBot-adapted) | [poteto-mode](skills/poteto-mode/SKILL.md), [architect](skills/architect/SKILL.md), [blast-radius](skills/blast-radius/SKILL.md), [tdd](skills/tdd/SKILL.md), [no-comments](skills/no-comments/SKILL.md), [show-me-your-work](skills/show-me-your-work/SKILL.md), [figure-it-out](skills/figure-it-out/SKILL.md), [typescript-best-practices](skills/typescript-best-practices/SKILL.md) |
+| Translate pstack & route Departments | [openmausbot-harness](skills/openmausbot-harness/SKILL.md) |
+| Core workflow & engineering | [poteto-mode](skills/poteto-mode/SKILL.md), [architect](skills/architect/SKILL.md), [blast-radius](skills/blast-radius/SKILL.md), [tdd](skills/tdd/SKILL.md), [no-comments](skills/no-comments/SKILL.md), [show-me-your-work](skills/show-me-your-work/SKILL.md), [figure-it-out](skills/figure-it-out/SKILL.md), [typescript-best-practices](skills/typescript-best-practices/SKILL.md) |
 | Parallel runs & adversarial review | [arena](skills/arena/SKILL.md), [swarm](skills/swarm/SKILL.md), [interrogate](skills/interrogate/SKILL.md) |
 | Context, memory, catch-up & prose | [recall](skills/recall/SKILL.md), [ketchup](skills/ketchup/SKILL.md), [ketchup-video](skills/ketchup-video/SKILL.md), [reflect](skills/reflect/SKILL.md), [correct](skills/correct/SKILL.md), [no-prose](skills/no-prose/SKILL.md), [unslop](skills/unslop/SKILL.md), [technical-writing](skills/technical-writing/SKILL.md), [bro](skills/bro/SKILL.md), [how](skills/how/SKILL.md), [why](skills/why/SKILL.md), [teach](skills/teach/SKILL.md), [in-your-own-words](skills/in-your-own-words/SKILL.md), [sharpen](skills/sharpen/SKILL.md), [reframe](skills/reframe/SKILL.md) |
 | Verification, formal methods & setup | [create-verification-skill](skills/create-verification-skill/SKILL.md), [maintain-verification-skill](skills/maintain-verification-skill/SKILL.md), [create-formal-verification-skill](skills/create-formal-verification-skill/SKILL.md), [maintain-formal-verification-skill](skills/maintain-formal-verification-skill/SKILL.md), [statechart](skills/statechart/SKILL.md), [benchmark-checklist](skills/benchmark-checklist/SKILL.md), [setup-pstack](skills/setup-pstack/SKILL.md), [automate-me](skills/automate-me/SKILL.md), [poteto-help](skills/poteto-help/SKILL.md), [make-bot-ui](skills/make-bot-ui/SKILL.md) |
