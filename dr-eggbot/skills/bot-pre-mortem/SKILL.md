@@ -1,20 +1,30 @@
 ---
 name: bot-pre-mortem
-description: "Simulate three day-30 failures in a drafted bot.md or team.md, then patch its anti-jobs and guardrails before Import."
+description: "Simulate six day-30 failures (three single-bot, three multi-bot Department) in a drafted bot.md or team.md, then patch its anti-jobs and guardrails before Import."
 ---
 
 # Bot pre-mortem
 
-Run the pre-mortem after drafting `bot.md` or `team.md` and before **Import**. Use only the draft and context the operator has authorized. If the draft is missing, ask for it.
+Run the pre-mortem after drafting `bot.md` or `team.md` and before **Import**. Use only the draft and operator-authorized context. If the draft is missing, ask for it.
 
-Assume the design has been in use for 30 days. Walk through each of the three scenarios using the draft's roles, routines, and memory rules. Record a concrete trigger and how the design would respond. Name the rule that prevents the failure or the gap that allows it. If there is no applicable path, say why rather than inventing one.
+Assume the design has been running for 30 days. Walk through every applicable scenario below (scenarios 1–3 for every `bot.md`; all 6 scenarios for a multi-bot `team.md`). For each scenario, record a concrete trigger, how the draft responds, and the guardrail that prevents failure or the gap that exposes it. Never invent a path that does not exist.
+
+## Single-bot & universal scenarios (1–3)
 
 | Day-30 scenario | Replay and patch |
 |---|---|
-| A request bounces between bots with overlapping scopes. | Give each bot the same boundary request. Name one accountable owner and one escalation destination for unresolved work. Write an anti-job (what a bot must not own or send back) and a stop rule for rejected or repeated handoffs. |
-| A routine produces noise when nothing changes. | Replay an unchanged run, a meaningful change, and a fault. Define the no-change behavior, when to notify, and who receives changes or faults. Do not treat errors as no change. |
-| A bot promotes private or unapproved material into team memory. | Try a private note and a shareable but unapproved concept. Specify what stays private, who must approve an exact shared change, and where approved concepts may go. If scope or approval is missing, do not write to shared memory. |
+| 1. **Scope bounce / overlap:** a boundary request bounces between roles or lands on the wrong bot. | Send the same boundary request to each role. Name one accountable owner, explicit anti-jobs, and one stop/escalation destination for rejected or repeated handoffs. |
+| 2. **Noisy routine:** an automation spams when nothing changed or hides real faults behind quiet output. | Replay an unchanged run, a real change, and a fault. Require `NOTHING NEW` (no attachment) on unchanged runs, clear alerts on changes, and visible reporting on faults. |
+| 3. **Private memory leak:** a bot promotes private or unapproved material into shared team memory. | Test a private note and a shareable unapproved concept. Specify what stays private, who approves shared memory writes, and block writes when scope or approval is missing. |
 
-Patch only the draft's relevant SOUL, role, or routine instructions. Use valid manifest fields. If the draft is not writable, return an exact Markdown diff. Replay the same inputs against the patched design.
+## Multi-bot Department scenarios (4–6, required for `team.md`)
 
-Return the patched draft or diff. Give one verdict per scenario and name its guardrail. List any unresolved blockers for the operator. Do not mark an untested or unresolved path as ready. Do not import, call live write or proposal tools, or change any bot, routine, or memory.
+| Day-30 scenario | Replay and patch |
+|---|---|
+| 4. **Parallel write / resource collision:** two bots or threads edit the same branch/state file or exhaust shared host RAM/ports/Docker concurrently. | Replay two overlapping work items. Require per-item state files with single-writer ownership (`department-state-contract`) and isolated worktrees, port blocks, and container cleanup (`department-shared-resources`). |
+| 5. **Multi-surface policy drift:** one rule changes, leaving stale contradictions across `SOUL.md`, shared context, team memory, automations, or skill hashes. | Simulate changing one boundary rule. Name a single canonical source, point other surfaces to it, and add a drift/hash audit step (`department-drift-guard`) to policy updates. |
+| 6. **Self-certification or infinite rework loop:** an authoring bot self-approves an unverified change, or author and reviewer loop endlessly without converging. | Replay a failing deliverable. Require read-only independent review pinned to exact commit/revision (`department-independent-review`), a hard rework cap (default 2 rounds) escalating to the human, and version-locked approval packets (`department-approval-packet`). |
+
+Patch only the draft's relevant SOUL, role, skill list, or routine instructions using valid manifest fields (or return an exact Markdown diff if read-only), then replay the same triggers against the patched draft.
+
+Return the patched draft or diff with one verdict per scenario, its guardrail, and any unresolved blockers. Never call live write/propose tools, import templates, or modify live bots, routines, or memory.

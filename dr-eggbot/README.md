@@ -1,49 +1,50 @@
 # Dr. Eggbot
 
-Dr. Eggbot helps you design a bot or Department in OpenMausBot v0.1.198. It runs without pstack or the OpenMausBot add-on. Dr. Eggbot does not assume it can read private conversations or memory in another Department. It does not assume it can make changes there. The design process comes from [dr-eggbot](https://github.com/wiirhan/dr-eggbot/tree/9978716ff2ee47ea7a144b27c9b8b74df6f85832).
+Dr. Eggbot helps you design a bot or Department in OpenMausBot v0.1.198. It runs standalone without requiring pstack, and pairs cleanly with [pstack-openmaus](../pstack-openmaus/README.md) when you want full engineering and Department workflows. Dr. Eggbot does not assume it can read private conversations or memory in another Department, nor make changes there. The initial design process comes from [dr-eggbot](https://github.com/wiirhan/dr-eggbot/tree/9978716ff2ee47ea7a144b27c9b8b74df6f85832).
 
 ## Add a standalone bot
 
-1. In OpenMausBot Desktop, select **+ → Import…**. Choose the folder that contains [bot.md](bot.md). Check that the preview shows one bot and two healthcheck routines, with no Department or connectors.
+1. In OpenMausBot Desktop, select **+ → Import…**. Choose the folder that contains [bot.md](bot.md). Check that the preview shows one bot, 9 core skills, and two paused healthcheck routines, with no Department or connectors.
 2. Select **Add** to create a standalone bot. The import uses the host's default approval mode. In the bot's approval settings, select **Ask** if you want to approve tool calls explicitly.
-3. Review the skills and enable only the ones you want to use.
+3. Review the 9 bundled skills and enable only the ones you want to use.
 4. All routines start paused. Before enabling one, review its owner, timezone, schedule, and audience. Leave it paused if its skill is disabled.
 
-## Optional pstack integration
+## Optional pstack-openmaus integration
 
-When planning a new bot or Department, Dr. Eggbot asks whether the target should use upstream `poteto-mode`. If so, install pstack separately. Enable [the OpenMausBot harness and only the relevant add-on skills](../pstack-openmaus/README.md) on the target, then verify that the target can use them. Installing these skills does not grant Dr. Eggbot access to the target.
+When planning a new bot or Department, Dr. Eggbot asks whether the target should use the OpenMausBot-adapted `pstack-openmaus` suite (`poteto-mode`, `openmausbot-harness`, and the `department-*` skills/playbooks). If so, enable only the [pstack-openmaus skills](../pstack-openmaus/README.md) each role needs (`bot-skill-assignment`), keep model config on `inherit-parent`, and verify the target can load them. Installing these skills does not grant Dr. Eggbot access to the target.
 
 Both design workflows propose useful routines or explain why none are needed. Setup does not enable proposed routines. Use [Routine rollout](../pstack-openmaus/playbooks/routine-rollout.md) to approve and enable them.
 
-## Ask for a design or memory review
+## Ask for a design, skill audit, or memory review
 
+- To turn a repeated task into a skill, bot, or Department, start with [eggbot-getting-started](skills/eggbot-getting-started/SKILL.md) or [automate-anything](skills/automate-anything/SKILL.md).
 - To design one bot, ask for a [profile or bot template](skills/design-a-maus-bot/SKILL.md).
-- To design or change a Department, ask for a [template or exact diff](skills/design-a-maus-department/SKILL.md).
-- Before importing a new draft, enable the [bot pre-mortem](skills/bot-pre-mortem/SKILL.md) skill and ask it to review the draft. The skill simulates three failures after 30 days of use and patches only the draft.
-- To review shared memory, ask for a [concept review](skills/memory-curation/SKILL.md). Check the approved destination before you retire or reroute a source. Do not create proposals during a dry run.
+- To design or audit a Department (with independent review, state contracts, approval packets, and drift guards), ask for a [template or exact diff](skills/design-a-maus-department/SKILL.md).
+- Before importing a new draft, run [bot-pre-mortem](skills/bot-pre-mortem/SKILL.md) (3 single-bot scenarios + 3 multi-bot Department scenarios) to patch anti-jobs and guardrails on the draft.
+- To trim or standardize assigned skills per role, use [bot-skill-assignment](skills/bot-skill-assignment/SKILL.md).
+- To review shared memory, ask for a [concept review](skills/memory-curation/SKILL.md). Check the approved destination before retiring or rerouting a source, and never call write/propose tools during a dry run.
 
-To update an existing bot or Department, do not import the template again. The operator or authorized Chief applies the smallest approved change in the target scope and checks the result there. The standalone bot does not apply it.
+To update an existing bot or Department, do not import the template again. The operator or authorized Chief applies the smallest approved change in the target scope and verifies the result there.
 
-Healthchecks report findings without making changes. When there is nothing to report, a scheduled result ends with `NOTHING NEW` and includes no attachments. The engine still runs, and the quiet result does not hide host faults. Each report covers only sources the bot can see.
+Healthchecks report findings without making changes. When there is nothing to report, a scheduled result ends with `NOTHING NEW` and includes no attachments. Each report covers only sources the bot can see.
 
-## File disposition from dr-eggbot
+## Bundled skills and disposition from upstream dr-eggbot
 
-| Upstream | OpenMausBot adaptation |
+| Upstream / Skill | OpenMausBot v2.1 adaptation |
 |---|---|
 | `README.md` | This operator guide replaces it. |
 | `LICENSE` | Preserve original [MIT license](LICENSE.md). |
-| `bot/SOUL.md` | Replace with Dr. Eggbot's SOUL inline in [bot.md](bot.md). |
-| `bot/README.md` | The upstream docs mention this file, but the pinned commit does not contain it. No file was copied. |
-| `eggbot-getting-started` | Ask one question at a time and help the operator choose between a bot and a Department. |
-| `automate-anything` | Keep all four phases. The first three are read-only. |
-| `find-the-goal` | Keep outcome-first discovery and verification. |
-| `capture-the-process` | Keep representative examples, judgment calls, and recovery. |
-| `close-the-loop` | Keep feedback; add native triggers, scoped owners, and safe repeats. |
-| `design-a-cindy-bot` | Replace with `design-a-maus-bot` and `design-a-maus-department`. |
-| `transcript-healthcheck` | Keep as an authorized-sources-only report. |
-| `routine-healthcheck` | Keep as a visible-automations-only report without schedule edits. |
-| `routines/transcript-healthcheck.md` | Move to the paused conversation healthcheck in [bot.md](bot.md). |
-| `routines/routine-healthcheck.md` | Move to the paused routine healthcheck in [bot.md](bot.md). |
+| `bot/SOUL.md` | Inline in [bot.md](bot.md). |
+| `eggbot-getting-started` | One question per turn; choose between a skill, one bot, or a Department. |
+| `automate-anything` | Consolidated 4-phase workflow folding `find-the-goal`, `capture-the-process`, and `close-the-loop` (phases 1–3 read-only). |
+| `design-a-maus-bot` | Single-bot `bot.md` or exact profile diff with `pstack-openmaus` + `bot-skill-assignment` integration. |
+| `design-a-maus-department` | Multi-bot `team.md` or exact diff incorporating independent review, state contracts, approval packets, and drift/resource guards. |
+| `bot-pre-mortem` | Expanded to 6 day-30 scenarios (3 universal + 3 multi-bot Department). |
+| `bot-skill-assignment` | Role-scoped skill trimming with default-off rule for newly added library skills. |
+| `memory-curation` | Audit, consolidate, and retire/reroute durable Department concepts (`references/`). |
+| `transcript-healthcheck` | Authorized-sources-only recurring problem report (read-only). |
+| `routine-healthcheck` | Visible-automations-only waste/overlap/stale report (read-only). |
+| `routines/*` | Paused `transcript-healthcheck` and `routine-healthcheck` in [bot.md](bot.md). |
 
 ## Cindy operations and fields
 
