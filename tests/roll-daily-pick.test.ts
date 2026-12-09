@@ -369,7 +369,7 @@ test("standalone CLI discovers the manifest-free add-on when run outside its dir
   expect(result.exitCode).toBe(0);
   expect(JSON.parse(result.stdout.toString()).items[0]).toMatchObject({
     target: "pstack-openmaus",
-    primary_file: expect.stringMatching(/\/pstack-openmaus\/playbooks\/[^/]+\.md$/),
+    primary_file: expect.stringMatching(/\/pstack-openmaus\/(?:playbooks|skills\/[^/]+\/playbooks)\/[^/]+\.md$/),
   });
 });
 
