@@ -5,6 +5,8 @@ description: "Catch the user up on what changed in this chat since their last me
 
 # Ketchup (OpenMausBot)
 
+> **Department scope check:** `ketchup` covers only **this single conversation**. If the user asks to catch up across a multi-bot Department or concurrent teammates/threads, switch to **department-ketchup** (`pstack-openmaus/playbooks/department-executive-ketchup.md`) instead.
+
 Catch the user up on what changed in this chat since the last message they wrote before asking for a catch-up, helping them understand each change — not only where it stands. Then lay out every decision waiting on them so they can decide from your reply alone. Automated notices and teammate/delegated run results are not the user's messages. Assume the user remembers their last message and nothing after it.
 
 Use the **bro** skill's voice, not its task: plain words, short sentences, no jargon, like one person catching up another. Say what changed for the user, not how you did it. Say "the tests pass", not "CI is green". Leave out hashes, file paths, commands, build numbers, and test counts unless the user needs one to act. Call each PR/MR, branch, or teammate by a name the user would know, not an invented label. If a fact needs context to make sense, give the context or leave the fact out.

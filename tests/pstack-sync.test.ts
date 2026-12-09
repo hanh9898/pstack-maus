@@ -10,6 +10,7 @@ import {
   transformUpstreamMarkdown,
   type UpstreamLock,
 } from "../scripts/sync-pstack.ts";
+import { installLocal } from "../scripts/install-local.ts";
 
 const repoRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const addonDir = join(repoRoot, "pstack-openmaus");
@@ -211,5 +212,48 @@ Read [bro](../bro/SKILL.md) and spawn a Cursor generalPurpose subagent.
     } finally {
       rmSync(tmp, { recursive: true, force: true });
     }
+  });
+
+  test("installLocal --check catches drift RED and passes GREEN after install", () => {
+    const tmp = mkdtempSync(join(tmpdir(), "pstack-install-test-"));
+    try {
+      const fakeRepo = join(tmp, "repo");
+      const fakeLib = join(tmp, "lib");
+      const fakeArchive = join(tmp, "archive");
+      mkdirSync(join(fakeRepo, "pstack-openmaus", "skills", "ketchup"), { recursive: true });
+      mkdirSync(join(fakeRepo, "dr-eggbot", "skills", "bot-skill-assignment"), { recursive: true });
+      mkdirSync(join(fakeLib, "skills"), { recursive: true });
+
+      writeFileSync(
+        join(fakeRepo, "pstack-openmaus", "skills", "ketchup", "SKILL.md"),
+        "---\nname: ketchup\ndescription: Single-chat catch-up.\n---\n# Ketchup\n",
+      );
+      writeFileSync(
+        join(fakeRepo, "dr-eggbot", "skills", "bot-skill-assignment", "SKILL.md"),
+        "---\nname: bot-skill-assignment\ndescription: Trim bot skills.\n---\n# Assign\n",
+      );
+      writeFileSync(join(fakeLib, "index.json"), "{}\n");
+
+      const red = installLocal({ repoRoot: fakeRepo, libRoot: fakeLib, check: true });
+      expect(red.drifted).toEqual(["pstack-openmaus:ketchup", "dr-eggbot:bot-skill-assignment"]);
+
+      const applied = installLocal({ repoRoot: fakeRepo, libRoot: fakeLib, backupArchiveDir: fakeArchive });
+      expect(applied.updated).toBe(2);
+
+      const green = installLocal({ repoRoot: fakeRepo, libRoot: fakeLib, check: true });
+      expect(green.drifted).toEqual([]);
+      expect(green.unchanged).toBe(2);
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  test("ketchup redirects Department catch-ups and bot-skill-assignment forbids direct bots.json writes", () => {
+    const ketchupOv = readFileSync(join(addonDir, "overrides", "ketchup", "SKILL.md"), "utf8");
+    expect(ketchupOv).toContain("department-ketchup");
+
+    const assignMd = readFileSync(join(eggbotDir, "skills", "bot-skill-assignment", "SKILL.md"), "utf8");
+    expect(assignMd).toContain("Never edit `~/.openmausbot/bots.json` directly on disk");
+    expect(assignMd).toContain("skill_manage");
   });
 });

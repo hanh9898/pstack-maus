@@ -15,11 +15,12 @@ Assigns which shared library skills each bot loads so every bot stays focused, f
 
 ## Procedure
 
-1. **Read current state.** Inspect each bot's current assigned skills via native settings (`app_settings` `bots.skills` `get` where authorized) and read `~/.openmausbot/skills-library/index.json` to verify which library skills exist and are `approved` with matching `sha256`.
-2. **Map role to skills.** From each bot's profile (`SOUL.md`) and Department split, list only the skills that role genuinely invokes. Separate generic multi-project skills from project-prefixed skills (`<project>-*`) so generic advisers do not accumulate single-project rules.
+1. **Read current state.** Inspect each bot's current assigned skills via native bot/skill settings (`skills_list` for self; live configuration read-only check for teammates) and read `~/.openmausbot/skills-library/index.json` to verify every target skill exists, is `approved`, and matches its `sha256`.
+2. **Map role to skills.** From each bot's profile (`SOUL.md`) and Department split, list only the skills that role genuinely invokes. Separate generic multi-project skills from project-prefixed skills (`<project>-*`) so generic advisers do not accumulate single-project rules. Keep each bot's `SOUL.md` `## Skill` section aligned with its assigned list.
 3. **Enforce default-off for new skills.** When adding a new skill to `~/.openmausbot/skills-library/`, keep it unassigned by default (disabled for all bots). Assign it only to the specific bot(s) the operator explicitly names.
-4. **Apply with approval.** Save each target bot's list via authorized native settings (`app_settings` `bots.skills` `set`, one bot per call) only after operator/Chief approval.
-5. **Notify the Chief.** Inform the Department Chief (`coordinate_bots` or silent handover) so a running Chief does not overwrite the updated assignment with a stale list.
+4. **Apply through native controls only (after approval).** Toggle teammate skills atomically with `skill_manage` (`action: "teammates"`, `changes: [{bot_id, skill_name, on}]`) or your own skills with `skill_manage` (`enable` / `disable`), or Bot Settings → Skills. **Never edit `~/.openmausbot/bots.json` directly on disk** while OpenMausBot Desktop is running: the app holds live tasks, notifications, and cursors in memory and flushes `bots.json` periodically, so disk writes risk data loss or silent overwrite.
+5. **Handle permission or session refusals cleanly.** If the native bot-configuration channel returns `unauthorized` (for example after switching models mid-thread), do not work around it by editing `bots.json`. Stop, report the exact refusal plainly, and provide the concise toggle list for a fresh thread or the Department Chief to apply.
+6. **Notify the Chief.** Inform the Department Chief (silent handover or `coordinate_bots`) after teammate assignments change so a running Chief does not overwrite the updated list.
 
 ## Pitfalls
 
@@ -29,4 +30,4 @@ Assigns which shared library skills each bot loads so every bot stays focused, f
 
 ## Verification
 
-Read back `bots.skills` for every touched bot and verify exact skill names, expected counts, and that untouched bots were not modified.
+Read back live assigned skills for every touched bot and confirm exact skill names, expected counts, `SOUL.md` alignment, and that untouched bots were not modified.

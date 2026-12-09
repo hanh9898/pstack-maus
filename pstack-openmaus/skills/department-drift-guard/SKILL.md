@@ -14,7 +14,7 @@ Every Department policy or role change must be checked across all authorized sur
 2. **Department shared context** compared against its canonical source document.
 3. **Accepted team memory** (`session_search` with `scope: "team"`) for superseded facts that need `propose_team_memory` update or `forget`.
 4. **Automations** (`trigger_info`) for instructions referencing retired owners, schedules, or procedures.
-5. **Shared skills library** (`~/.openmausbot/skills-library/`): valid YAML frontmatter, `sha256` hash parity with `index.json`, intact cross-skill/file references, and zero project-specific rules leaked into generic multi-project skills.
+5. **Shared skills library & upstream sync** (`~/.openmausbot/skills-library/` and local `pstack-maus` checkout if present): valid YAML frontmatter, `sha256` hash parity with `index.json`, intact cross-skill/file references, zero project-specific rules leaked into generic multi-project skills, upstream parity (`bun scripts/sync-pstack.ts --check`), and local library parity (`bun scripts/install-local.ts --check`).
 
 ## Procedure
 
