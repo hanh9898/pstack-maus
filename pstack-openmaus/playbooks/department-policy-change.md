@@ -1,0 +1,9 @@
+# Department policy change
+
+Use this playbook to safely apply an approved rule, role, or shared-skill change across an entire Department without leaving stale contradictory copies behind. You need `department-scope`, `department-knowledge-routing`, `department-drift-guard`, `department-correct`, and `bot-skill-assignment`.
+
+1. **Pick one canonical source.** Classify the change with `department-knowledge-routing` so procedure lives in a skill/playbook, durable shared facts in team memory, and live state in work items — never duplicated as prose across five places.
+2. **Map all five surfaces.** Audit every authorized surface via `department-drift-guard`: affected bots' `SOUL.md`, Department shared context, accepted team memory (`session_search` with `scope: "team"`), visible automations (`trigger_info`), and `~/.openmausbot/skills-library/` (including frontmatter, references, and hashes). Note any surface owned by another Department as `not authorized`.
+3. **Obtain approval on the exact diff.** Present the exact planned edits, target bots/skills, and rollback path to the authorized operator or Chief before calling any tool that modifies profiles, shared memory, skills, or automations.
+4. **Apply and encode the guard.** Apply the approved edits, update library `sha256` hashes, trim any retired skill assignments (`bot-skill-assignment`), and add retired terms or patterns to the Department's automated drift check (`department-correct`) so stale copies cannot creep back.
+5. **Verify from live state.** Run the drift and skill-lint checks and read back live settings (enabled skills, hashes, automation state, shared context) directly. Report verified status, remaining manual steps (such as pasting updated shared context if host-managed), and confirm zero unapproved side changes.

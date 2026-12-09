@@ -2,9 +2,9 @@
 
 **You own the diagnosis from the artifact.**
 
-**Runtime forensics** instruments a live process. In this playbook, read the existing capture without running it again. Use standard tools: DevTools or a trace parser for cpuprofile and `.json.gz`, a text editor for a spindump, or a heap tool for a heapsnapshot.
+**Runtime forensics** instruments a live process. In this playbook, read the existing capture without running it again. Use standard tools: a trace parser for cpuprofile and `.json.gz`, a text editor for a spindump, or a heap tool for a heapsnapshot.
 
-1. Identify the format and load it with the right tool. Parse large artifacts in a subagent (the **principle-guard-the-context-window** skill) and keep the reduced finding in the main thread. Pick each subagent's reasoning level for the job, per the Subagents section.
+1. Identify the format and load it with the right tool. Keep large artifacts out of the main thread (the **principle-guard-the-context-window** skill) by querying with a local script or delegating parsing via `openmausbot-harness`.
 2. Put the trace or heap snapshot into SQLite before you analyze it. Use one row per sample, frame, or node.
 3. Narrow to the cause. Query for the frames that hold the most time and walk the call tree to the hot path. For a leak, follow the retainer chain from the leaked object to a GC root. For a spindump, find the thread stuck on-CPU or blocked and its wait reason.
 4. Attribute to source. Map the hot frame to file, symbol, and line via the artifact's own symbols. A frame with no source mapping is not yet a diagnosis. Resolve the symbols, or say plainly the artifact does not carry them.
