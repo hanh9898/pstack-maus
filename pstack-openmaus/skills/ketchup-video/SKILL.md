@@ -1,30 +1,28 @@
 ---
 name: ketchup-video
-description: "Catch the user up like ketchup, with a short subtitled video of slides for what happened and the waiting calls as text under it. Use when the user asks for a ketchup video."
+description: "Catch the user up like /ketchup, with a short subtitled video of slides for what happened and the waiting calls as text under it. Use for /ketchup-video."
 ---
 
-# Ketchup video (OpenMausBot)
+# Ketchup video
 
-Follow the **ketchup** skill, but show what happened in a short subtitled video instead of its summary and static visuals. Its window starts at the last message the user wrote before asking for the ketchup video, not before any earlier catch-up. Writing and rendering the video outside the repo (in a scratch/working folder) is the one exception to ketchup's read-only rule. When rendering with `ffmpeg` or a video pipeline, pass an ample shell timeout and stay in the foreground until it exits; if saved outside the current working folder, attach it with `attach_file` so it plays inline in chat.
-
-The reply is: ketchup's opening sentence, the embedded/attached video, one line naming any work left that you can do yourself, and the action items. Match option names in text to the names shown in the video. If rendering fails, say so in one line and give only the action items.
+Follow **ketchup**, but show what happened in a short subtitled video instead of its summary and visuals. Its window starts at the last message the user wrote before `/ketchup-video`, not before any earlier `/ketchup`. Writing and rendering the video, outside the repo, is the one exception to its read-only rule. The reply is ketchup's opening sentence, the embedded video, one line naming any work left that you can do yourself, and the action items. When the video shows a call's options, call each option by the name the video gives it. If the render fails, say so in one line and give only the calls.
 
 ## Slides
 
-Use the real screenshots, recordings, diffs, and data the work produced — not the chat's prose about them. Before drawing, write internally the one sentence the user should leave with and one line per slide; drop any slide that does not change what the user knows. Use at most 10 slides (fewer is better). Do not include those planning notes in the reply.
+Use the screenshots, recordings, diffs, and data the work produced, not the chat's prose about them. Before you draw, write the one sentence the user should leave with and one line per slide. Drop each slide that does not change what the user knows. Use at most 10 slides, and fewer is better. Neither note goes in the reply.
 
-Each slide makes one point. Build slides on one consistent picture/visual language, changing it from slide to slide rather than cutting to unrelated layouts. Keep color and shape meanings consistent. Point at what changed with arrows, highlights, and motion. Never make a slide a bullet list, status list, table, or disconnected boxes.
+Each slide makes one point. Build the slides on one picture and change it from slide to slide, rather than cut to an unrelated one. A color or shape means the same thing on every slide. Show the work in pictures, such as how a system works, a PR stack with each PR's state, a before and after of a fix, or options side by side. Point at what changed with arrows, highlights, and motion. A slide is never a bullet list, a status list, a table, or boxes with nothing connecting them.
 
-Keep text minimal: label things directly in plain words, never caption what the picture already shows, and never repeat facts across slides or in the text below. Show status honestly (never mark something done if it still waits on the user). If a visible change has no screenshot, say so on its slide and name what changed. Never invent numbers or fabricate screens.
+Keep text to the minimum. Put each label on the thing it names, in plain words a person would say, not tags like "Tests: pass". Never caption what a picture shows, and never give a fact twice, across slides or in the text under them.
+
+Show what came of each thing the user asked for, and whether it is done, still running, failed, or not checked. Never show something done that still waits on the user. Show any bug found and fixed on the way. If a visible change has no screenshot, say so on its slide and name what changed on screen. Draw only from facts you have. Never invent a number, and never draw a screen you did not capture.
 
 ## Subtitles
 
-Give each slide one short subtitle line (~10 words) stating its point as spoken prose, from only what that slide shows. Explain what the picture means rather than reading out labels. Place the subtitle in a dedicated strip below the slide of uniform height across all slides so it never overlaps the visual, sized to stay readable at chat width.
+Give each slide one short subtitle line, about ten words, that says its point the way you would tell the user, from only what that slide shows. Say what the picture means rather than read out its labels. Put the subtitle in a strip below the slide, the same height on every slide and empty except for the subtitle, so it never covers the slide. Set it small, but readable when the video plays at chat size.
 
 ## Render
 
-Render one silent landscape video (e.g., `.mp4`) with smooth transitions between slides. Build frames directly from the slides (never screen-record) and burn each subtitle into its slide's frames for the slide's entire hold.
+Render one silent landscape video, such as an mp4, with motion between slides. Every frame is the slide itself, edge to edge, above its subtitle strip. Make the frames from the slides, never by recording a screen, and burn each subtitle into its slide's frames so it stays on screen for the slide's whole hold. The hold is the time a slide is fully on screen, not counting the motion into or out of it. Hold each slide long enough to read the words it adds, at least one second for each three words. A slide adds its subtitle and each word that was not on the slide before it, including a label it changes. The first slide adds all its words. Words inside a screenshot do not count.
 
-Hold each slide long enough to read all words it adds: at least 1 second per 3 added words (subtitle + any new/changed labels; slide 1 counts all its words; words inside screenshots do not count).
-
-Before attaching/embedding the video, inspect the rendered file: view one frame per slide at chat size (using your image read tool) to verify legibility and zero overlap, verify each slide's actual hold duration against its added word count, and re-render any slide that fails before sending.
+Before you embed the video, check the rendered file. Look at one frame from each slide at chat size, and check that its subtitle is readable and covers nothing. Measure each hold by matching the file's frames to the slide, not with a still-frame detector, which counts the faint ends of a fade as still. Count the words each slide adds against its measured hold. Fix any slide you cannot read in that time, render again, and check again.

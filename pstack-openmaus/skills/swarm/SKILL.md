@@ -1,15 +1,15 @@
 ---
 name: swarm
-description: "Fan out N parallel workers via OpenMausBot handoffs, threads, or boards, drain them, and return one consolidated report. Use for 'swarm this', parallel coverage, races, gauntlets, and exploration."
+description: "Fan out N parallel workers, drain them, and return one report. Use for /swarm, 'swarm this', or parallel coverage, races, gauntlets, and exploration."
 ---
 
-# Swarm (OpenMausBot)
+# Swarm
 
-Pair with `openmausbot-harness` and honor the active department's scope and approval rules.
+> **OpenMausBot:** pair with `openmausbot-harness`; active Department gates, native handoffs, configured models (`inherit-parent`), and the repository's forge CLI override IDE-specific steps below.
 
 ## Start
 
-Track one checklist entry per phase before launching anything:
+Open a todolist with one entry per phase before launching anything.
 
 1. Frame
 2. Fan out
@@ -19,31 +19,26 @@ Track one checklist entry per phase before launching anything:
 ## Phase A: Frame
 
 1. State the done predicate and the artifact or report the swarm must return.
-2. Choose the shape: partition into disjoint slices, race N workers on identical briefs, or mix both. For a race or mixed shape, declare `first pass`, `rank all`, or `best-of` up front.
-3. Choose the execution path via `openmausbot-harness`:
-   - **Department teammates:** check `list_bots` and delegate with `coordinate_bots` (`thread: "new"` for parallel independent slices).
-   - **Same-bot parallel threads / user-triggered fan-out:** use `start_thread` or `burst` (when the user wants to review and trigger parallel items).
-   - **Team Cloud Board:** use `board_add` only when the user asks to split onto a room board; plan an explicit return to the coordinator thread for synthesis.
-   - **Single-worker fallback:** if parallelism is unavailable or denied, run the slices sequentially yourself and report that they ran serially.
-   Respect each bot's configured model (`inherit-parent` in `~/.agents/pstack-models.md`) unless a model race explicitly assigns distinct models per arm.
-4. Give each writing worker its own writable path or git worktree before fan-out (OpenMausBot handoffs do not auto-provision worktrees). When workers verify or measure commits, every brief names the exact commit SHAs. A measurement brief also names the method (sample count, what one sample is, order). Each worker records both in its result.
+2. Choose the shape. Partition into slices, race N workers on identical briefs, or mix both. For a race or mixed shape, declare `first pass`, `rank all`, or `best-of` before spawning.
+3. Pick the worker model from the `swarm workers` line in the pstack settings file (`~/.cursor/rules/pstack-models.mdc` in Cursor, `~/.claude/rules/pstack-models.md` in Claude Code, `~/.agents/pstack-models.md` in other harnesses). If the file or that line is missing, use `claude-opus-5-5-high-fast`. For `auto` or `inherit-parent`, omit `model` so the workers run on the parent model. If your subagent tool rejects a slug, use the default and say so. If it rejects the default, use the closest valid slug of the same family from its error message or your harness's model list. For a model race, name each arm's model up front. Pick each subagent's reasoning level for the job, per the Subagents section of the **poteto-mode** skill.
+4. Give each worker its own writable output when it writes. When workers verify or measure commits, each brief names the exact SHAs. A measurement brief also names the method (sample count, what one sample is, order). The worker records both in its result.
 
 ## Phase B: Fan out
 
-Launch all N workers with self-contained briefs. Each brief includes: goal, scope, exact slice or race arm, permitted write path (or read-only), how to verify, and exact output shape.
+Spawn all N workers in one message with `subagent_type: generalPurpose`, `environment: "cloud"`, `run_in_background: true`, and the step 3 model, left unset for `auto` or `inherit-parent`. Use `environment: "local"` only when the worker needs access to something on the user's computer.
 
-Worker reports use `PASS`, `ISSUES`, or `BLOCKED` with concrete evidence. A worker that proves a defect reports `ISSUES` and lists every proven defect, not only the first.
+When a worker must start from a non-default pushed branch, pass `cloud_base_branch`.
 
-Once `coordinate_bots` handoffs are accepted, end the turn rather than polling; OpenMausBot resumes the turn as results return. If a worker fails or drops out, follow incident recovery (at most 2 retries if transient) or proceed with N-1 and note the gap.
+**Other harnesses.** These parameters belong to Cursor's `Task` tool, and `environment: "cloud"` runs a Cursor cloud agent. In another harness, use its subagent tool: `Agent` in Claude Code (`subagent_type: general-purpose`), `task` in OpenCode (`subagent_type: general`), `spawn_agent` in Codex. Workers run locally there, so give each one its own worktree or output path. Keep the brief and the model. Drop parameters your tool doesn't have. If your harness has no subagent tool, as in Pi without an extension, run the workers yourself, one after another.
+
+Every brief stands alone. Include the goal, scope, exact slice or race arm, how to verify, and what to report. Reports use `PASS`, `ISSUES`, or `BLOCKED` with evidence. A worker that can prove a defect reports `ISSUES` and lists every issue it can prove, not only the first.
+
+If a worker drops out, proceed with N-1 and note it.
 
 ## Phase C: Aggregate
 
-Read all terminal results. Reject any result that omits the required commit SHAs or measurement method from its brief, and request one focused rework (`rework: true`) or re-run. After a second miss, record a gap — a gap never counts as a pass.
-
-- For **coverage**, every required slice needs a verified result.
-- For a **race**, apply the selection rule declared in Phase A (`first pass`, `rank all`, or `best-of`).
-- Do not paste raw worker dumps into the final reply; link to workspace artifacts for bulk logs.
+Read the terminal results. Drop a result that does not record the SHAs and method its brief names, and respawn that worker once. After a second miss, record a gap. A gap does not count as a pass. For coverage, every required slice needs a result. For a race, apply the selection rule declared up front. Use first pass, rank all, or best-of. Do not paste raw worker dumps.
 
 ## Phase D: Report
 
-Return one consolidated report with a result table, issue one-liners with evidence, any gaps or dropouts, and the race rule when used.
+Return one consolidated in-chat report with a result table, issue one-liners, gaps or dropouts, and the race rule when used.

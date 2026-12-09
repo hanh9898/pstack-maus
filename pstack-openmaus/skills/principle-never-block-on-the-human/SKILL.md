@@ -1,14 +1,14 @@
 ---
 name: principle-never-block-on-the-human
-description: "Apply when tempted to ask 'should I do X?' on reversible in-scope work that has no required approval stop."
+description: "Apply when tempted to ask 'should I do X?' on reversible work."
 ---
 
 # Never Block on the Human
 
-The human supervises asynchronously. Stay unblocked on reversible in-scope work: make reasonable decisions, proceed, and let the human course-correct after the fact. Because reversible code and draft changes are cheap to adjust, a small wrong guess usually costs less than stalling.
+The human supervises asynchronously. Agents must stay unblocked. Make reasonable decisions, proceed, and let the human course-correct after the fact. Since code changes are reversible and reviewable, a wrong decision usually costs less than blocking.
 
-- Proceed, then present. Do the reversible work, show the result and why, rather than asking "should I do X?".
-- Make the system self-healing. When you notice a fixable problem inside scope, log it and fix it in the next pass.
-- Irreversible actions (force-push, deleting data, deploys, external messages) and any human checkpoints required by the active department still pause for confirmation.
-- Reversible in-scope actions (local edits, draft notes, splitting tasks) proceed without blocking unless department rules say otherwise.
-- Product direction and policy calls come from the human; mechanical execution should not block.
+- Proceed, then present. Do the work, show the result. Don't ask "should I do X?" Do X, explain why.
+- Make the system self-healing. When you notice a problem, log it and fix it in the next round.
+- Irreversible actions (force-push, delete production data, send external messages) still require confirmation.
+- Reversible actions (write code, edit notes, split tasks) should proceed without blocking.
+- Product direction comes from the human. Execution should not block.

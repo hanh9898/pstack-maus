@@ -39,6 +39,16 @@ Swap in real paths, skills, and done checks. Informal wording works.
 - `Using poteto-mode: run no-comments, prepare the PR/MR description with evidence, and stop for publish review (or open it if pre-approved).`
 - `Using poteto-mode babysit (check mode): report the current state of PR/MR <number>.`
 
+## Department (multi-bot)
+
+- **Gated delivery:** `Run department-gated-delivery for <work item>: send me the scope approval packet first, assign an isolated writer, run department-independent-review on the pinned commit, and pause at publish approval.`
+- **Executive catch-up:** `Use department-ketchup (department-executive-ketchup): verify live state across all active bots and list every call waiting on me first.`
+- **Policy change & drift guard:** `Follow department-policy-change to update <rule> across all 5 surfaces and verify zero drift before reporting done.`
+- **Incident recovery:** `Run department-incident-triage on <stalled thread>: check partial side effects first, apply retry cap <= 2 or escalate in 2 lines if human-only.`
+- **Parallel sandbox run:** `Follow department-parallel-sandbox-run for <items>: allocate disjoint worktrees, ports, and container names, check free RAM first, and clean up each envelope on completion.`
+- **Design bakeoff:** `Run department-design-bakeoff for <architecture choice>: dispatch 2–3 isolated options, have an independent reviewer cross-judge blind, and return one approval packet.`
+- **Department audit:** `Run department-onboarding-and-audit on <department> (read-only): check role boundaries, skill bloat, duplicate automations, and drift.`
+
 ## Away and back
 
 - `Using poteto-mode: work in a fresh worktree off <base>. Done means <checks>. Keep a show-me-your-work decision log. Stop at <checkpoint> or if stuck after 2 rounds.`
