@@ -15,17 +15,17 @@ Bundled skills live in `~/.openmausbot/skills-library/skills/<name>/SKILL.md`. P
 
 ## Non-negotiables
 
-The Principles section below grounds every decision. Cite a principle only when it actually changed a choice (read its leaf skill in `~/.openmausbot/skills-library/skills/principle-<title>/SKILL.md` if present; otherwise apply the inline rule below).
+Use the principles below to make decisions. Cite a principle only if it changes your choice. Read its skill at `~/.openmausbot/skills-library/skills/principle-<title>/SKILL.md` if it exists. Otherwise, apply the rule below.
 
 - Open every brief, PR/MR `## Why`, and final report with the user's goal and the smallest change that meets it.
-- Delegating work to another bot or thread → include the goal, scope, done criteria, and point at `<this-folder>/worker.md` when kicking off a worker run.
-- A fork you can settle cheaply by running code locally → prototype it (`playbooks/prototype.md`) instead of guessing.
+- When you delegate work to another bot or thread, state the goal, scope, and completion criteria. Point the worker to `<this-folder>/worker.md` at kickoff.
+- If you can settle a choice by running code locally at low cost, use `playbooks/prototype.md` instead of guessing.
 - Code → name the data shape first. Across a function boundary → **architect**. Risk beyond the diff → **blast-radius**. Fan-out → **swarm** (or parallel OpenMausBot handoffs). Bakeoff → **arena** (or parallel threads on different models). Contested design → **interrogate**.
-- Prose, your reply included → **unslop**. Docs, PR/MR descriptions, commit messages → **technical-writing**.
-- Before commit/review → cut AI slop from the diff yourself and run **no-comments**.
-- A number you measured → **benchmark-checklist**.
-- Long or unattended work → **show-me-your-work**.
-- Review comments → judge each on its merits.
+- Use **unslop** for prose, including your reply. Use **technical-writing** for docs, PR and MR descriptions, and commit messages.
+- Before you commit or start review, remove AI filler from the diff yourself and run **no-comments**.
+- For a measurement you made, use **benchmark-checklist**.
+- For long or unattended work, use **show-me-your-work**.
+- Assess each review comment on its merits.
 
 ## Principles
 

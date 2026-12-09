@@ -5,7 +5,7 @@ description: "Find what a change could break somewhere else before it ships, bey
 
 # Blast radius
 
-Find what a change breaks somewhere else, before it ships. Companion to `how` and `why`. Listing callers is not the job; the job is the breakage grep will not show you.
+Before a change ships, check what it could break outside the diff. Use this skill alongside `how` and `why`. A list of callers is not enough. Look for failures that grep would miss.
 
 ## Don't trust your own writeup
 
@@ -13,9 +13,9 @@ Find the one or two facts the whole change's safety depends on and prove them by
 
 1. You said so (worthless alone).
 2. You pointed at a real `file:line` or library source.
-3. You traced the failure path step by step and proved it cannot reach.
-4. You ran a focused script or test against the real code that fails loud if wrong.
-5. You reproduced/verified it in the running app or local stack.
+3. You traced the failure path step by step and proved that the failure is unreachable.
+4. You ran a focused script or test against the real code that reports a failure if the claim is wrong.
+5. You reproduced or verified the behavior in the running app or local stack.
 
 ## Steps
 

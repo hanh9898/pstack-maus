@@ -15,7 +15,7 @@ Use [the harness guide](docs/harness/openmausbot.md) to choose the matching nati
 | Use | Skills |
 |---|---|
 | Translate pstack to native tools | [openmausbot-harness](skills/openmausbot-harness/SKILL.md) |
-| Core pstack workflow (OpenMausBot-adapted) | [poteto-mode](skills/poteto-mode/SKILL.md), [architect](skills/architect/SKILL.md), [blast-radius](skills/blast-radius/SKILL.md), [tdd](skills/tdd/SKILL.md), [no-comments](skills/no-comments/SKILL.md), [show-me-your-work](skills/show-me-your-work/SKILL.md) |
+| Run the core pstack workflow in OpenMausBot | [poteto-mode](skills/poteto-mode/SKILL.md), [architect](skills/architect/SKILL.md), [blast-radius](skills/blast-radius/SKILL.md), [tdd](skills/tdd/SKILL.md), [no-comments](skills/no-comments/SKILL.md), [show-me-your-work](skills/show-me-your-work/SKILL.md) |
 | Check scope and hand off work | [department-scope](skills/department-scope/SKILL.md), [department-handoff](skills/department-handoff/SKILL.md), [principle-guard-the-context-window](skills/principle-guard-the-context-window/SKILL.md) |
 | Learn from shared work | [department-reflect](skills/department-reflect/SKILL.md), [department-knowledge-routing](skills/department-knowledge-routing/SKILL.md), [department-correct](skills/department-correct/SKILL.md) |
 | Gate an automation rollout | [department-routine-gate](skills/department-routine-gate/SKILL.md) |

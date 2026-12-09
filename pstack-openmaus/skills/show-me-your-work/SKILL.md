@@ -21,9 +21,9 @@ Copy `references/decision-log-template.tsv` (the header row) to start a clean lo
 
 ## Logging a row
 
-Write each entry in plain words without filler (`unslop` applies to log text too). Use `scripts/log.sh <logfile> <phase> <decision> <why> <evidence> <result>` (stamps `ts`, writes header on first use, sanitizes tabs/newlines/formula prefixes).
+Write each entry in plain words and apply `unslop`. Run `scripts/log.sh <logfile> <phase> <decision> <why> <evidence> <result>`. The script sets `ts`, adds the header on first use, and sanitizes tabs, newlines, and formula prefixes.
 
-Log meaningful checkpoints only: forks chosen, verified units, pivots/reverts with trigger, blockers surfaced, gates fixed. Skip trivial steps.
+Log decisions, verified units of work, changes of direction or reverts and what prompted them, blockers, and fixed gates. Skip trivial steps.
 
 When resuming an existing log in a new run or thread, read its last rows first and add one `start` row naming the prior `ts` range and current run/thread id.
 
@@ -46,4 +46,4 @@ By default the log is a local working artifact (`decisions.tsv` in the task/work
 
 ## Reviewing the trail
 
-Read top to bottom, follow evidence pointers, spot-check. `column -s$'\t' -t decisions.tsv` renders cleanly in a terminal; GitHub/GitLab render committed TSVs as tables.
+Read the log from top to bottom. Follow the evidence pointers and spot-check the claims. Use `column -s$'\t' -t decisions.tsv` to align the columns in a terminal. GitHub and GitLab display committed TSVs as tables.

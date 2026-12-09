@@ -5,6 +5,6 @@ description: "Sketch types, signatures, and module structure before code, then s
 
 # Architect
 
-Before writing code, trace every system the change touches, then sketch two different shapes for it (types, signatures, module boundaries) and pick the one where each piece of state has one owner, each task has one way to do it, and callers need to know least. Redesign instead of patching if workarounds repeat.
+Before writing code, trace every system the change touches. Sketch two designs that show the types, signatures, and module boundaries. Choose the design with one owner per piece of state, one way to handle each task, and the fewest details callers need to know. If workarounds repeat, redesign instead of adding another patch.
 
-For a large or contested design, compare the options explicitly (tradeoffs and recommendation) and, when available in OpenMausBot, run `arena` or get an independent second opinion via `start_thread` / a reviewer teammate before coding.
+For a large or contested design, compare the tradeoffs and recommend one option. If OpenMausBot offers a review option, use it before coding: run `arena` or get an independent review through `start_thread` or a reviewer teammate.

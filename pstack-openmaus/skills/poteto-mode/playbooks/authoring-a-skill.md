@@ -4,9 +4,9 @@
 
 1. Use your skill-authoring skill: **create-skill** in Cursor (built in), or Anthropic's `skill-creator` elsewhere. With neither, follow the Agent Skills format at agentskills.io.
 2. Validate the skill: frontmatter has `name` and `description`, referenced files exist, cross-skill links resolve.
-3. Test cases if structural. Skip if subjective.
+3. Add test cases for structural requirements. Skip tests for subjective requirements.
 4. Run **Opening a PR**.
 
-When in doubt, delete. Keep only prose that changes a decision. Tell it to do the thing and skip the reason. Explain only when the rule is confusing without one. Match tone to scope. Point at structural sources (types, READMEs, config) per the **encode-lessons-in-structure** principle skill. Delegate to other skills by path. Don't restate. A workflow you keep hitting but isn't captured → propose a new skill.
+When in doubt, delete. Keep only prose that changes a decision. Give direct instructions. Explain a rule only if it would be unclear without a reason. Match the tone to the scope. Cite types, READMEs, or configuration per the **encode-lessons-in-structure** principle skill. Delegate to other skills by path instead of repeating their instructions. If you keep using a workflow that no skill covers, propose a new skill.
 
 **Reply:** summary of the skill, key design decisions, validation notes.
