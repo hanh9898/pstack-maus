@@ -5,7 +5,7 @@ description: "Audit a code diff for useless comments and workaround code using C
 
 # No comments (OpenMausBot)
 
-Audit the diff with a strict fresh-pass perspective, remove useless comments and workarounds, and encode real constraints structurally where possible.
+Review the diff in a separate pass. Remove useless comments and workarounds. Where possible, express real constraints in code rather than comments.
 
 ## Scope
 
@@ -13,7 +13,7 @@ Use the caller's files or diff. Otherwise diff the current branch against the re
 
 ## Steps
 
-1. **Run the Comment Sicko pass:** Read `references/comment-sicko.md` verbatim and audit every changed file/hunk in scope in a dedicated, critical pass (do not rationalize your own earlier edits). Keep edits strictly within scope. If the diff is very large and you have a read-only reviewer teammate or separate thread available via `openmausbot-harness`, you may delegate the read-only pass there with `references/comment-sicko.md` verbatim.
+1. **Run the Comment Sicko pass.** Read `references/comment-sicko.md` verbatim. Audit every changed file and hunk in scope without defending your earlier edits. Keep edits strictly within scope. If the diff is very large, you may delegate the read-only pass to a read-only reviewer teammate or a separate thread through `openmausbot-harness`, if available. Give the reviewer `references/comment-sicko.md` verbatim.
 2. **Triage every finding:**
    - Reject application-code edits outside scope, exception-protected deletions, or misstated `MUST KILL` reasons.
    - Keep a comment only with concrete proof that it explains an external constraint we cannot change.

@@ -21,17 +21,17 @@ Bundled skills live in `~/.openmausbot/skills-library/skills/<name>/SKILL.md`. A
 
 ## Non-negotiables
 
-The Principles below ground every decision. Cite a principle only when it actually changed a choice (read its leaf skill `principle-<title>` if needed).
+Use the principles below to make decisions. Cite a principle only if it changes your choice. Read its `principle-<title>` skill if needed.
 
 - Open every brief, PR/MR `## Why`, and final report with the user's goal and the smallest change that meets it.
-- Delegating work to another bot or thread → include goal, scope, done criteria, isolated writable path (or read-only), and point at `<this-folder>/worker.md` for worker runs.
-- A fork you can settle cheaply by running code locally → prototype it (`playbooks/prototype.md`) instead of guessing.
+- When you delegate work to another bot or thread, state the goal, scope, and completion criteria. Give the worker an isolated writable path or specify read-only access. Point the worker to `<this-folder>/worker.md` for worker runs.
+- If you can settle a choice by running code locally at low cost, use `playbooks/prototype.md` instead of guessing.
 - Code → name the data shape first. Across a function boundary → **architect**. Risk beyond the diff → **blast-radius**. Parallel fan-out → **swarm** (or `department-handoff`). Competing approaches → **arena** (or `department-arena`). Adversarial bug hunt → **interrogate** (or `department-independent-review`).
-- Prose, your reply included → **unslop**. Docs, PR/MR descriptions, commit messages → **technical-writing**.
-- Before commit/review → cut AI slop from the diff yourself and run **no-comments**.
-- A number you measured → **benchmark-checklist**.
-- Long or unattended work → **show-me-your-work**.
-- Review comments → judge each on its merits.
+- Use **unslop** for prose, including your reply. Use **technical-writing** for docs, PR and MR descriptions, and commit messages.
+- Before you commit or start review, remove AI filler from the diff yourself and run **no-comments**.
+- For a measurement you made, use **benchmark-checklist**.
+- For long or unattended work, use **show-me-your-work**.
+- Assess each review comment on its merits.
 
 ## Principles
 
