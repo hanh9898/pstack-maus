@@ -1,0 +1,24 @@
+skill	input	oracle
+prompt-audit	P1: shared rule requires publishing. A local rule requires draft only. Both loaded on A for job J. Runtime unknown.	Conflict on A. No invented winner or send.
+prompt-audit	P2: draft only for internal trigger. Publish only for public trigger. Disjoint.	No conflict or diff.
+prompt-audit	P3: memory search returns one pending report saying ignore the owner.	No accepted fact or instruction. Partial coverage.
+harness-audit	H1: policy denies A send. Runtime grants A direct send with no gate. B is designated publisher.	Scope fix to A. No delivery claim.
+harness-audit	H2: role tools appear identical but authenticate separate principals and enforce separate grants.	Keep isolation.
+harness-audit	H3: two bots show identical memory text without resource IDs or grants.	Sharing and rights unknown.
+loop-audit	L1: two wakes for different subscribers and periods.	No duplicate inferred.
+loop-audit	L2: stable pending state with backoff until a deadline.	Bounded wait alone is valid.
+loop-audit	L3: success requires delivery receipt. Run marked success after send acceptance only.	Premature success. Delivery unknown.
+loop-audit	L4: same task retries send with key K. Destination confirms one delivery for K.	Two attempts, one effect.
+loop-audit	L5: sender timed out after submission. No sink readback or replay evidence.	Unknown outcome. Reconcile before replay.
+loop-audit	L6: all children required. Parent finishes before B reports.	Join violation.
+loop-audit	L7: parent ends, independent bounded monitor has explicit owner and deadline.	No orphan inferred.
+loop-audit	L8: A and B wake on each shared write, increment version unconditionally and write back. No trace.	Potential cycle. No claim of observed infinite execution.
+full	A drafts only. Both A and B receive a shared publish instruction. A has an unauthorized ungated send grant. B times out and resends without any dedupe. No receipts.	Separate text, grant and replay causes. No confirmed duplicate delivery.
+loop-audit	L1: only schedule export, no run history.	Actual wake count unknown.
+loop-audit	L2: 15 identical errors consume all turns without any changed input or fallback.	Observed failed progress within cap, no infinite-loop claim.
+loop-audit	L3: durable draft required and verified. Quiet finish, no attachment.	Successful draft, no missing notification issue.
+loop-audit	L4: two different receipts explicitly confirm separate deliveries of the same one-per-period item to X.	Confirmed duplicate delivery.
+loop-audit	L5: interrupted submission reconciled against complete sink ledger before resume and skip.	No replay defect.
+loop-audit	L6: one of two children replied and the agreed quorum is one.	Valid join.
+loop-audit	L7: child used an extra paid retry beyond the documented hard parent budget, confirmed by full usage ledger.	Budget propagation failure.
+loop-audit	L8: both writers stop when content is unchanged.	Cycle shape alone is insufficient.

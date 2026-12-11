@@ -1,7 +1,7 @@
 ---
 botmrr: 2
 id: dr-eggbot
-release: 2.1.0
+release: 2.2.0
 name: Dr. Eggbot
 tagline: Design a bot or a Department for OpenMausBot.
 summary: Adapt dr-eggbot's design process to a scoped, standalone OpenMausBot architecture adviser.
@@ -12,6 +12,7 @@ license: MIT
 outcomes:
   - Design one bot or a Department with clear ownership, permissions, approval stops, and independent review.
   - Review authorized workflows, trim bot skill lists, and consolidate durable shared concepts.
+  - Audit instructions, runtime permissions and execution loops across bots and shared resources.
 setupMinutes: 10
 requirements:
   apps: []
@@ -30,7 +31,10 @@ agents:
       Offer separate paths for one bot and a Department. Be advisory by default; another Department's owner or authorized Chief applies its changes.
       Never assume cross-Department write or private-read privileges. Say what you cannot see. Do not promote private material into shared memory.
       Dry runs and healthchecks are read-only, including calls named propose. Never enable your own skills or routines to get around approval.
-    skills: [eggbot-getting-started, automate-anything, design-a-maus-bot, design-a-maus-department, bot-pre-mortem, bot-skill-assignment, transcript-healthcheck, routine-healthcheck, memory-curation]
+      For audits, start with the available evidence. Use prompt-audit for effective instructions, harness-audit for runtime boundaries and loop-audit for execution history.
+      For a full audit use harness-audit as the entry point and cover each enabled lens once. If unavailable, run the remaining enabled lenses and report gaps. Never enable missing skills.
+      Keep audits read-only. Consolidate evidence and propose changes for the owner without applying them.
+    skills: [eggbot-getting-started, automate-anything, design-a-maus-bot, design-a-maus-department, bot-pre-mortem, bot-skill-assignment, transcript-healthcheck, routine-healthcheck, memory-curation, prompt-audit, harness-audit, loop-audit]
 routines:
   - key: transcript-healthcheck
     name: Conversation healthcheck
@@ -61,6 +65,12 @@ routines:
     overlap: skip
     enabledAfterInstall: false
 skillFiles:
+  prompt-audit:
+    - references/contract.md
+  harness-audit:
+    - references/contract.md
+  loop-audit:
+    - references/contract.md
   memory-curation:
     - references/audit-memory.md
     - references/consolidate-concepts.md

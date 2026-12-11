@@ -4,9 +4,9 @@ Dr. Eggbot helps you design a bot or Department in OpenMausBot v0.1.198. It runs
 
 ## Add a standalone bot
 
-1. In OpenMausBot Desktop, select **+ → Import…**. Choose the folder that contains [bot.md](bot.md). Check that the preview shows one bot, 9 core skills, and two paused healthcheck routines, with no Department or connectors.
+1. In OpenMausBot Desktop, select **+ → Import…**. Choose the folder that contains [bot.md](bot.md). Check that the preview shows one bot, 12 bundled skills, and two paused healthcheck routines, with no Department or connectors.
 2. Select **Add** to create a standalone bot. The import uses the host's default approval mode. In the bot's approval settings, select **Ask** if you want to approve tool calls explicitly.
-3. Review the 9 bundled skills and enable only the ones you want to use.
+3. Review the 12 bundled skills and enable only the ones you want to use.
 4. All routines start paused. Before enabling one, review its owner, timezone, schedule, and audience. Leave it paused if its skill is disabled.
 
 ## Optional pstack-openmaus integration
@@ -28,9 +28,25 @@ To update an existing bot or Department, do not import the template again. The o
 
 Healthchecks report findings without making changes. When there is nothing to report, a scheduled result ends with `NOTHING NEW` and includes no attachments. Each report covers only sources the bot can see.
 
+## Run a read-only audit
+
+Enable just the lenses you need. For the combined workflow enable all three. No pstack dependency, new routine or connector is required. For an existing bot, add the individual skill folders with their references and review their assignments. Importing the whole template creates a separate copy.
+
+| Request | Use |
+|---|---|
+| Which instructions apply when a routine wakes this bot? | [prompt-audit](skills/prompt-audit/SKILL.md) |
+| Who can publish or write shared memory, and under which identity? | [harness-audit](skills/harness-audit/SKILL.md) |
+| Why did the same task run twice after a timeout? | [loop-audit](skills/loop-audit/SKILL.md) |
+
+Try this with an authorized export.
+
+> Run a full audit for bots A and B over the last seven days in Asia/Ho_Chi_Minh. Trace the morning report from shared instructions through permission checks and retries. Separate configured access, actual calls and confirmed deliveries. Give one proposed fix per cause and a test for each. Leave everything unchanged.
+
+For a focused review name a shared resource, memory, routine, model migration or change since a baseline. Missing logs limit conclusions. Do not supply secrets or private conversations. Use routine-healthcheck for periodic triage and memory-curation for deciding where concepts belong.
+
 ## Bundled skills and disposition from upstream dr-eggbot
 
-| Upstream / Skill | OpenMausBot v2.1 adaptation |
+| Upstream / Skill | OpenMausBot v2.2 adaptation |
 |---|---|
 | `README.md` | This operator guide replaces it. |
 | `LICENSE` | Preserve original [MIT license](LICENSE.md). |
@@ -44,6 +60,9 @@ Healthchecks report findings without making changes. When there is nothing to re
 | `memory-curation` | Audit, consolidate, and retire/reroute durable Department concepts (`references/`). |
 | `transcript-healthcheck` | Authorized-sources-only recurring problem report (read-only). |
 | `routine-healthcheck` | Visible-automations-only waste/overlap/stale report (read-only). |
+| `prompt-audit` | Local extension for instruction precedence, context and tool wording. |
+| `harness-audit` | Local extension for runtime bindings, capability and model review. |
+| `loop-audit` | Local extension for state transitions, retries, joins and feedback. |
 | `routines/*` | Paused `transcript-healthcheck` and `routine-healthcheck` in [bot.md](bot.md). |
 
 ## Cindy operations and fields

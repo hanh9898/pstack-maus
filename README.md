@@ -4,7 +4,7 @@ This repository contains two separate products for [OpenMausBot v0.1.198](https:
 
 | Product | How to use it |
 |---|---|
-| [Dr. Eggbot](dr-eggbot/README.md) | Import the `dr-eggbot/` folder as one standalone bot to design bots, Departments, and routines or review memory. It does not need pstack. |
+| [Dr. Eggbot](dr-eggbot/README.md) | Import the `dr-eggbot/` folder as one standalone bot to design bots and Departments, review memory and routines, or audit instructions, runtime permissions and execution loops. It does not need pstack. |
 | [pstack OpenMausBot add-on](pstack-openmaus/README.md) | Install [pstack](https://github.com/backnotprop/pstack) separately, then add the OpenMausBot harness, skills, and playbooks you need to an existing bot. This is not a bot or Department template. |
 
 ## Existing installs
