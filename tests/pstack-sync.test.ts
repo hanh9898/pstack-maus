@@ -92,6 +92,24 @@ describe("pstack-openmaus 3-layer integrity", () => {
     }
   });
 
+  test("department-reflect wraps the canonical reflect without shipping a transcript collector", () => {
+    const wrapperDir = join(addonDir, "skills", "department-reflect");
+    const wrapper = readFileSync(join(wrapperDir, "SKILL.md"), "utf8");
+    expect(readdirSync(wrapperDir)).toEqual(["SKILL.md"]);
+    expect(wrapper).toContain("Read-only wrapper over **reflect**");
+    expect(wrapper).toContain("Run reflect per conversation");
+    expect(wrapper).toContain("own permitted scope");
+    expect(wrapper).toContain("evidence/coverage receipt");
+    expect(wrapper).toContain("recorded as a gap");
+    expect(wrapper).toContain("avoid calling this wrapper recursively");
+    expect(wrapper).toContain("Wait for approval");
+    const reflect = readFileSync(join(addonDir, "skills", "reflect", "SKILL.md"), "utf8");
+    expect(reflect).toEqual(readFileSync(join(addonDir, "overrides", "reflect", "SKILL.md"), "utf8"));
+    const playbook = readFileSync(join(addonDir, "playbooks", "department-reflect-to-creative-upgrade.md"), "utf8");
+    expect(playbook).toContain("wrapper over `reflect`");
+    expect(playbook).not.toContain("collector");
+  });
+
   test("no broken relative Markdown links in README files and dr-eggbot/bot.md matches disk", () => {
     for (const base of [addonDir, eggbotDir]) {
       const readme = readFileSync(join(base, "README.md"), "utf8");
