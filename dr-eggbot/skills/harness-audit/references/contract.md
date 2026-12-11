@@ -17,6 +17,12 @@ Record only relevant fields. Leave missing values unknown. Build a compact table
 
 For a shared change list all confirmed consumers, versions and unexamined scopes. Prefer a binding-level change for one affected bot. If unknown consumers could be broken, flag the shared edit and name the checks needed first. Protect authenticated access boundaries, staleness checks, approvals, safety review, tests, required UI behavior, deterministic validation, human decisions, measured wins and precise steps for fragile operations.
 
+## Embedded checks
+
+When a design, assignment, automation, memory or pre-mortem step asks for a specific check, stay inside its scope. Healthchecks may only refer a finding for a future review. Use the caller's existing sanitized evidence and applicable rules only. Load this contract once for matching versions. Work in the same conversation, never call back into the originating skill or chain to another audit. Do not open other bots, invoke workers or acquire additional data. A simulated draft shows declared intent only.
+
+Return one finding per distinct cause inline, no separate report or full evaluation plan. Include the rule ID, affected binding, safe evidence reference, confidence or gap, and one check that could disprove it. If clear, return a brief scoped verdict. The caller owns the decision and output format. Reuse unchanged results across stages. When a draft changes, recheck only affected rules and consumers. No audit result authorizes a write. End the embedded check here.
+
 ## Combining audits
 
 For a full audit, use the enabled prompt-audit, harness-audit and loop-audit instructions once each in the same context. Resolve by enabled name through the host. Do not invoke this routing step recursively. If missing, disabled or inaccessible, skip that lens and declare partial coverage. For a focused request run just the requested lens. For a shared resource, memory, routine, model migration or incremental review, restrict the inventory to the selected surface plus affected bindings. For incremental work state the baseline and recheck changed dependencies.

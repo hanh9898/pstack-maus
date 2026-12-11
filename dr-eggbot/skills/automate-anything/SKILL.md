@@ -28,7 +28,9 @@ Review one representative completed run and one exception/failure case. For each
 Define how the workflow proves it worked and stays safe on repeat runs:
 - Recipient, observable proof at the destination (an acknowledgement is not proof of completion), failure signal, and who owns procedure changes.
 - Before proposing any scheduled or event routine, inspect accessible routines for duplicate ownership. Prefer an event trigger over polling. Record one owner, timezone if scheduled, end condition, pause/rollback path, and quiet no-change output (`NOTHING NEW` with no attachment).
-- For external writes, verify the result at the destination and reconcile uncertain writes before retrying.
+- For external writes, specify how the owner verifies the destination and reconciles uncertain outcomes before retrying.
+
+At the end of phase 3, use an embedded check only if the examples leave a decision unresolved. For an uncertain write or repeat wake, use `loop-audit` L1/L4/L5 to distinguish attempt, effect and recovery. For conflicting ownership or authority, use `harness-audit` H1 on the relevant binding. Carry the resulting stop condition and evidence into phase 4. Leave an ambiguous external outcome for reconciliation. Never replay it to gather evidence.
 
 ## 4. Choose and review one native change
 

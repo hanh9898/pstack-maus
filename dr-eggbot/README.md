@@ -44,9 +44,25 @@ Try this with an authorized export.
 
 For a focused review name a shared resource, memory, routine, model migration or change since a baseline. Missing logs limit conclusions. Do not supply secrets or private conversations. Use routine-healthcheck for periodic triage and memory-curation for deciding where concepts belong.
 
+### How other workflows use the audits
+
+| Workflow | When an audit helps | What comes back |
+|---|---|---|
+| Getting started | An existing problem is already clear | Go straight to the matching review. Ordinary onboarding stays short. |
+| Automate anything | Completion or ownership is unclear in a real example | One recovery condition or ownership check before choosing the change |
+| Bot and Department design | A proposed change affects instructions, permissions or handoffs | A scoped check beside the affected field. New drafts carry open risks into pre-mortem. |
+| Pre-mortem | An applicable scenario has an unresolved guard | An explanation inside that scenario's verdict |
+| Skill assignment | Removing a skill might break a dependency or change access | Keep the disputed dependency visible for review |
+| Memory curation | A concept changes authority, audience or downstream wake behavior | Flag the disputed entry before merging |
+| Conversation and routine healthchecks | A recurring fault or actionable scheduling issue appears | Suggest a follow-up using existing evidence. No nested audit runs. |
+
+For example, when a report times out after submission, the automation workflow can check recovery against the supplied example, then include a reconciliation step in its draft. It will not retry the submission. A missing audit limits that check only. A full audit remains an explicit request.
+
+For existing installations, review the updated Architect instructions in [bot.md](bot.md) and update the workflow skills as well as the three audit folders. Preserve local profile edits, assignments and schedules.
+
 ## Bundled skills and disposition from upstream dr-eggbot
 
-| Upstream / Skill | OpenMausBot v2.2 adaptation |
+| Upstream / Skill | OpenMausBot v2.3 adaptation |
 |---|---|
 | `README.md` | This operator guide replaces it. |
 | `LICENSE` | Preserve original [MIT license](LICENSE.md). |

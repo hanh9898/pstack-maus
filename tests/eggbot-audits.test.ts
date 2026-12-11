@@ -56,3 +56,48 @@ test("the audit skills work from the manifest alone, without sibling paths", () 
   expect(manifest.agents[0].skills.length).toBe(12);
   expect(new Set(manifest.routines.map((r:any)=>r.key))).toEqual(new Set(["transcript-healthcheck","routine-healthcheck"]));
 });
+
+const routes: Record<string, string[]> = {
+  "eggbot-getting-started": names,
+  "automate-anything": ["loop-audit", "harness-audit"],
+  "design-a-maus-bot": names,
+  "design-a-maus-department": names,
+  "bot-pre-mortem": names,
+  "bot-skill-assignment": ["prompt-audit", "harness-audit"],
+  "memory-curation": names,
+  "routine-healthcheck": ["loop-audit", "harness-audit"],
+  "transcript-healthcheck": names,
+};
+
+test("each original workflow routes only to bundled audit names", () => {
+  expect(Object.keys(routes).sort()).toEqual(manifest.agents[0].skills.filter((n:string)=>!names.includes(n)).sort());
+  for (const [skill, expected] of Object.entries(routes)) {
+    const body = read("skills/" + skill + "/SKILL.md");
+    const targets = new Set(Array.from(body.matchAll(/`([a-z-]+-audit)`/g), m => m[1]));
+    expect(targets).toEqual(new Set(expected));
+    expect(body).not.toContain("../");
+  }
+});
+
+test("embedded checks have a bounded return path and a disabled fallback", () => {
+  const soul = manifest.agents[0].soul;
+  expect(soul).toContain("skills_list");
+  expect(soul).toContain("unknown");
+  expect(soul).toContain("once per");
+  const contract = read("skills/harness-audit/references/contract.md");
+  expect(contract).toContain("## Embedded checks");
+  expect(contract).toContain("never call back");
+  expect(contract).toContain("one finding");
+  expect(contract).toContain("no separate report");
+});
+
+test("scheduled healthchecks keep quiet runs and leave deeper checks to the operator", () => {
+  for (const {key,prompt} of manifest.routines) {
+    const body = read("skills/" + key + "/SKILL.md");
+    expect(prompt).toContain("Only run the " + key);
+    expect(body).toContain("referral only");
+    expect(body).toContain("NOTHING NEW");
+    expect(body).toContain("no attachment");
+    expect(body).toContain("no extra reads");
+  }
+});
