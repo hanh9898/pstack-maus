@@ -248,6 +248,43 @@ Read [bro](../bro/SKILL.md) and spawn a Cursor generalPurpose subagent.
     }
   });
 
+  test("syncPstack reapplies Scout, then finish without replacing the rest of the upstream skill", () => {
+    const tmp = mkdtempSync(join(tmpdir(), "pstack-idempotency-test-"));
+    try {
+      const sourceDir = join(tmp, "upstream");
+      const fakeAddon = join(tmp, "addon");
+      const skill = "principle-make-operations-idempotent";
+      const sourceSkill = join(sourceDir, "skills", skill);
+      const installed = join(fakeAddon, "skills", skill, "SKILL.md");
+      const upstream = "Derive each step from the state that exists, not from what the previous run meant to do. Read the current state, compare it to the goal, and apply only the difference.";
+      const approved = "Scout: read the target. Already correct? Stop. Unknown? Don't write. Finisher: apply only the difference, conditional on the state you saw; if it changed, scout again.";
+      const doc = (paragraph: string) => `# Make Operations Idempotent\n\nBefore.\n\n${paragraph}\n\nAfter.\n`;
+      const opts = { addonDir: fakeAddon, sourceDir };
+      mkdirSync(sourceSkill, { recursive: true });
+      mkdirSync(fakeAddon);
+      writeFileSync(join(fakeAddon, "upstream-lock.json"), readFileSync(join(addonDir, "upstream-lock.json")));
+      writeFileSync(join(sourceSkill, "SKILL.md"), doc(upstream));
+      writeFileSync(join(sourceSkill, "notes.md"), doc(upstream));
+
+      syncPstack(opts);
+      expect(readFileSync(installed, "utf8")).toBe(doc(approved));
+      expect(readFileSync(join(fakeAddon, "skills", skill, "notes.md"), "utf8")).toBe(doc(upstream));
+      expect(syncPstack({ ...opts, check: true }).checkDiffs).toEqual([]);
+
+      writeFileSync(join(sourceSkill, "SKILL.md"), doc(approved));
+      syncPstack(opts);
+      expect(readFileSync(installed, "utf8")).toBe(doc(approved));
+
+      for (const input of ["", doc("Different upstream wording."), doc(`${upstream}\n\n${upstream}`)]) {
+        writeFileSync(join(sourceSkill, "SKILL.md"), input);
+        expect(() => syncPstack(opts)).toThrow("expected one idempotency guidance paragraph");
+        expect(readFileSync(installed, "utf8")).toBe(doc(approved));
+      }
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
   test("installLocal --check catches drift RED and passes GREEN after install", () => {
     const tmp = mkdtempSync(join(tmpdir(), "pstack-install-test-"));
     try {
