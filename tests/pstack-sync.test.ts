@@ -92,6 +92,15 @@ describe("pstack-openmaus 3-layer integrity", () => {
     }
   });
 
+  test("department-handoff requires same-turn work for small authorized reads or edits under 2 minutes", () => {
+    const handoff = readFileSync(join(addonDir, "skills", "department-handoff", "SKILL.md"), "utf8");
+    const fastPath = handoff.split(/^## /m).find((section) => section.startsWith("Single-Hop Fast Path\n"));
+    expect(fastPath).toContain("the current bot can finish a small read or edit task in under 2 minutes with its existing permissions");
+    expect(fastPath).toContain("do not open a `coordinate_bots` handoff");
+    expect(fastPath).toContain("Complete the task and return the result in the same turn");
+    expect(fastPath).toContain("replies with the version and file path in the same turn, without calling `coordinate_bots`");
+  });
+
   test("department-reflect wraps the canonical reflect without shipping a transcript collector", () => {
     const wrapperDir = join(addonDir, "skills", "department-reflect");
     const wrapper = readFileSync(join(wrapperDir, "SKILL.md"), "utf8");
