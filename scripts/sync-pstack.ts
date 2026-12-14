@@ -56,6 +56,12 @@ export const HARNESS_BANNER =
 const HARNESS_TRIGGER_RE =
   /\b(Cursor|Claude Code|Codex|subagent|generalPurpose|poteto-agent|AskQuestion|TodoWrite|gh pr|agent-transcripts|pstack-models|cursor-team-kit|scripts\/watch-pr)\b|\/loop\b|\/deslop\b/;
 
+const IDEMPOTENCY_SKILL_PATH = "principle-make-operations-idempotent/SKILL.md";
+const UPSTREAM_IDEMPOTENCY_PARAGRAPH =
+  "Derive each step from the state that exists, not from what the previous run meant to do. Read the current state, compare it to the goal, and apply only the difference.";
+const SCOUT_THEN_FINISH_PARAGRAPH =
+  "Scout: read the target. Already correct? Stop. Unknown? Don't write. Finisher: apply only the difference, conditional on the state you saw; if it changed, scout again.";
+
 export function stripDisableModelInvocation(markdown: string): string {
   const m = markdown.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/);
   if (!m) return markdown;
@@ -96,6 +102,15 @@ export function transformUpstreamMarkdown(markdown: string, isSkillMd: boolean):
   out = rewriteSiblingLinks(out);
   out = injectHarnessBannerIfNeeded(out);
   return out.endsWith("\n") ? out : `${out}\n`;
+}
+
+function applyIdempotencyGuidance(markdown: string): string {
+  const parts = markdown.split(/(\r?\n\r?\n|\r?\n$)/);
+  const matches = parts.filter((part) => part === UPSTREAM_IDEMPOTENCY_PARAGRAPH || part === SCOUT_THEN_FINISH_PARAGRAPH);
+  if (matches.length !== 1) {
+    throw new Error(`${IDEMPOTENCY_SKILL_PATH}: expected one idempotency guidance paragraph; review the Scout, then finish adaptation against upstream.`);
+  }
+  return parts.map((part) => part === UPSTREAM_IDEMPOTENCY_PARAGRAPH ? SCOUT_THEN_FINISH_PARAGRAPH : part).join("");
 }
 
 function isExcluded(skillRelPath: string, excludedSubpaths: string[]): boolean {
@@ -207,6 +222,7 @@ export function syncPstack(opts: SyncOptions): SyncResult {
 
     const stagedRoot = mkdtempSync(join(tmpdir(), "pstack-staged-"));
     let overriddenFiles = 0;
+    let adaptedIdempotencySkill = false;
 
     try {
       for (const skill of upstreamSkillNames) {
@@ -223,7 +239,12 @@ export function syncPstack(opts: SyncOptions): SyncResult {
           if (rel.endsWith(".md")) {
             const raw = readFileSync(srcFile, "utf8");
             const transformed = transformUpstreamMarkdown(raw, rel === "SKILL.md");
-            writeFileSync(dstFile, transformed, "utf8");
+            if (skillRel === IDEMPOTENCY_SKILL_PATH) {
+              writeFileSync(dstFile, applyIdempotencyGuidance(transformed), "utf8");
+              adaptedIdempotencySkill = true;
+            } else {
+              writeFileSync(dstFile, transformed, "utf8");
+            }
           } else {
             copyFileSync(srcFile, dstFile);
             const mode = lstatSync(srcFile).mode;
@@ -244,6 +265,10 @@ export function syncPstack(opts: SyncOptions): SyncResult {
             overriddenFiles++;
           }
         }
+      }
+
+      if (!adaptedIdempotencySkill) {
+        throw new Error(`Missing upstream ${IDEMPOTENCY_SKILL_PATH}; review the Scout, then finish adaptation against upstream.`);
       }
 
       const checkDiffs: string[] = [];
