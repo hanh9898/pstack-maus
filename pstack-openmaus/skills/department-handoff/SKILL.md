@@ -9,7 +9,7 @@ description: "Hand off or resume a task once, with one accountable bot, an assig
 
 If the current bot can finish a small read or edit task in under 2 minutes with its existing permissions, do not open a `coordinate_bots` handoff. Complete the task and return the result in the same turn.
 
-This fast path does not apply when an active playbook or skill requires a different bot, such as a [gated-delivery specialist](../../playbooks/department-gated-delivery.md) or an [independent reviewer](../department-independent-review/SKILL.md).
+This fast path does not apply when an active playbook or skill requires a different bot, such as a specialist required by the `department-gated-delivery` playbook or an [independent reviewer](../department-independent-review/SKILL.md).
 
 Example: Asked to confirm a version in a README it can already read, the bot opens the README and replies with the version and file path in the same turn, without calling `coordinate_bots`.
 

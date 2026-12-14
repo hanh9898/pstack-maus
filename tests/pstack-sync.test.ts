@@ -100,10 +100,11 @@ describe("pstack-openmaus 3-layer integrity", () => {
     expect(fastPath).toContain("do not open a `coordinate_bots` handoff");
     expect(fastPath).toContain("Complete the task and return the result in the same turn");
     expect(fastPath).toContain("This fast path does not apply when an active playbook or skill requires a different bot");
-    for (const target of ["../../playbooks/department-gated-delivery.md", "../department-independent-review/SKILL.md"]) {
-      expect(fastPath).toContain(`](${target})`);
-      expect(existsSync(resolve(handoffDir, target))).toBe(true);
-    }
+    expect(fastPath).toContain("a specialist required by the `department-gated-delivery` playbook");
+    expect(fastPath).not.toContain("](../../playbooks/");
+    const reviewerSkill = "../department-independent-review/SKILL.md";
+    expect(fastPath).toContain(`](${reviewerSkill})`);
+    expect(existsSync(resolve(handoffDir, reviewerSkill))).toBe(true);
     expect(fastPath).toContain("replies with the version and file path in the same turn, without calling `coordinate_bots`");
   });
 
