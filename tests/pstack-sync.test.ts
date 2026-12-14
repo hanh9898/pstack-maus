@@ -93,11 +93,17 @@ describe("pstack-openmaus 3-layer integrity", () => {
   });
 
   test("department-handoff requires same-turn work for small authorized reads or edits under 2 minutes", () => {
-    const handoff = readFileSync(join(addonDir, "skills", "department-handoff", "SKILL.md"), "utf8");
+    const handoffDir = join(addonDir, "skills", "department-handoff");
+    const handoff = readFileSync(join(handoffDir, "SKILL.md"), "utf8");
     const fastPath = handoff.split(/^## /m).find((section) => section.startsWith("Single-Hop Fast Path\n"));
     expect(fastPath).toContain("the current bot can finish a small read or edit task in under 2 minutes with its existing permissions");
     expect(fastPath).toContain("do not open a `coordinate_bots` handoff");
     expect(fastPath).toContain("Complete the task and return the result in the same turn");
+    expect(fastPath).toContain("This fast path does not apply when an active playbook or skill requires a different bot");
+    for (const target of ["../../playbooks/department-gated-delivery.md", "../department-independent-review/SKILL.md"]) {
+      expect(fastPath).toContain(`](${target})`);
+      expect(existsSync(resolve(handoffDir, target))).toBe(true);
+    }
     expect(fastPath).toContain("replies with the version and file path in the same turn, without calling `coordinate_bots`");
   });
 
