@@ -222,6 +222,7 @@ export function syncPstack(opts: SyncOptions): SyncResult {
 
     const stagedRoot = mkdtempSync(join(tmpdir(), "pstack-staged-"));
     let overriddenFiles = 0;
+    let adaptedIdempotencySkill = false;
 
     try {
       for (const skill of upstreamSkillNames) {
@@ -238,8 +239,12 @@ export function syncPstack(opts: SyncOptions): SyncResult {
           if (rel.endsWith(".md")) {
             const raw = readFileSync(srcFile, "utf8");
             const transformed = transformUpstreamMarkdown(raw, rel === "SKILL.md");
-            const adapted = skillRel === IDEMPOTENCY_SKILL_PATH ? applyIdempotencyGuidance(transformed) : transformed;
-            writeFileSync(dstFile, adapted, "utf8");
+            if (skillRel === IDEMPOTENCY_SKILL_PATH) {
+              writeFileSync(dstFile, applyIdempotencyGuidance(transformed), "utf8");
+              adaptedIdempotencySkill = true;
+            } else {
+              writeFileSync(dstFile, transformed, "utf8");
+            }
           } else {
             copyFileSync(srcFile, dstFile);
             const mode = lstatSync(srcFile).mode;
@@ -260,6 +265,10 @@ export function syncPstack(opts: SyncOptions): SyncResult {
             overriddenFiles++;
           }
         }
+      }
+
+      if (!adaptedIdempotencySkill) {
+        throw new Error(`Missing upstream ${IDEMPOTENCY_SKILL_PATH}; review the Scout, then finish adaptation against upstream.`);
       }
 
       const checkDiffs: string[] = [];

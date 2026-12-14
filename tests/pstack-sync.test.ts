@@ -15,6 +15,7 @@ import { installLocal } from "../scripts/install-local.ts";
 const repoRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const addonDir = join(repoRoot, "pstack-openmaus");
 const eggbotDir = join(repoRoot, "dr-eggbot");
+const idempotencySkill = "principle-make-operations-idempotent";
 
 function parseFrontmatter(text: string): Record<string, string> | null {
   const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
@@ -196,6 +197,7 @@ Read [bro](../bro/SKILL.md) and spawn a Cursor generalPurpose subagent.
       mkdirSync(join(fakeUpstream, "skills", "alpha", "agents"), { recursive: true });
       mkdirSync(join(fakeUpstream, "skills", "alpha", "references"), { recursive: true });
       mkdirSync(join(fakeUpstream, "skills", "beta"), { recursive: true });
+      mkdirSync(join(fakeUpstream, "skills", idempotencySkill), { recursive: true });
       mkdirSync(join(fakeAddon, "overrides", "alpha"), { recursive: true });
       mkdirSync(join(fakeAddon, "skills", "department-scope"), { recursive: true });
 
@@ -208,6 +210,10 @@ Read [bro](../bro/SKILL.md) and spawn a Cursor generalPurpose subagent.
       writeFileSync(
         join(fakeUpstream, "skills", "beta", "SKILL.md"),
         "---\nname: beta\ndescription: Beta\ndisable-model-invocation: true\n---\n# Beta\nUses Cursor subagent.\n",
+      );
+      writeFileSync(
+        join(fakeUpstream, "skills", idempotencySkill, "SKILL.md"),
+        readFileSync(join(addonDir, "skills", idempotencySkill, "SKILL.md")),
       );
       writeFileSync(
         join(fakeAddon, "overrides", "alpha", "SKILL.md"),
@@ -233,7 +239,7 @@ Read [bro](../bro/SKILL.md) and spawn a Cursor generalPurpose subagent.
       );
 
       const res = syncPstack({ addonDir: fakeAddon, sourceDir: fakeUpstream });
-      expect(res.upstreamSkills).toBe(2);
+      expect(res.upstreamSkills).toBe(3);
       expect(res.overriddenFiles).toBe(1);
       expect(readFileSync(join(fakeAddon, "skills", "alpha", "SKILL.md"), "utf8")).toContain("OpenMausBot alpha override");
       expect(existsSync(join(fakeAddon, "skills", "alpha", "references", "keep.md"))).toBe(true);
@@ -279,6 +285,33 @@ Read [bro](../bro/SKILL.md) and spawn a Cursor generalPurpose subagent.
         writeFileSync(join(sourceSkill, "SKILL.md"), input);
         expect(() => syncPstack(opts)).toThrow("expected one idempotency guidance paragraph");
         expect(readFileSync(installed, "utf8")).toBe(doc(approved));
+      }
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  test("syncPstack stops without overwriting skills or the lock if the upstream principle is missing", () => {
+    const tmp = mkdtempSync(join(tmpdir(), "pstack-missing-idempotency-test-"));
+    try {
+      const sourceDir = join(tmp, "upstream");
+      const fakeAddon = join(tmp, "addon");
+      const sourceSkill = join(sourceDir, "skills", idempotencySkill);
+      const generatedSkill = join(fakeAddon, "skills", idempotencySkill);
+      const lockPath = join(fakeAddon, "upstream-lock.json");
+      const lock = readFileSync(join(addonDir, "upstream-lock.json"), "utf8");
+      const existing = readFileSync(join(addonDir, "skills", idempotencySkill, "SKILL.md"), "utf8");
+      mkdirSync(sourceSkill, { recursive: true });
+      mkdirSync(generatedSkill, { recursive: true });
+      writeFileSync(lockPath, lock);
+      writeFileSync(join(generatedSkill, "SKILL.md"), existing);
+
+      for (const check of [false, true]) {
+        expect(() => syncPstack({ addonDir: fakeAddon, sourceDir, check })).toThrow(
+          `Missing upstream ${idempotencySkill}/SKILL.md`,
+        );
+        expect(readFileSync(join(generatedSkill, "SKILL.md"), "utf8")).toBe(existing);
+        expect(readFileSync(lockPath, "utf8")).toBe(lock);
       }
     } finally {
       rmSync(tmp, { recursive: true, force: true });
