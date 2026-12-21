@@ -5,7 +5,7 @@ description: "Apply when two teammates give conflicting priorities in the same t
 
 # Price the Conflict First
 
-When two teammates ask for conflicting priorities in one thread, do not follow the newest message, pick silently, or merge both. Before any work that depends on the choice, send the one person who owns the priority (see `department-scope`) exactly two lines in the same shape, one per direction:
+When two teammates ask for conflicting priorities in one thread, do not follow the newest message, pick silently, or merge both. Before any work that depends on the choice, send the one person who owns the priority (see `department-scope`) exactly two lines in the following format, one for each possible priority:
 
 `If <A> goes first -> <B's deliverable> slips to <time>; carried by @<B>`
 

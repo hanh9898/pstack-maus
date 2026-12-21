@@ -9,13 +9,13 @@ Give a Department Chief a disciplined recovery path when a teammate fails, stall
 
 ## Cite, then classify
 
-Every classification claim cites its proof (a link to or exact quote from the failure report, thread message, state file entry, or destination side effect) or is cut. Without proof of a transient cause, take branch 2. The state file's trail never replaces current proof; it only shows which fix last resolved this failure signature.
+Support each classification claim with a link to or exact quote from the failure report, thread message, state file entry, or destination side effect. Omit any claim you cannot support. Without proof of a transient cause, take branch 2. The state file's trail never replaces current proof; it only shows which fix last resolved this failure signature.
 
 1. **Transient failure** (network blip, model timeout, interrupted turn, or a port, container, or worktree leaked by this run; no corrupted writes):
    - Confirm the prior run stopped writing and which side effects landed; clean only this run's leaked resources per `department-shared-resources`.
    - Resume with `retry_thread` at most **twice** on the same thread. Never retry a third time.
 2. **Everything else** (bad brief, wrong scope, rejected handoff, sign-in, credential, product decision, host permission):
-   - Zero retries. If the brief is at fault, fix it and reassign once via `coordinate_bots` (recipient verified via `list_bots`); otherwise tell the user in 1–2 sentences what failed, its proof or that the cause is unproven, and what they can do to unblock it, then stop.
+   - Zero retries. If the brief is at fault, fix it. Verify the recipient via `list_bots`, then reassign once via `coordinate_bots`. Otherwise, tell the user what failed, give proof or say that the cause is unproven, and say what they can do to unblock the work. Keep the report to 1–2 sentences, then stop.
 
 ## Post-recovery hygiene
 
