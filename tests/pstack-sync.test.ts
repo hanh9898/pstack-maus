@@ -16,6 +16,16 @@ const repoRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const addonDir = join(repoRoot, "pstack-openmaus");
 const eggbotDir = join(repoRoot, "dr-eggbot");
 const idempotencySkill = "principle-make-operations-idempotent";
+const testBehaviorSkill = "principle-test-behavior-not-implementation";
+const adaptedSkills = [idempotencySkill, testBehaviorSkill];
+
+function copyAdaptedSkills(sourceDir: string, skip: string[] = []): void {
+  for (const skill of adaptedSkills) {
+    if (skip.includes(skill)) continue;
+    mkdirSync(join(sourceDir, "skills", skill), { recursive: true });
+    writeFileSync(join(sourceDir, "skills", skill, "SKILL.md"), readFileSync(join(addonDir, "skills", skill, "SKILL.md")));
+  }
+}
 
 function parseFrontmatter(text: string): Record<string, string> | null {
   const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
@@ -197,7 +207,6 @@ Read [bro](../bro/SKILL.md) and spawn a Cursor generalPurpose subagent.
       mkdirSync(join(fakeUpstream, "skills", "alpha", "agents"), { recursive: true });
       mkdirSync(join(fakeUpstream, "skills", "alpha", "references"), { recursive: true });
       mkdirSync(join(fakeUpstream, "skills", "beta"), { recursive: true });
-      mkdirSync(join(fakeUpstream, "skills", idempotencySkill), { recursive: true });
       mkdirSync(join(fakeAddon, "overrides", "alpha"), { recursive: true });
       mkdirSync(join(fakeAddon, "skills", "department-scope"), { recursive: true });
 
@@ -211,10 +220,7 @@ Read [bro](../bro/SKILL.md) and spawn a Cursor generalPurpose subagent.
         join(fakeUpstream, "skills", "beta", "SKILL.md"),
         "---\nname: beta\ndescription: Beta\ndisable-model-invocation: true\n---\n# Beta\nUses Cursor subagent.\n",
       );
-      writeFileSync(
-        join(fakeUpstream, "skills", idempotencySkill, "SKILL.md"),
-        readFileSync(join(addonDir, "skills", idempotencySkill, "SKILL.md")),
-      );
+      copyAdaptedSkills(fakeUpstream);
       writeFileSync(
         join(fakeAddon, "overrides", "alpha", "SKILL.md"),
         "---\nname: alpha\ndescription: OpenMausBot alpha override\n---\n# Alpha (OpenMausBot)\n",
@@ -239,7 +245,7 @@ Read [bro](../bro/SKILL.md) and spawn a Cursor generalPurpose subagent.
       );
 
       const res = syncPstack({ addonDir: fakeAddon, sourceDir: fakeUpstream });
-      expect(res.upstreamSkills).toBe(3);
+      expect(res.upstreamSkills).toBe(4);
       expect(res.overriddenFiles).toBe(1);
       expect(readFileSync(join(fakeAddon, "skills", "alpha", "SKILL.md"), "utf8")).toContain("OpenMausBot alpha override");
       expect(existsSync(join(fakeAddon, "skills", "alpha", "references", "keep.md"))).toBe(true);
@@ -271,6 +277,7 @@ Read [bro](../bro/SKILL.md) and spawn a Cursor generalPurpose subagent.
       writeFileSync(join(fakeAddon, "upstream-lock.json"), readFileSync(join(addonDir, "upstream-lock.json")));
       writeFileSync(join(sourceSkill, "SKILL.md"), doc(upstream));
       writeFileSync(join(sourceSkill, "notes.md"), doc(upstream));
+      copyAdaptedSkills(sourceDir, [skill]);
 
       syncPstack(opts);
       expect(readFileSync(installed, "utf8")).toBe(doc(approved));
@@ -286,6 +293,44 @@ Read [bro](../bro/SKILL.md) and spawn a Cursor generalPurpose subagent.
         expect(() => syncPstack(opts)).toThrow("expected one idempotency guidance paragraph");
         expect(readFileSync(installed, "utf8")).toBe(doc(approved));
       }
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  test("syncPstack reapplies Silence is not proof to the upstream test principle", () => {
+    const tmp = mkdtempSync(join(tmpdir(), "pstack-test-behavior-test-"));
+    try {
+      const sourceDir = join(tmp, "upstream");
+      const fakeAddon = join(tmp, "addon");
+      const sourceSkill = join(sourceDir, "skills", testBehaviorSkill);
+      const installed = join(fakeAddon, "skills", testBehaviorSkill, "SKILL.md");
+      const approved = readFileSync(join(addonDir, "skills", testBehaviorSkill, "SKILL.md"), "utf8");
+      const upstreamPrefix = "Keep a test that catches the first edit and survives the second.";
+      const approvedPrefix =
+        "Silence is not proof: break the behavior once and watch the test go red; a test never seen failing counts as missing. Name it for the observable behavior, so a newcomer reading only the failure knows what broke.";
+      expect(approved).toContain(approvedPrefix);
+      const upstream = approved.replace(approvedPrefix, upstreamPrefix);
+      const opts = { addonDir: fakeAddon, sourceDir };
+      mkdirSync(fakeAddon);
+      writeFileSync(join(fakeAddon, "upstream-lock.json"), readFileSync(join(addonDir, "upstream-lock.json")));
+      copyAdaptedSkills(sourceDir, [testBehaviorSkill]);
+      mkdirSync(sourceSkill, { recursive: true });
+      writeFileSync(join(sourceSkill, "SKILL.md"), upstream);
+
+      syncPstack(opts);
+      expect(readFileSync(installed, "utf8")).toBe(approved);
+      expect(syncPstack({ ...opts, check: true }).checkDiffs).toEqual([]);
+
+      for (const input of ["", upstream.replace(upstreamPrefix, "Keep every test.")]) {
+        writeFileSync(join(sourceSkill, "SKILL.md"), input);
+        expect(() => syncPstack(opts)).toThrow("expected one test-keeping paragraph");
+        expect(readFileSync(installed, "utf8")).toBe(approved);
+      }
+
+      rmSync(sourceSkill, { recursive: true, force: true });
+      expect(() => syncPstack(opts)).toThrow(`Missing upstream ${testBehaviorSkill}/SKILL.md`);
+      expect(readFileSync(installed, "utf8")).toBe(approved);
     } finally {
       rmSync(tmp, { recursive: true, force: true });
     }
