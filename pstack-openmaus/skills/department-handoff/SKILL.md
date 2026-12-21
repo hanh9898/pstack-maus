@@ -21,4 +21,6 @@ Send only the minimum authorized artifact, preferably a reference to the brief o
 
 Use native `coordinate_bots` with a peer from `list_bots`, or an existing Team Cloud Board item if that is how the work was assigned. Keep the receipt or item ID and use only that route. Distinguish tasks that are sent, running, waiting on a person, failed, or done. Accept a result only after checking the requested evidence and artifact version.
 
+If the work came through Team Inbox, use the same item and its review thread; do not open a parallel `coordinate_bots` handoff. On hosts that route eligible delegated questions to the assigning bot, answer only within existing authority. Leave restricted decisions to the authorized person.
+
 On resume, use `assignment_status` or the existing room item. If busy, waiting, or already complete, do not open a duplicate. If the result is uncertain, reconcile the destination using a receipt or stable ID before any further write. Before retrying, confirm that the previous attempt can no longer write and that the authorized retry path permits a retry. Send the same request to the same target. Use only one native retry path, not a Board retry plus a separate incident retry. If ambiguous, pause and report the partial result. Stopping a task does not undo its side effects. Do not let a late result change a newer decision.
