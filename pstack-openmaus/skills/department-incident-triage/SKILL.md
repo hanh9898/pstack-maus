@@ -9,7 +9,7 @@ Give a Department Chief a disciplined recovery path when a teammate fails, stall
 
 ## Cite, then classify
 
-Every classification claim cites its proof (a link to or exact quote from the failure report, thread message, state file entry, or destination side effect) or is cut. Without proof of a transient cause, take branch 2. Try first the branch the state file's trail shows last resolved this failure signature.
+Every classification claim cites its proof (a link to or exact quote from the failure report, thread message, state file entry, or destination side effect) or is cut. Without proof of a transient cause, take branch 2. The state file's trail never replaces current proof; it only shows which fix last resolved this failure signature.
 
 1. **Transient failure** (network blip, model timeout, interrupted turn, or a port, container, or worktree leaked by this run; no corrupted writes):
    - Confirm the prior run stopped writing and which side effects landed; clean only this run's leaked resources per `department-shared-resources`.
