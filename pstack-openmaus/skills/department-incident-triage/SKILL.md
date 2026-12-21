@@ -20,4 +20,4 @@ Every classification claim cites its proof (a link to or exact quote from the fa
 ## Post-recovery hygiene
 
 - Close idle bot-opened threads (`close_thread`) once work is finished or superseded; never close threads started by the user.
-- Update the work item's state file (`department-state-contract`) with the owner, status, and trail entry: failure signature, branch, proof link, outcome. A branch that resolves a signature is tried first next time; trail entries unused for 30 days are dropped; a signature that fails twice goes to `department-correct`.
+- Update the work item's state file (`department-state-contract`) with the owner, status, and trail entry: failure signature, branch, proof link, outcome. Trail entries unused for 30 days are dropped; a signature that fails twice goes to `department-correct`.
