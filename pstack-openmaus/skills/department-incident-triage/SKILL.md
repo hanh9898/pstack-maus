@@ -15,7 +15,7 @@ Support each classification claim with a link to or exact quote from the failure
    - Confirm the prior run stopped writing and which side effects landed; clean only this run's leaked resources per `department-shared-resources`.
    - Resume with `retry_thread` at most **twice** on the same thread. Never retry a third time.
 2. **Everything else** (bad brief, wrong scope, rejected handoff, sign-in, credential, product decision, host permission):
-   - Zero retries. If the brief is at fault, fix it. Verify the recipient via `list_bots`, then reassign once via `coordinate_bots`. Otherwise, tell the user what failed, give proof or say that the cause is unproven, and say what they can do to unblock the work. Keep the report to 1–2 sentences, then stop.
+   - Zero retries. If the brief is at fault, fix it, verify the recipient via `list_bots`, and reassign once via `coordinate_bots`. Otherwise, tell the user what failed, give proof or say that the cause is unproven, and say what they can do to unblock the work. Keep the report to 1–2 sentences, then stop.
 
 ## Post-recovery hygiene
 
