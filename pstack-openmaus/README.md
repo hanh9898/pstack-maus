@@ -10,7 +10,7 @@ To track upstream `backnotprop/pstack` cleanly over time without merge conflicts
 2. **Minimal file-level overrides (`overrides/`, 10 skills / 14 files):** only skills whose core runtime contract differs fundamentally from an IDE (`poteto-mode`, `poteto-help`, `setup-pstack`, `make-bot-ui`, `reflect`, `recall`, `automate-me`, `show-me-your-work`, `no-comments`, `ketchup`). Upgrading upstream automatically prints an **Override Drift Report** showing if upstream touched any of those 10 skills.
 3. **OpenMausBot-only extensions (zero upstream overlap):** `openmausbot-harness`, 14 `department-*` skills, 13 standalone Department playbooks, and 4 daily-pick skills.
 
-Sync also applies the local “Scout, then finish” paragraph in `principle-make-operations-idempotent` without copying the upstream skill into `overrides/`. If upstream changes the paragraph, sync stops for review instead of overwriting the new wording.
+Sync also applies the local "Scout, then finish" paragraph in `principle-make-operations-idempotent` without copying the upstream skill into `overrides/`. If upstream changes the paragraph, sync stops for review instead of overwriting the new wording.
 
 ```sh
 # Pull latest upstream backnotprop/pstack, apply overrides, and report any override drift
