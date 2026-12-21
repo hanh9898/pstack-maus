@@ -11,7 +11,7 @@ Run `poteto-mode`, its playbooks, and pstack skills on OpenMausBot by translatin
 
 | In upstream pstack | OpenMausBot native equivalent |
 |---|---|
-| `Task` / `Agent` / `generalPurpose` / `poteto-agent` / `spawn_agent` | Check reachable peers with `list_bots` (or `list_room_targets`). Assign work via `coordinate_bots` (`thread: "new"` for parallel independent work), use `consult: true` for read-only advice, or `start_thread` / `burst` on the same bot. End the turn once an assignment is accepted; do not poll. Use `assignment_status` only for later status checks. |
+| `Task` / `Agent` / `generalPurpose` / `poteto-agent` / `spawn_agent` | Check reachable peers with `list_bots` (or `list_room_targets`). Assign work via `coordinate_bots` (`thread: "new"` for parallel independent work), use `consult: true` for read-only advice, or `start_thread` / `swarm` (`burst` on older hosts) on the same bot. End the turn once an assignment is accepted; do not poll. Use `assignment_status` only for later status checks. |
 | `TodoWrite` / task dependencies | In a Team Cloud room with Board enabled, check `board_list`, split with `board_add` (one owner, proof, `needs`), and settle with `board_update` (plan an explicit return to the coordinator thread for synthesis). Otherwise track phases in the active thread. |
 | Isolated worktrees & host resources | OpenMausBot handoffs do not auto-create git worktrees or containers. Create separate worktrees, ports, and scratch paths first (`department-shared-resources`), or serialize edits on shared files. |
 | `AskQuestion` / structured prompts | Use `show_widget` (2–6 buttons) when available, or a concise numbered choice in chat. |
