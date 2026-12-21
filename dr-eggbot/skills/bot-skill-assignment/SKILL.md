@@ -27,6 +27,7 @@ Assigns which shared library skills each bot loads so every bot stays focused, f
 ## Pitfalls
 
 - Never assign the entire library to every specialist: large skill catalogs bloat initial context and blur triggering.
+- On hosts with Chief controls for approved library skills, the person's explicit assignment or opt-out takes precedence over the Chief's toggle. Use the effective assignment on the target bot as proof, not just the toggle response.
 - Changing a bot's assigned library list does not remove workspace-local or machine-installed skills — report that distinction accurately.
 - Never claim an update succeeded without reading back the live assigned list for every modified bot.
 
