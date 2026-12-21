@@ -15,7 +15,7 @@ Every classification claim cites its proof (a link to or exact quote from the fa
    - Confirm the prior run stopped writing and which side effects landed; clean only this run's leaked resources per `department-shared-resources`.
    - Resume with `retry_thread` at most **twice** on the same thread. Never retry a third time.
 2. **Everything else** (bad brief, wrong scope, rejected handoff, sign-in, credential, product decision, host permission):
-   - Zero retries. If the brief is at fault, fix it and reassign once via `coordinate_bots` (recipient verified via `list_bots`); otherwise tell the user in 1–2 sentences what failed, its proof, and why only they can unblock it, then stop.
+   - Zero retries. If the brief is at fault, fix it and reassign once via `coordinate_bots` (recipient verified via `list_bots`); otherwise tell the user in 1–2 sentences what failed, its proof or that the cause is unproven, and what they can do to unblock it, then stop.
 
 ## Post-recovery hygiene
 
